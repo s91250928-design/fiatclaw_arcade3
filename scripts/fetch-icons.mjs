@@ -39,6 +39,7 @@ async function main() {
     (meta?.universe || []).forEach((u) => u?.name && names.add(u.name));
     const spot = await post(api, { type: "spotMeta" });
     (spot?.tokens || []).forEach((t) => t?.name && names.add(t.name));
+    ["BONK", "PEPE", "SHIB", "LUNC", "FLOKI", "NEIRO", "VIRTUAL", "2Z", "SPX", "USDT", "FARTCOIN", "PUMP", "WLD", "AVAX", "MON", "MEGA", "ANSEM", "DOGE", "XPL", "ENA", "ZEC", "PENGU", "XRP", "NEAR"].forEach((n) => names.add(n));
   }
   /* рынки HIP-3 (xyz:GOLD, io:ANTH…): иконка на Hyperliquid лежит под полным именем «биржа:монета» */
   const hip3 = new Set();

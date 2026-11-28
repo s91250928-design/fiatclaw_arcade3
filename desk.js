@@ -159,7 +159,7 @@
       var base = spot ? (m.base || name) : (cut >= 0 ? name.slice(cut + 1) : name);
       return {
         name: name,
-        label: spot ? (m.label || name) : (cut >= 0 ? name.slice(cut + 1) : name),
+        label: spot ? (face(base) + "/" + face(m.quote || "USDC")) : (cut >= 0 ? name.slice(cut + 1) : name),
         base: base,
         dex: !spot && cut >= 0 ? name.slice(0, cut) : "",
         quote: spot ? (m.quote || "USDC") : "USDC",
@@ -175,17 +175,35 @@
     }).filter(function (x) { return x && (x.mid > 0 || x.tradfi); }).sort(function (a, b) { return b.vol - a.vol; });
   }
 
-  var spotAlias = { UFART: "FARTCOIN", HPENGU: "PENGU", FXRP: "XRP", ONEAR: "NEAR", USDT0: "USDT", KHYPE: "HYPE", UBTC: "BTC", UETH: "ETH", USOL: "SOL", UZEC: "ZEC", UPUMP: "PUMP", UXPL: "XPL", UENA: "ENA" };
+  var spotAlias = { UFART: "FARTCOIN", HPENGU: "PENGU", FXRP: "XRP", ONEAR: "NEAR", USDT0: "USDT", KHYPE: "HYPE", UBTC: "BTC", UETH: "ETH", USOL: "SOL", UZEC: "ZEC", UPUMP: "PUMP", UXPL: "XPL", UENA: "ENA", UBONK: "BONK", UWLD: "WLD", UAVAX: "AVAX", UVIRT: "VIRTUAL", UMON: "MON", UMEGA: "MEGA", UANSEM: "ANSEM", UDZ: "2Z", UUUSPX: "SPX", USPYX: "xyz:SP500", UDOGE: "DOGE", kPEPE: "PEPE", kSHIB: "SHIB", kBONK: "BONK", kLUNC: "LUNC", kFLOKI: "FLOKI", kNEIRO: "NEIRO", ANTH: "ANT", USDE: "USDE_spot" };
+  var faceName = { UBTC: "BTC", UETH: "ETH", USOL: "SOL", UZEC: "ZEC", UBONK: "BONK", UPUMP: "PUMP", UFART: "FARTCOIN", UXPL: "XPL", UENA: "ENA", UWLD: "WLD", UAVAX: "AVAX", UVIRT: "VIRTUAL", UMON: "MON", UMEGA: "MEGA", UANSEM: "ANSEM", UDZ: "2Z", UUUSPX: "SPX", USPYX: "SP500", USDT0: "USDT", UDOGE: "DOGE", UMOG: "MOG" };
+  function face(sym) { return faceName[sym] || sym; }
+  function markLetter(x) {
+    var s = x && x.spot ? face(x.base) : String((x && x.base) || "").replace(/^k(?=[A-Z])/, "");
+    return letter(s);
+  }
   function iconList(x) {
     var name = x && x.name ? x.name : "";
     var base = (x && x.base) || "";
     var out = [];
     function add(s) { s = String(s || ""); if (s && out.indexOf(s) < 0) out.push(s); }
-    if (x && !x.spot && name.indexOf(":") >= 0) { add(name); add(base); return out; }
+    if (x && !x.spot && name.indexOf(":") >= 0) {
+      var cut = name.indexOf(":");
+      var dex = name.slice(0, cut);
+      var sym = name.slice(cut + 1);
+      var alias = spotAlias[sym];
+      add(name);
+      if (dex !== "xyz") add("xyz:" + (alias && alias.indexOf(":") < 0 ? alias : sym));
+      add(alias);
+      add(sym);
+      return out;
+    }
     add(spotAlias[base]);
+    if (/^k(?=[A-Z]{2})/.test(base)) add(base.slice(1));
     if (/^U(?!SDC|SDT|SDE|SDH)/.test(base) && base.length > 3) add(base.slice(1));
     if (/^EQ[A-Z]{2,}/.test(base)) add(base.slice(2));
     add(base);
+    if (x && x.spot) add(base + "_spot");
     return out;
   }
   function iconSrc(name) {
@@ -204,7 +222,7 @@
       ? '<em class="ch ' + chCls + '">' + (x.ch >= 0 ? "+" : "−") + Math.abs(x.ch * 100).toFixed(2) + "%</em>"
       : '<em class="ch"></em>';
     return '<button type="button" class="xn-row" ' + attr + '="' + esc(x.name) + '">' +
-      '<span class="coin-ic xn-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(letter(x.base)) + '">' + iconImg(x) + '</span>' +
+      '<span class="coin-ic xn-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(letter(x.spot ? face(x.base) : String(x.base || "").replace(/^k(?=[A-Z])/, ""))) + '">' + iconImg(x) + '</span>' +
       '<b>' + esc(x.label || x.name) + '</b><span class="px">' + px(x.mid) + '</span>' + ch + '</button>';
   }
 
@@ -449,7 +467,7 @@
   function cardRow(x) {
     var attr = x.spot ? "data-go-spot" : "data-go";
     return '<button type="button" class="db-card-row" ' + attr + '="' + esc(x.name) + '">' +
-      '<span class="coin-ic db-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(letter(x.base)) + '">' + iconImg(x) + '</span>' +
+      '<span class="coin-ic db-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(markLetter(x)) + '">' + iconImg(x) + '</span>' +
       '<b>' + esc(x.label) + '</b>' +
       '<span class="px">' + px(x.mid) + '</span>' +
       (x.mid
@@ -575,8 +593,8 @@
       var attr = x.spot ? "data-go-spot" : "data-go";
       var fundCls = x.fund == null ? "" : x.fund >= 0 ? " pos" : " neg";
       return '<tr tabindex="0" ' + attr + '="' + esc(x.name) + '">' +
-        '<td><div class="db-pair"><span class="coin-ic db-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(letter(x.base)) + '">' + iconImg(x) + '</span><b>' + esc(x.label) + '</b>' +
-        (x.dex ? '<small>' + esc(x.dex) + '</small>' : '<small>' + esc(x.quote) + '</small>') +
+        '<td><div class="db-pair"><span class="coin-ic db-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(markLetter(x)) + '">' + iconImg(x) + '</span><b>' + esc(x.label) + '</b>' +
+        (x.dex ? '<small>' + esc(x.dex) + '</small>' : '<small>' + esc(face(x.quote)) + '</small>') +
         '</div></td>' +
         '<td>' + px(x.mid) + '</td>' +
         '<td class="' + (x.ch >= 0 ? "pos" : "neg") + '">' + chTxt(x.ch) + '</td>' +
@@ -601,7 +619,7 @@
     }
     box.innerHTML = list.map(function (x) {
       return '<button type="button" class="db-hot-row" data-go="' + esc(x.name) + '">' +
-        '<span class="db-hot-name"><span class="coin-ic db-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(letter(x.base)) + '">' + iconImg(x) + '</span><b>' + esc(x.label) + '</b><small>' + esc(x.quote) + '</small></span>' +
+        '<span class="db-hot-name"><span class="coin-ic db-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(markLetter(x)) + '">' + iconImg(x) + '</span><b>' + esc(x.label) + '</b><small>' + esc(x.quote) + '</small></span>' +
         '<span class="px">' + px(x.mid) + '</span>' +
         '<span class="' + (x.ch >= 0 ? "pos" : "neg") + '">' + chTxt(x.ch) + '</span></button>';
     }).join("");
