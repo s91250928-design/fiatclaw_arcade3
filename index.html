@@ -8,8 +8,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1795968000">
-<link rel="modulepreload" href="app.js?v=1795968000">
+<link rel="stylesheet" href="style.css?v=1795974000">
+<link rel="modulepreload" href="app.js?v=1795974000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -178,39 +178,43 @@
   <nav class="xnav" id="xnav" aria-label="Разделы биржи">
     <div class="xn" data-xn="trade">
       <button type="button" data-desk="trade">Торговля <i class="xn-caret"></i></button>
-      <div class="xn-pop">
-        <div class="xn-cols">
-          <div>
+      <div class="xn-pop xn-mega">
+        <div class="xn-mega-grid spot">
+          <div class="xn-intro">
             <p class="xn-k">Спот</p>
-            <button type="button" data-desk="trade">Открыть спот</button>
+            <b>Спот и TON Swap</b>
+            <p class="xn-note">С того же счёта. Ордер открывается от 10 USDC. GRAM и USDT — через TON Swap, это не маржа фьючерсов.</p>
+            <button type="button" class="xn-cta" data-desk="trade">Открыть спот</button>
             <button type="button" data-gram-open>TON Swap · GRAM и USDT</button>
-            <div id="xnSpot" class="xn-coins"></div>
-          </div>
-          <div>
-            <p class="xn-k">Рынок</p>
             <button type="button" data-desk="markets">Все рынки</button>
-            <p class="xn-note">Спот и TON Swap с того же счёта. Ордер открывается от 10 USDC.</p>
+          </div>
+          <label class="xn-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Поиск пары" data-xn-q="spot" autocomplete="off" spellcheck="false"></label>
+          <div class="xn-col">
+            <p class="xn-k">Пары</p>
+            <div id="xnSpot" class="xn-coins"></div>
           </div>
         </div>
       </div>
     </div>
     <div class="xn" data-xn="futures">
       <button type="button" data-desk="futures">Фьючерсы <i class="xn-caret"></i></button>
-      <div class="xn-pop xn-wide">
-        <div class="xn-cols">
-          <div>
-            <p class="xn-k">Бессрочные</p>
-            <div id="xnPerps" class="xn-coins">
-              <button type="button" class="xn-row" data-go="BTC"><b>BTC</b><span>бессрочный</span></button>
-              <button type="button" class="xn-row" data-go="ETH"><b>ETH</b><span>бессрочный</span></button>
-              <button type="button" class="xn-row" data-go="SOL"><b>SOL</b><span>бессрочный</span></button>
-            </div>
+      <div class="xn-pop xn-mega">
+        <div class="xn-mega-grid fut">
+          <div class="xn-intro">
+            <p class="xn-k">Фьючерсы</p>
+            <b>Бессрочные и акции</b>
+            <p class="xn-note">Тот же баланс, без перевода. Плечо и фандинг у каждой пары свои. Ордер от 10 USDC.</p>
+            <button type="button" class="xn-cta" data-desk="futures">Начать торговать</button>
             <button type="button" data-desk="markets">Все рынки</button>
           </div>
-          <div>
+          <label class="xn-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Поиск пары" data-xn-q="fut" autocomplete="off" spellcheck="false"></label>
+          <div class="xn-col perps">
+            <p class="xn-k">Бессрочные</p>
+            <div id="xnPerps" class="xn-coins"></div>
+          </div>
+          <div class="xn-col tradfi">
             <p class="xn-k">Акции и сырьё</p>
             <div id="xnTradfi" class="xn-coins"><p class="xn-note">Подгружаем пары…</p></div>
-            <p class="xn-note">Тот же баланс, без перевода. Плечо и фандинг — у каждой пары свои.</p>
           </div>
         </div>
       </div>
@@ -951,8 +955,8 @@
 <script>
 try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Array.isArray(tonSaved))tonSaved=[];window.totumTonHold=tonSaved;window.totumTonUsd=tonSaved.reduce(function(s,r){return s+(Number(r.usd)||0)},0)}catch(e){}
 </script>
-<script src="desk.js?v=1795968000"></script>
-<script type="module" src="app.js?v=1795968000"></script>
+<script src="desk.js?v=1795974000"></script>
+<script type="module" src="app.js?v=1795974000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
 <script type="module" src="carry.js?v=1794152000"></script>

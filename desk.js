@@ -50,10 +50,52 @@
     var item = e.target.closest(".xn-pop button");
     if (item) {
       var xn = item.closest(".xn");
-      if (xn) xn.classList.add("shut");
+      if (xn) { xn.classList.add("shut"); xn.classList.remove("open"); }
     }
   });
 
+  function placeMega(xn) {
+    var pop = xn.querySelector(".xn-mega");
+    var bar = document.querySelector(".top");
+    if (!pop || !bar) return;
+    var bottom = Math.round(bar.getBoundingClientRect().bottom);
+    var w = Math.min(1080, window.innerWidth - 32);
+    var left = Math.max(16, Math.round((window.innerWidth - w) / 2));
+    pop.style.top = (bottom - 8) + "px";
+    pop.style.left = left + "px";
+    pop.style.width = w + "px";
+  }
+  nav.querySelectorAll(".xn").forEach(function (xn) {
+    var timer = 0;
+    function show() {
+      clearTimeout(timer);
+      nav.querySelectorAll(".xn.open").forEach(function (n) { if (n !== xn) n.classList.remove("open"); });
+      xn.classList.add("open");
+      placeMega(xn);
+    }
+    function hideSoon() {
+      clearTimeout(timer);
+      timer = setTimeout(function () { xn.classList.remove("open"); }, 220);
+    }
+    xn.addEventListener("mouseenter", show);
+    xn.addEventListener("mouseleave", hideSoon);
+  });
+  nav.addEventListener("input", function (e) {
+    var input = e.target.closest && e.target.closest("[data-xn-q]");
+    if (!input || !nav.contains(input)) return;
+    menuQ[input.dataset.xnQ] = input.value;
+    if (input.dataset.xnQ === "spot") paintCoins("xnSpot", menuLists.spot, true, menuQ.spot);
+    if (input.dataset.xnQ === "fut") {
+      paintCoins("xnPerps", menuLists.perp, false, menuQ.fut);
+      paintCoins("xnTradfi", menuLists.tradfi, false, menuQ.fut);
+    }
+  });
+  nav.addEventListener("keydown", function (e) {
+    if (e.target.closest && e.target.closest("[data-xn-q]")) e.stopPropagation();
+  });
+  nav.addEventListener("error", function (e) {
+    if (e.target && e.target.tagName === "IMG") e.target.remove();
+  }, true);
   nav.addEventListener("mouseout", function (e) {
     var xn = e.target.closest && e.target.closest(".xn");
     if (!xn || xn.contains(e.relatedTarget)) return;
@@ -114,17 +156,53 @@
         ch: prev ? mid / prev - 1 : 0,
         vol: Number(c.dayNtlVlm || 0),
         fund: c.funding == null || c.spot ? null : Number(c.funding),
-        tradfi: isTradfi(m, cats),
+        tradfi: isTradfi(m, cats) || (!spot && cut >= 0),
         spot: !!spot
       };
-    }).filter(function (x) { return x && x.mid > 0; }).sort(function (a, b) { return b.vol - a.vol; });
+    }).filter(function (x) { return x && (x.mid > 0 || x.tradfi); }).sort(function (a, b) { return b.vol - a.vol; });
   }
 
   function row(x, spot) {
     var attr = spot ? "data-go-spot" : "data-go";
-    var ch = x.ch ? '<em class="' + (x.ch >= 0 ? "pos" : "neg") + '">' + (x.ch >= 0 ? "+" : "−") + Math.abs(x.ch * 100).toFixed(2) + "%</em>" : "";
-    var v = vol(x.vol);
-    return '<button type="button" class="xn-row" ' + attr + '="' + esc(x.name) + '"' + (v ? ' title="' + esc(v) + '"' : "") + "><b>" + esc(x.label || x.name) + "</b><span>" + px(x.mid) + "</span>" + ch + "</button>";
+    var chCls = x.ch >= 0 ? "pos" : "neg";
+    var ch = x.mid
+      ? '<em class="ch ' + chCls + '">' + (x.ch >= 0 ? "+" : "−") + Math.abs(x.ch * 100).toFixed(2) + "%</em>"
+      : '<em class="ch"></em>';
+    return '<button type="button" class="xn-row" ' + attr + '="' + esc(x.name) + '">' +
+      '<span class="coin-ic xn-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(letter(x.base)) + '"><img alt="" src="' + icon(x.base) + '"></span>' +
+      '<b>' + esc(x.label || x.name) + '</b><span class="px">' + px(x.mid) + '</span>' + ch + '</button>';
+  }
+
+  var menuQ = { spot: "", fut: "" };
+  var menuLists = { spot: [], perp: [], tradfi: [] };
+  function matchQ(x, q) {
+    if (!q) return true;
+    return (x.label + " " + x.name + " " + x.base + " " + (x.dex || "")).toLowerCase().indexOf(q) >= 0;
+  }
+  function paintCoins(id, list, spot, q) {
+    var box = document.getElementById(id);
+    if (!box) return;
+    var n = (q || "").trim().toLowerCase();
+    var shown = (list || []).filter(function (x) { return matchQ(x, n); }).slice(0, n ? 18 : 8);
+    var names = shown.map(function (x) { return x.name; }).join(",");
+    if (box.dataset.names === names && box.querySelector(".xn-row")) {
+      shown.forEach(function (x, i) {
+        var btn = box.children[i];
+        if (!btn) return;
+        var p = btn.querySelector(".px");
+        var c = btn.querySelector(".ch");
+        if (p) p.textContent = px(x.mid);
+        if (c) {
+          c.textContent = (x.ch >= 0 ? "+" : "−") + Math.abs(x.ch * 100).toFixed(2) + "%";
+          c.className = "ch " + (x.ch >= 0 ? "pos" : "neg");
+        }
+      });
+      return;
+    }
+    box.dataset.names = names;
+    box.innerHTML = shown.length
+      ? shown.map(function (x) { return row(x, spot); }).join("")
+      : '<p class="xn-note">' + (n ? "Ничего не найдено" : "Список появится вместе с рынками.") + "</p>";
   }
 
   var seen = "";
@@ -149,16 +227,13 @@
   function fill() {
     var data = load();
     if (!data) return false;
-    var boxP = document.getElementById("xnPerps");
-    var boxS = document.getElementById("xnSpot");
-    var boxT = document.getElementById("xnTradfi");
-    var mains = data.perps.filter(function (x) { return !x.tradfi; }).slice(0, 8);
-    if (boxP && mains.length) boxP.innerHTML = mains.map(function (x) { return row(x, false); }).join("");
-    if (boxS) boxS.innerHTML = data.spots.slice(0, 6).map(function (x) { return row(x, true); }).join("") || '<p class="xn-note">Список появится вместе с рынками.</p>';
-    if (boxT) {
-      var tf = data.perps.filter(function (x) { return x.tradfi; }).slice(0, 6);
-      boxT.innerHTML = tf.length ? tf.map(function (x) { return row(x, false); }).join("") : '<p class="xn-note">Акции, золото и индексы — в общем списке рынков.</p>';
-    }
+    var mains = data.perps.filter(function (x) { return !x.tradfi; });
+    menuLists.perp = mains;
+    menuLists.tradfi = data.perps.filter(function (x) { return x.tradfi; });
+    menuLists.spot = data.spots;
+    paintCoins("xnPerps", menuLists.perp, false, menuQ.fut);
+    paintCoins("xnTradfi", menuLists.tradfi, false, menuQ.fut);
+    paintCoins("xnSpot", menuLists.spot, true, menuQ.spot);
     return true;
   }
 
