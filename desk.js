@@ -48,10 +48,7 @@
     var tool = e.target.closest("[data-tool]");
     if (tool && nav.contains(tool)) openTool(tool.dataset.tool);
     var item = e.target.closest(".xn-pop button");
-    if (item) {
-      var xn = item.closest(".xn");
-      if (xn) { xn.classList.add("shut"); xn.classList.remove("open"); }
-    }
+    if (item) shutMenus();
   });
 
   function placeMega(xn) {
@@ -70,6 +67,7 @@
     function show() {
       clearTimeout(timer);
       nav.querySelectorAll(".xn.open").forEach(function (n) { if (n !== xn) n.classList.remove("open"); });
+      xn.classList.remove("shut");
       xn.classList.add("open");
       placeMega(xn);
     }
@@ -90,17 +88,30 @@
       paintCoins("xnTradfi", menuLists.tradfi, false, menuQ.fut);
     }
   });
+  function shutMenus() {
+    nav.querySelectorAll(".xn").forEach(function (n) {
+      n.classList.remove("open");
+      n.classList.add("shut");
+    });
+    var a = document.activeElement;
+    if (a && a.blur && nav.contains(a)) a.blur();
+  }
   nav.addEventListener("keydown", function (e) {
     if (e.target.closest && e.target.closest("[data-xn-q]")) e.stopPropagation();
   });
-  nav.addEventListener("error", function (e) {
-    if (e.target && e.target.tagName === "IMG") e.target.remove();
-  }, true);
-  nav.addEventListener("mouseout", function (e) {
-    var xn = e.target.closest && e.target.closest(".xn");
-    if (!xn || xn.contains(e.relatedTarget)) return;
-    xn.classList.remove("shut");
-  });
+  nav.addEventListener("error", function (e) { brokenIcon(e); }, true);
+  function brokenIcon(e) {
+    var img = e.target;
+    if (!img || img.tagName !== "IMG") return;
+    var name = img.getAttribute("data-name") || "";
+    var base = img.getAttribute("data-base") || "";
+    if (!img.getAttribute("data-fb") && base && base !== name) {
+      img.setAttribute("data-fb", "1");
+      img.src = "https://app.hyperliquid.xyz/coins/" + encodeURIComponent(base) + ".svg";
+      return;
+    }
+    img.remove();
+  }
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -138,7 +149,7 @@
   }
 
   function pack(list, ctx, cats, spot) {
-    return (list || []).map(function (m) {
+    return (list || []).map(function (m, idx) {
       var name = m && m.name;
       if (!name) return null;
       var c = (ctx && ctx[name]) || {};
@@ -157,9 +168,22 @@
         vol: Number(c.dayNtlVlm || 0),
         fund: c.funding == null || c.spot ? null : Number(c.funding),
         tradfi: isTradfi(m, cats) || (!spot && cut >= 0),
-        spot: !!spot
+        spot: !!spot,
+        ord: idx
       };
     }).filter(function (x) { return x && (x.mid > 0 || x.tradfi); }).sort(function (a, b) { return b.vol - a.vol; });
+  }
+
+  function iconName(x) {
+    var name = x && x.name ? x.name : "";
+    if (x && !x.spot && name.indexOf(":") >= 0) return name;
+    return (x && x.base) || name;
+  }
+  function icon(x) {
+    return "https://app.hyperliquid.xyz/coins/" + encodeURIComponent(iconName(x)) + ".svg";
+  }
+  function iconImg(x) {
+    return '<img alt="" data-name="' + esc(iconName(x)) + '" data-base="' + esc(x.base || "") + '" src="' + icon(x) + '">';
   }
 
   function row(x, spot) {
@@ -169,7 +193,7 @@
       ? '<em class="ch ' + chCls + '">' + (x.ch >= 0 ? "+" : "−") + Math.abs(x.ch * 100).toFixed(2) + "%</em>"
       : '<em class="ch"></em>';
     return '<button type="button" class="xn-row" ' + attr + '="' + esc(x.name) + '">' +
-      '<span class="coin-ic xn-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(letter(x.base)) + '"><img alt="" src="' + icon(x.base) + '"></span>' +
+      '<span class="coin-ic xn-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(letter(x.base)) + '">' + iconImg(x) + '</span>' +
       '<b>' + esc(x.label || x.name) + '</b><span class="px">' + px(x.mid) + '</span>' + ch + '</button>';
   }
 
@@ -237,7 +261,8 @@
     return true;
   }
 
-  var view = { tab: "perp", q: "" };
+  var view = { tab: "perp", q: "", page: 0 };
+  var PAGE = 12;
   var bodyEl = document.getElementById("dbBody");
   var tableEl = document.getElementById("dbTable");
 
@@ -285,7 +310,7 @@
     if (q) list = list.filter(function (x) {
       return (x.label + " " + x.name + " " + x.base).toLowerCase().indexOf(q) >= 0;
     });
-    return list.slice(0, 60);
+    return list;
   }
 
   function chTxt(n) {
@@ -296,8 +321,85 @@
     var n = x.fund * 100;
     return (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(4) + "%";
   }
-  function icon(base) {
-    return "https://app.hyperliquid.xyz/coins/" + encodeURIComponent(base) + ".svg";
+
+  function cardRow(x) {
+    var attr = x.spot ? "data-go-spot" : "data-go";
+    return '<button type="button" class="db-card-row" ' + attr + '="' + esc(x.name) + '">' +
+      '<span class="coin-ic db-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(letter(x.base)) + '">' + iconImg(x) + '</span>' +
+      '<b>' + esc(x.label) + '</b>' +
+      '<span class="px">' + px(x.mid) + '</span>' +
+      (x.mid
+        ? '<span class="' + (x.ch >= 0 ? "pos" : "neg") + '">' + chTxt(x.ch) + '</span>'
+        : '<span class="px">—</span>') + '</button>';
+  }
+
+  function newest(perps) {
+    var by = {};
+    perps.forEach(function (x) {
+      if (!x.dex) return;
+      (by[x.dex] || (by[x.dex] = [])).push(x);
+    });
+    var scored = [];
+    Object.keys(by).forEach(function (dex) {
+      var arr = by[dex].slice().sort(function (a, b) { return a.ord - b.ord; });
+      arr.forEach(function (x, i) {
+        scored.push({ x: x, fromEnd: arr.length - 1 - i });
+      });
+    });
+    scored.sort(function (a, b) { return a.fromEnd - b.fromEnd || b.x.vol - a.x.vol; });
+    var out = [], seen = {};
+    scored.forEach(function (s) {
+      if (out.length >= 3 || seen[s.x.base] || s.fromEnd > 6) return;
+      seen[s.x.base] = 1;
+      out.push(s.x);
+    });
+    return out;
+  }
+
+  function paintCards() {
+    var pop = document.getElementById("dbCardPop");
+    var neu = document.getElementById("dbCardNew");
+    var gain = document.getElementById("dbCardGain");
+    if (!pop || !neu || !gain) return;
+    var data = load();
+    if (!data) return;
+    var perps = data.perps.filter(function (x) { return x.mid > 0; });
+    var popular = perps.filter(function (x) { return !x.tradfi; }).slice(0, 3);
+    var fresh = newest(data.perps);
+    var gainers = perps.filter(function (x) { return x.vol >= 10000; }).slice().sort(function (a, b) { return b.ch - a.ch; }).slice(0, 3);
+    var sig = [popular, fresh, gainers].map(function (list) {
+      return list.map(function (x) { return x.name + ":" + x.mid + ":" + x.ch.toFixed(4); }).join(",");
+    }).join("|");
+    if (sig && sig === paintCards.sig) return;
+    paintCards.sig = sig;
+    pop.innerHTML = popular.map(cardRow).join("") || '<p class="db-hot-empty">Рынки появятся через секунду.</p>';
+    neu.innerHTML = fresh.map(cardRow).join("") || '<p class="db-hot-empty">Новых пар пока нет.</p>';
+    gain.innerHTML = gainers.map(cardRow).join("") || '<p class="db-hot-empty">Рынки появятся через секунду.</p>';
+  }
+
+  function paintPages(pages, total) {
+    var el = document.getElementById("dbPages");
+    if (!el) return;
+    if (!total || pages <= 1) { el.hidden = true; el.innerHTML = ""; el.dataset.html = ""; return; }
+    el.hidden = false;
+    var cur = view.page;
+    var btns = ['<button type="button" data-page="prev"' + (cur === 0 ? " disabled" : "") + ' aria-label="Назад">‹</button>'];
+    var from = Math.max(0, cur - 2);
+    var to = Math.min(pages - 1, from + 4);
+    from = Math.max(0, to - 4);
+    var nums = [];
+    if (from > 0) nums.push(0);
+    for (var i = from; i <= to; i++) nums.push(i);
+    if (to < pages - 1) nums.push(pages - 1);
+    var prev = -1;
+    nums.forEach(function (n) {
+      if (prev >= 0 && n - prev > 1) btns.push('<span class="db-ellipsis">…</span>');
+      btns.push('<button type="button" data-page="' + n + '"' + (n === cur ? ' class="on"' : "") + ">" + (n + 1) + "</button>");
+      prev = n;
+    });
+    btns.push('<button type="button" data-page="next"' + (cur >= pages - 1 ? " disabled" : "") + ' aria-label="Дальше">›</button>');
+    var html = btns.join("");
+    if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
   }
 
   function paintTable() {
@@ -311,18 +413,45 @@
     if (!list) {
       if (count) count.textContent = "";
       bodyEl.innerHTML = '<tr><td class="db-empty" colspan="6">Загружаем рынки…</td></tr>';
+      paintPages(0, 0);
       return;
     }
-    if (count) count.textContent = list.length ? list.length + (list.length === 60 ? "+" : "") : "";
+    var pages = Math.max(1, Math.ceil(list.length / PAGE));
+    if (view.page > pages - 1) view.page = pages - 1;
+    if (view.page < 0) view.page = 0;
+    var start = view.page * PAGE;
+    var slice = list.slice(start, start + PAGE);
+    if (count) count.textContent = list.length ? (start + 1) + "–" + (start + slice.length) + " из " + list.length : "";
+    paintPages(pages, list.length);
+    paintCards();
     if (!list.length) {
+      bodyEl.dataset.names = "";
       bodyEl.innerHTML = '<tr><td class="db-empty" colspan="6">Ничего не найдено</td></tr>';
       return;
     }
-    bodyEl.innerHTML = list.map(function (x) {
+    var names = slice.map(function (x) { return x.name; }).join(",");
+    if (bodyEl.dataset.names === names && bodyEl.querySelector("tr")) {
+      slice.forEach(function (x, i) {
+        var tr = bodyEl.children[i];
+        if (!tr) return;
+        var cells = tr.children;
+        if (cells[1]) cells[1].textContent = px(x.mid);
+        if (cells[2]) { cells[2].textContent = chTxt(x.ch); cells[2].className = x.ch >= 0 ? "pos" : "neg"; }
+        if (cells[3]) cells[3].textContent = vol(x.vol) || "—";
+        if (cells[4]) {
+          var fundCls = x.fund == null ? "" : x.fund >= 0 ? " pos" : " neg";
+          cells[4].textContent = fundTxt(x);
+          cells[4].className = "db-fund" + fundCls;
+        }
+      });
+      return;
+    }
+    bodyEl.dataset.names = names;
+    bodyEl.innerHTML = slice.map(function (x) {
       var attr = x.spot ? "data-go-spot" : "data-go";
       var fundCls = x.fund == null ? "" : x.fund >= 0 ? " pos" : " neg";
       return '<tr tabindex="0" ' + attr + '="' + esc(x.name) + '">' +
-        '<td><div class="db-pair"><span class="coin-ic db-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(letter(x.base)) + '"><img alt="" src="' + icon(x.base) + '"></span><b>' + esc(x.label) + '</b>' +
+        '<td><div class="db-pair"><span class="coin-ic db-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(letter(x.base)) + '">' + iconImg(x) + '</span><b>' + esc(x.label) + '</b>' +
         (x.dex ? '<small>' + esc(x.dex) + '</small>' : '<small>' + esc(x.quote) + '</small>') +
         '</div></td>' +
         '<td>' + px(x.mid) + '</td>' +
@@ -348,7 +477,7 @@
     }
     box.innerHTML = list.map(function (x) {
       return '<button type="button" class="db-hot-row" data-go="' + esc(x.name) + '">' +
-        '<span class="db-hot-name"><span class="coin-ic db-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(letter(x.base)) + '"><img alt="" src="' + icon(x.base) + '"></span><b>' + esc(x.label) + '</b><small>' + esc(x.quote) + '</small></span>' +
+        '<span class="db-hot-name"><span class="coin-ic db-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(letter(x.base)) + '">' + iconImg(x) + '</span><b>' + esc(x.label) + '</b><small>' + esc(x.quote) + '</small></span>' +
         '<span class="px">' + px(x.mid) + '</span>' +
         '<span class="' + (x.ch >= 0 ? "pos" : "neg") + '">' + chTxt(x.ch) + '</span></button>';
     }).join("");
@@ -394,6 +523,16 @@
   });
 
   board.addEventListener("click", function (e) {
+    var pageBtn = e.target.closest("[data-page]");
+    if (pageBtn && board.contains(pageBtn)) {
+      if (pageBtn.disabled) return;
+      var v = pageBtn.dataset.page;
+      if (v === "prev") view.page--;
+      else if (v === "next") view.page++;
+      else view.page = Number(v) || 0;
+      paintTable();
+      return;
+    }
     var connect = e.target.closest("#dbConnect");
     if (connect) {
       var btn = document.getElementById("btnConnect");
@@ -407,6 +546,7 @@
     var tab = e.target.closest("[data-db]");
     if (tab && board.contains(tab)) {
       view.tab = tab.dataset.db;
+      view.page = 0;
       paintTable();
     }
   });
@@ -417,15 +557,14 @@
     e.preventDefault();
     row.click();
   });
-  board.addEventListener("error", function (e) {
-    if (e.target && e.target.tagName === "IMG") e.target.remove();
-  }, true);
+  board.addEventListener("error", function (e) { brokenIcon(e); }, true);
   var q = document.getElementById("dbQ");
-  if (q) q.addEventListener("input", function () { view.q = q.value; paintTable(); });
+  if (q) q.addEventListener("input", function () { view.q = q.value; view.page = 0; paintTable(); });
 
   new MutationObserver(function () {
     mark();
     var app = document.body.dataset.app;
+    shutMenus();
     syncUrl(app);
     syncBoard();
     if (wide() && (app === "futures" || app === "trade")) {
