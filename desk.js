@@ -279,15 +279,44 @@
     }).join("");
   }
 
+  function syncLanding() {
+    if (!wide()) return;
+    var land = document.getElementById("landing");
+    if (!land) return;
+    var home = (document.body.dataset.app || "") === "home";
+    if (land.hidden === !home) return;
+    land.hidden = !home;
+    if (!home && document.title.indexOf("Totum —") === 0) document.title = "Totum";
+    if (home) window.scrollTo(0, 0);
+  }
+
   function syncBoard() {
     var app = document.body.dataset.app || "";
-    var show = wide() && (app === "home" || app === "markets" || app === "assets");
+    syncLanding();
+    var show = wide() && (app === "markets" || app === "assets");
     board.hidden = !show;
     if (!show) return;
     paintAcc();
-    if (app === "home") paintHot();
     if (app !== "assets") paintTable();
   }
+
+  var land = document.getElementById("landing");
+  if (land) land.addEventListener("click", function (e) {
+    if (!wide()) return;
+    var tool = e.target.closest("[data-ln-tool]");
+    var open = e.target.closest("[data-open-term]");
+    var coin = e.target.closest("[data-ln-coin]");
+    if (!tool && !open && !coin) return;
+    setTimeout(function () {
+      if (tool) {
+        go(tool.dataset.lnTool === "assets" ? "markets" : "futures");
+        return;
+      }
+      if (open) { go("futures"); return; }
+      var table = coin.closest("table");
+      go(table && table.classList.contains("spot") ? "trade" : "futures");
+    }, 0);
+  });
 
   board.addEventListener("click", function (e) {
     var connect = e.target.closest("#dbConnect");
@@ -349,18 +378,12 @@
   var timer = setInterval(function () {
     tries++;
     var ok = fill();
-    if (!board.hidden) {
-      paintTable();
-      if (document.body.dataset.app === "home") paintHot();
-    }
+    if (!board.hidden) paintTable();
     if (ok || tries > 40) clearInterval(timer);
   }, 400);
   setInterval(function () {
     fill();
-    if (!board.hidden && document.body.dataset.app !== "assets") {
-      paintTable();
-      if (document.body.dataset.app === "home") paintHot();
-    }
+    if (!board.hidden && document.body.dataset.app !== "assets") paintTable();
   }, 4000);
   addEventListener("resize", function () { syncBoard(); });
 })();

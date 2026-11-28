@@ -2631,6 +2631,50 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
   .db-strip>div>span{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
   .db-strip>div>b{font:750 22px/1.2 "Manrope",var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .db-strip-acts{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+  /* Главная компьютера — настоящий лендинг. Шапка биржи лежит поверх него. */
+  body[data-app="home"],
+  :root[data-theme="dark"] body[data-app="home"]{background:#070c1d}
+  body[data-app="home"] #landing{display:block;padding-top:64px}
+  body[data-app="home"] .ln-nav{display:none}
+  body[data-app="home"] #deskBoard{display:none!important}
+  body[data-app="home"] .top,
+  :root[data-theme="dark"] body[data-app="home"] .top{
+    position:fixed;top:0;left:0;right:0;z-index:30;
+    background:rgba(7,12,29,.9);
+    border-bottom:1px solid rgba(148,190,255,.16);
+    color:#e9f1ff;
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px)
+  }
+  body[data-app="home"] .wordmark{color:#f4f7fb}
+  body[data-app="home"] .xn>button{color:#d5deee}
+  body[data-app="home"] .xn:hover>button,
+  body[data-app="home"] .xn:focus-within>button,
+  body[data-app="home"] .xn.on>button{color:#fff;background:rgba(148,190,255,.12)}
+  body[data-app="home"] .xn.cash>button{color:#9ec0ff}
+  body[data-app="home"] .xn.cash:hover>button,
+  body[data-app="home"] .xn.cash:focus-within>button{background:rgba(47,107,255,.18)}
+  body[data-app="home"] .xn-pop{
+    background:#10182f;border-color:rgba(148,190,255,.2);color:#e9f1ff;
+    box-shadow:0 22px 50px rgba(0,0,0,.45)
+  }
+  body[data-app="home"] .xn-pop button{color:#e9f1ff}
+  body[data-app="home"] .xn-pop button:hover{background:rgba(47,107,255,.18)}
+  body[data-app="home"] .xn-k,
+  body[data-app="home"] .xn-note,
+  body[data-app="home"] .xn-row span,
+  body[data-app="home"] .xn-tools button span{color:#8fa3c7}
+  body[data-app="home"] .xn-row em.pos{color:#34d399}
+  body[data-app="home"] .xn-row em.neg{color:#fb7185}
+  body[data-app="home"] .top .btn.ghost{
+    color:#d5deee;border-color:rgba(148,190,255,.28);background:transparent
+  }
+  body[data-app="home"] .top .btn.ghost:hover{background:rgba(148,190,255,.1)}
+  body[data-app="home"] #btnConnect{
+    background:linear-gradient(135deg,#2f6bff,#1d4ed8 48%,#0891b2);
+    color:#fff;border:0;border-radius:999px
+  }
 }
 @media (min-width:901px) and (max-width:1100px){
   body[data-app="home"] .db-hero{grid-template-columns:1fr;gap:22px;padding:32px 24px 12px;min-height:0}
