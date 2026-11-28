@@ -8,8 +8,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1795982000">
-<link rel="modulepreload" href="app.js?v=1795982000">
+<link rel="stylesheet" href="style.css?v=1795992000">
+<link rel="modulepreload" href="app.js?v=1795992000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -360,18 +360,41 @@
     <nav class="db-pages" id="dbPages" hidden aria-label="Страницы"></nav>
   </section>
   <section class="db-assets">
-    <div class="db-strip">
-      <div><span>Счёт</span><b id="dbEq2">—</b></div>
-      <div><span>Доступно</span><b id="dbAvail2">—</b></div>
-      <div><span>Позиции</span><b id="dbPos2">0</b></div>
-      <div class="db-strip-acts">
-        <button type="button" class="btn small" data-act="deposit">Пополнить</button>
-        <button type="button" class="btn ghost small" data-act="withdraw">Вывести</button>
-        <button type="button" class="btn ghost small" data-act="transfer">Перевод</button>
-        <button type="button" class="btn ghost small" data-act="acchist">История</button>
-        <button type="button" class="btn ghost small" data-act="orders">Ордера</button>
+    <div class="as-wrap">
+      <div class="as-head">
+        <div>
+          <p class="db-kicker">Фьючерсный счёт</p>
+          <h1 id="dbEqBig">—</h1>
+          <p class="as-sub" id="dbNote">Деньги на вашем счёте Hyperliquid, не у Totum.</p>
+        </div>
+        <div class="as-acts">
+          <button type="button" class="btn" id="asConnect">Подключить кошелёк</button>
+          <button type="button" class="btn" data-act="deposit" id="asDep">Пополнить</button>
+          <button type="button" class="btn ghost" data-act="withdraw" id="asWd">Вывести</button>
+          <button type="button" class="btn ghost" data-act="transfer" id="asMove">Перевод</button>
+          <button type="button" class="btn ghost" data-act="orders">Ордера</button>
+          <button type="button" class="btn ghost" data-act="acchist">История</button>
+        </div>
+      </div>
+      <div class="as-stats">
+        <div><span>Всего активов</span><b id="dbEq2">—</b></div>
+        <div><span>Маржа в позициях</span><b id="dbMargin">—</b></div>
+        <div><span>Нереализованный PnL</span><b id="dbUpnl">—</b></div>
+        <div><span>Доступно</span><b id="dbAvail2">—</b></div>
+        <div><span>Спот USDC</span><b id="dbSpotUsdc">—</b></div>
+      </div>
+      <div class="as-panel">
+        <div class="as-tabs">
+          <button type="button" data-as="bal" class="on">Детали активов</button>
+          <button type="button" data-as="pos">Позиции <span id="dbPos2">0</span></button>
+          <button type="button" data-as="spot">Спот</button>
+        </div>
+        <div id="asBal"></div>
+        <div id="asPos" hidden></div>
+        <div id="asSpot" hidden></div>
       </div>
     </div>
+    <span id="accMeta" hidden></span>
   </section>
 </div>
 
@@ -964,8 +987,8 @@
 <script>
 try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Array.isArray(tonSaved))tonSaved=[];window.totumTonHold=tonSaved;window.totumTonUsd=tonSaved.reduce(function(s,r){return s+(Number(r.usd)||0)},0)}catch(e){}
 </script>
-<script src="desk.js?v=1795982000"></script>
-<script type="module" src="app.js?v=1795982000"></script>
+<script src="desk.js?v=1795992000"></script>
+<script type="module" src="app.js?v=1795992000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
 <script type="module" src="carry.js?v=1794152000"></script>

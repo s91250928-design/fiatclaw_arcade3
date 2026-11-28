@@ -103,11 +103,11 @@
   function brokenIcon(e) {
     var img = e.target;
     if (!img || img.tagName !== "IMG") return;
-    var name = img.getAttribute("data-name") || "";
-    var base = img.getAttribute("data-base") || "";
-    if (!img.getAttribute("data-fb") && base && base !== name) {
-      img.setAttribute("data-fb", "1");
-      img.src = "https://app.hyperliquid.xyz/coins/" + encodeURIComponent(base) + ".svg";
+    var alts = (img.getAttribute("data-alts") || "").split("|").filter(Boolean);
+    if (alts.length) {
+      var next = alts.shift();
+      img.setAttribute("data-alts", alts.join("|"));
+      img.src = iconSrc(next);
       return;
     }
     img.remove();
@@ -167,6 +167,7 @@
         ch: prev ? mid / prev - 1 : 0,
         vol: Number(c.dayNtlVlm || 0),
         fund: c.funding == null || c.spot ? null : Number(c.funding),
+        full: m.fullName || "",
         tradfi: isTradfi(m, cats) || (!spot && cut >= 0),
         spot: !!spot,
         ord: idx
@@ -174,16 +175,26 @@
     }).filter(function (x) { return x && (x.mid > 0 || x.tradfi); }).sort(function (a, b) { return b.vol - a.vol; });
   }
 
-  function iconName(x) {
+  var spotAlias = { UFART: "FARTCOIN", HPENGU: "PENGU", FXRP: "XRP", ONEAR: "NEAR", USDT0: "USDT", KHYPE: "HYPE", UBTC: "BTC", UETH: "ETH", USOL: "SOL", UZEC: "ZEC", UPUMP: "PUMP", UXPL: "XPL", UENA: "ENA" };
+  function iconList(x) {
     var name = x && x.name ? x.name : "";
-    if (x && !x.spot && name.indexOf(":") >= 0) return name;
-    return (x && x.base) || name;
+    var base = (x && x.base) || "";
+    var out = [];
+    function add(s) { s = String(s || ""); if (s && out.indexOf(s) < 0) out.push(s); }
+    if (x && !x.spot && name.indexOf(":") >= 0) { add(name); add(base); return out; }
+    add(spotAlias[base]);
+    if (/^U(?!SDC|SDT|SDE|SDH)/.test(base) && base.length > 3) add(base.slice(1));
+    if (/^EQ[A-Z]{2,}/.test(base)) add(base.slice(2));
+    add(base);
+    return out;
   }
-  function icon(x) {
-    return "https://app.hyperliquid.xyz/coins/" + encodeURIComponent(iconName(x)) + ".svg";
+  function iconSrc(name) {
+    return "https://app.hyperliquid.xyz/coins/" + encodeURIComponent(name) + ".svg";
   }
   function iconImg(x) {
-    return '<img alt="" data-name="' + esc(iconName(x)) + '" data-base="' + esc(x.base || "") + '" src="' + icon(x) + '">';
+    var list = iconList(x);
+    var first = list[0] || (x && x.base) || "";
+    return '<img alt="" data-alts="' + esc(list.slice(1).join("|")) + '" src="' + iconSrc(first) + '">';
   }
 
   function row(x, spot) {
@@ -241,11 +252,33 @@
     try { raw = JSON.parse(text); } catch (e) { return null; }
     if (!raw || !raw.meta || !raw.meta.length) return null;
     seen = text;
+    var cats = raw.cats || null;
+    var perps = pack(raw.meta, raw.ctx || {}, cats, false).filter(function (x) { return listedPerp(x, cats); });
+    var mains = {};
+    perps.forEach(function (x) { if (!x.dex) mains[String(x.base || "").toUpperCase()] = 1; });
     cached = {
-      perps: pack(raw.meta, raw.ctx || {}, raw.cats, false),
-      spots: pack(raw.spot, raw.ctx || {}, raw.cats, true)
+      perps: perps,
+      spots: pack(raw.spot, raw.ctx || {}, cats, true).filter(function (x) { return !spotJunk(x, mains); })
     };
     return cached;
+  }
+
+  function listedPerp(x, cats) {
+    if (!x.dex) return true;
+    if (!cats || !Object.keys(cats).length) return true;
+    return Object.prototype.hasOwnProperty.call(cats, x.name);
+  }
+  var spotDeny = { XMR1: 1, FXMR: 1, XMR2: 1, XMRN: 1, HXMR: 1 };
+  function spotJunk(x, mains) {
+    var base = String(x.base || "").toUpperCase();
+    if (!base || spotDeny[base]) return true;
+    var full = String(x.full || "").toLowerCase();
+    if (/wagyu|beluga|noiho/.test(full)) return true;
+    if (base.indexOf("XMR") >= 0 && base !== "XMR") return true;
+    var num = base.match(/^([A-Z]{2,12})(\d+)$/);
+    if (num && mains[num[1]] && !mains[base]) return true;
+    if (/^(HYPE|PURR|USDC|USDT0|USDH|USDE|KHYPE|FEUSD)$/.test(base)) return false;
+    return full.indexOf("unit ") !== 0;
   }
 
   function fill() {
@@ -274,27 +307,118 @@
     var n = document.getElementById(id);
     if (n && n.textContent !== value) n.textContent = value;
   }
+  var asTab = "bal";
+  function money(n, sign) {
+    n = Number(n);
+    if (!isFinite(n)) return "—";
+    var t = Math.abs(n).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (n < 0 ? "−" : (sign && n > 0 ? "+" : "")) + t + " $";
+  }
+  function metaNum(key) {
+    var n = document.getElementById("accMeta");
+    if (!n || n.dataset[key] == null || n.dataset[key] === "") return null;
+    var x = Number(n.dataset[key]);
+    return isFinite(x) ? x : null;
+  }
   function paintAcc() {
     var on = document.body.classList.contains("connected");
     var eq = textOf("accValue") || "—";
     var av = textOf("avail") || "—";
     var pos = textOf("cntPos").replace(/[()]/g, "") || "0";
-    put("dbEq", eq);
-    put("dbAvail", av);
-    put("dbPos", pos);
+    put("dbEqBig", eq);
     put("dbEq2", eq);
-    put("dbAvail2", av);
+    put("dbAvail2", on ? (av || "—") : "—");
     put("dbPos2", pos);
+    var margin = metaNum("margin");
+    var upnl = metaNum("upnl");
+    var spotUsd = metaNum("spot");
+    put("dbMargin", margin == null ? "—" : money(margin));
+    var up = document.getElementById("dbUpnl");
+    if (up) {
+      up.textContent = upnl == null ? "—" : money(upnl, true);
+      up.className = upnl == null ? "" : (upnl > 0 ? "pos" : upnl < 0 ? "neg" : "");
+    }
+    put("dbSpotUsdc", spotUsd == null ? "—" : money(spotUsd));
     var note = document.getElementById("dbNote");
     if (note) note.textContent = on
-      ? "Деньги на вашем кошельке, не на счёте Totum."
+      ? "Деньги на вашем счёте Hyperliquid, не у Totum."
       : "Подключите кошелёк, чтобы видеть счёт. Деньги остаются у вас.";
-    var c = document.getElementById("dbConnect");
-    if (c) c.hidden = on;
-    ["dbDep", "dbWd", "dbTrade"].forEach(function (id) {
+    ["asDep", "asWd", "asMove"].forEach(function (id) {
       var n = document.getElementById(id);
       if (n) n.hidden = !on;
     });
+    var c = document.getElementById("asConnect");
+    if (c) c.hidden = on;
+    if ((document.body.dataset.app || "") === "assets") paintAssets();
+  }
+  function usdcIcon() {
+    return '<span class="coin-ic db-ic" style="--h:210" data-letter="U">' + iconImg({ spot: true, base: "USDC", name: "USDC" }) + "</span>";
+  }
+  function paintBal() {
+    var box = document.getElementById("asBal");
+    if (!box) return;
+    if (!document.body.classList.contains("connected")) {
+      box.innerHTML = '<p class="as-empty">Подключите кошелёк — здесь будет баланс USDC.</p>';
+      return;
+    }
+    var margin = metaNum("margin");
+    var upnl = metaNum("upnl");
+    var spotUsd = metaNum("spot");
+    var upCls = upnl == null || upnl === 0 ? "" : (upnl > 0 ? "pos" : "neg");
+    var rows = '<tr><td><div class="as-asset">' + usdcIcon() + "<b>USDC</b><small>фьючерсы</small></div></td>" +
+      "<td>" + (textOf("accValue") || "—") + "</td>" +
+      "<td>" + (margin == null ? "—" : money(margin)) + "</td>" +
+      '<td class="as-pnl ' + upCls + '">' + (upnl == null ? "—" : money(upnl, true)) + "</td>" +
+      "<td>" + (textOf("avail") || "—") + "</td>" +
+      '<td><div class="as-links"><button type="button" data-desk="futures">Торговать</button><button type="button" data-act="deposit">Пополнить</button><button type="button" data-act="withdraw">Вывести</button></div></td></tr>';
+    if (spotUsd > 0) {
+      rows += '<tr><td><div class="as-asset">' + usdcIcon() + "<b>USDC</b><small>спот</small></div></td>" +
+        "<td>" + money(spotUsd) + "</td><td>—</td><td>—</td><td>" + money(spotUsd) + "</td>" +
+        '<td><div class="as-links"><button type="button" data-desk="trade">Торговать</button><button type="button" data-act="transfer">Перевод</button></div></td></tr>';
+    }
+    box.innerHTML = '<table class="as-table"><thead><tr><th>Актив</th><th>Баланс</th><th>Маржа</th><th>PnL</th><th>Доступно</th><th></th></tr></thead><tbody>' + rows + "</tbody></table>";
+  }
+  function paintPos() {
+    var box = document.getElementById("asPos");
+    if (!box) return;
+    var rows = [].slice.call(document.querySelectorAll("#posBody tr[data-pos-coin]"));
+    if (!rows.length) { box.innerHTML = '<p class="as-empty">Открытых позиций нет.</p>'; return; }
+    box.innerHTML = '<table class="as-table"><thead><tr><th>Пара</th><th>Размер</th><th>PnL</th><th>Маржа</th><th></th></tr></thead><tbody>' +
+      rows.map(function (tr) {
+        var td = tr.children;
+        return "<tr><td><b>" + esc(td[0] ? td[0].textContent.replace(/\s+/g, " ").trim() : "") + "</b></td><td>" +
+          esc(td[1] ? td[1].textContent.trim() : "") + "</td><td>" +
+          esc(td[4] ? td[4].textContent.trim() : "") + "</td><td>" +
+          esc(td[8] ? td[8].textContent.trim() : "") + "</td><td><div class=\"as-links\"><button type=\"button\" data-go=\"" +
+          esc(tr.getAttribute("data-pos-coin") || "") + "\">Торговать</button></div></td></tr>";
+      }).join("") + "</tbody></table>";
+  }
+  function paintSpotHold() {
+    var box = document.getElementById("asSpot");
+    if (!box) return;
+    var rows = [].slice.call(document.querySelectorAll("#spotBody tr")).filter(function (tr) {
+      return tr.children.length > 4 && !tr.querySelector("[colspan]");
+    });
+    if (!rows.length) { box.innerHTML = '<p class="as-empty">На спот-счёте пусто. USDC переводится кнопкой «Перевод».</p>'; return; }
+    box.innerHTML = '<table class="as-table"><thead><tr><th>Монета</th><th>Всего</th><th>Доступно</th><th>Стоимость</th></tr></thead><tbody>' +
+      rows.map(function (tr) {
+        var td = tr.children;
+        return "<tr><td><b>" + esc(td[0].textContent.replace(/\s+/g, " ").trim()) + "</b></td><td>" +
+          esc(td[1].textContent.trim()) + "</td><td>" + esc(td[2].textContent.trim()) + "</td><td>" +
+          esc(td[4].textContent.trim()) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+  }
+  function paintAssets() {
+    document.querySelectorAll(".as-tabs [data-as]").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.as === asTab);
+    });
+    ["bal", "pos", "spot"].forEach(function (name) {
+      var n = document.getElementById(name === "bal" ? "asBal" : name === "pos" ? "asPos" : "asSpot");
+      if (n) n.hidden = asTab !== name;
+    });
+    if (asTab === "bal") paintBal();
+    else if (asTab === "pos") paintPos();
+    else paintSpotHold();
   }
 
   function rowsFor() {
@@ -533,7 +657,7 @@
       paintTable();
       return;
     }
-    var connect = e.target.closest("#dbConnect");
+    var connect = e.target.closest("#asConnect");
     if (connect) {
       var btn = document.getElementById("btnConnect");
       if (btn) btn.click();
@@ -543,6 +667,8 @@
     if (tool && board.contains(tool)) { openTool(tool.dataset.tool); return; }
     var desk = e.target.closest("[data-desk]");
     if (desk && board.contains(desk)) { go(desk.dataset.desk); return; }
+    var as = e.target.closest("[data-as]");
+    if (as && board.contains(as)) { asTab = as.dataset.as; paintAssets(); return; }
     var tab = e.target.closest("[data-db]");
     if (tab && board.contains(tab)) {
       view.tab = tab.dataset.db;
@@ -583,6 +709,8 @@
   if (acc) new MutationObserver(paintAcc).observe(acc, { childList: true, characterData: true, subtree: true });
   var avail = document.getElementById("avail");
   if (avail) new MutationObserver(paintAcc).observe(avail, { childList: true, characterData: true, subtree: true });
+  var accMeta = document.getElementById("accMeta");
+  if (accMeta) new MutationObserver(paintAcc).observe(accMeta, { attributes: true, childList: true, characterData: true });
   new MutationObserver(function () { if (!board.hidden) paintAcc(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
   mark();

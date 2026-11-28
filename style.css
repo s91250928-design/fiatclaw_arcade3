@@ -2540,14 +2540,7 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
   .xn-row .ch.pos{color:var(--buy)} .xn-row .ch.neg{color:var(--sell)}
 
   .app-page{display:none!important}
-  body[data-app="home"] .layout,body[data-app="markets"] .layout{display:none}
-  body[data-app="assets"] .layout{display:block;background:var(--panel)}
-  body[data-app="assets"] .bottom{min-height:calc(100dvh - 132px)}
-  body[data-app="assets"] #paneChart,
-  body[data-app="assets"] #sidePanel,
-  body[data-app="assets"] #orderPanel,
-  body[data-app="assets"] #mTools{display:none!important}
-  body[data-app="assets"] .bottom{grid-column:auto;grid-row:auto}
+  body[data-app="home"] .layout,body[data-app="markets"] .layout,body[data-app="assets"] .layout{display:none}
 
   body[data-app="home"]{
     background:
@@ -2710,6 +2703,31 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
   .db-ellipsis{color:var(--muted);padding:0 2px}
 
   .db-strip{display:flex;align-items:flex-end;gap:28px;flex-wrap:wrap;padding:16px 22px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .as-wrap{max-width:1100px;margin:0 auto;padding:28px 24px 56px}
+  .as-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:16px}
+  .as-head h1{margin:8px 0 6px;font:700 42px/1 "Manrope",var(--font);letter-spacing:-.04em}
+  .as-sub{margin:0;max-width:36em;color:var(--muted);font-size:13.5px}
+  .as-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+  .as-acts .btn{height:38px;padding:0 16px;border-radius:999px}
+  .as-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 16px}
+  .as-stats>div{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px}
+  .as-stats span{display:block;margin-bottom:6px;color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.04em;text-transform:uppercase}
+  .as-stats b{font:750 18px/1.2 "Manrope",var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .as-panel{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+  .as-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 8px}
+  .as-tabs button{background:transparent;border:0;padding:14px 14px 12px;color:var(--muted);font-weight:750}
+  .as-tabs button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+  .as-table{width:100%;border-collapse:collapse}
+  .as-table th{text-align:right;font-size:11px;font-weight:650;color:var(--muted);padding:10px 14px}
+  .as-table th:first-child,.as-table td:first-child{text-align:left}
+  .as-table td{text-align:right;padding:13px 14px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .as-asset{display:flex;align-items:center;gap:10px;font-weight:750}
+  .as-asset small{color:var(--muted);font-weight:650}
+  .as-links{display:flex;gap:12px;justify-content:flex-end}
+  .as-links button{background:none;border:0;padding:0;color:var(--accent);font-weight:750}
+  .as-links button:hover{text-decoration:underline}
+  .as-empty{margin:0;padding:28px 16px;text-align:center;color:var(--muted)}
+  .as-pnl.pos,.as-stats b.pos{color:var(--buy)} .as-pnl.neg,.as-stats b.neg{color:var(--sell)}
   .db-strip>div>span{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
   .db-strip>div>b{font:750 22px/1.2 "Manrope",var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .db-strip-acts{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -2776,6 +2794,8 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
   .db-tabs button{padding-left:10px;padding-right:10px}
   .db-go{display:none}
   .db-cards{grid-template-columns:1fr}
+  .as-stats{grid-template-columns:1fr 1fr}
+  .as-head{flex-direction:column;align-items:flex-start}
   .xn>button{padding:0 8px}
   .xn-pop.xn-wide,.xn-tools{min-width:0;width:min(480px,calc(100vw - 32px))}
 }
