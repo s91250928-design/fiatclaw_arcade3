@@ -258,12 +258,34 @@
     }).join("");
   }
 
+  function paintHot() {
+    var box = document.getElementById("dbHotList");
+    if (!box) return;
+    var data = load();
+    if (!data) return;
+    var list = data.perps.filter(function (x) { return !x.tradfi; }).slice(0, 5);
+    var sig = list.map(function (x) { return x.name + "|" + x.mid + "|" + x.ch.toFixed(4); }).join(";");
+    if (sig && sig === paintHot.sig) return;
+    paintHot.sig = sig;
+    if (!list.length) {
+      box.innerHTML = '<p class="db-hot-empty">Рынки появятся через секунду.</p>';
+      return;
+    }
+    box.innerHTML = list.map(function (x) {
+      return '<button type="button" class="db-hot-row" data-go="' + esc(x.name) + '">' +
+        '<span class="db-hot-name"><span class="coin-ic db-ic" style="--h:' + hue(x.base) + '" data-letter="' + esc(letter(x.base)) + '"><img alt="" src="' + icon(x.base) + '"></span><b>' + esc(x.label) + '</b><small>' + esc(x.quote) + '</small></span>' +
+        '<span class="px">' + px(x.mid) + '</span>' +
+        '<span class="' + (x.ch >= 0 ? "pos" : "neg") + '">' + chTxt(x.ch) + '</span></button>';
+    }).join("");
+  }
+
   function syncBoard() {
     var app = document.body.dataset.app || "";
     var show = wide() && (app === "home" || app === "markets" || app === "assets");
     board.hidden = !show;
     if (!show) return;
     paintAcc();
+    if (app === "home") paintHot();
     if (app !== "assets") paintTable();
   }
 
@@ -327,12 +349,18 @@
   var timer = setInterval(function () {
     tries++;
     var ok = fill();
-    if (!board.hidden) paintTable();
+    if (!board.hidden) {
+      paintTable();
+      if (document.body.dataset.app === "home") paintHot();
+    }
     if (ok || tries > 40) clearInterval(timer);
   }, 400);
   setInterval(function () {
     fill();
-    if (!board.hidden && document.body.dataset.app !== "assets") paintTable();
+    if (!board.hidden && document.body.dataset.app !== "assets") {
+      paintTable();
+      if (document.body.dataset.app === "home") paintHot();
+    }
   }, 4000);
   addEventListener("resize", function () { syncBoard(); });
 })();

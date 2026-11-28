@@ -2494,37 +2494,94 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
   body[data-app="assets"] #mTools{display:none!important}
   body[data-app="assets"] .bottom{grid-column:auto;grid-row:auto}
 
-  #deskBoard:not([hidden]){
-    display:grid;grid-template-columns:300px minmax(0,1fr);
-    height:calc(100dvh - 58px);min-height:420px;background:var(--bg)
+  body[data-app="home"]{
+    background:
+      radial-gradient(900px 480px at 14% 36px, color-mix(in srgb, var(--accent) 22%, transparent), transparent 62%),
+      radial-gradient(640px 380px at 90% 12px, color-mix(in srgb, #22d3ee 18%, transparent), transparent 64%),
+      linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--bg)) 0, var(--bg) 560px);
   }
-  body[data-app="markets"] #deskBoard:not([hidden]){grid-template-columns:minmax(0,1fr)}
-  body[data-app="markets"] .db-side{display:none}
+  :root[data-theme="dark"] body[data-app="home"]{
+    background:
+      radial-gradient(920px 520px at 12% 72px, rgba(47,107,255,.40), transparent 60%),
+      radial-gradient(680px 440px at 88% 28px, rgba(47,214,240,.18), transparent 62%),
+      linear-gradient(180deg, #070c1d 0px, #070c1d 200px, #07080b 640px);
+  }
+  :root[data-theme="dark"] body[data-app="home"] .top{
+    background:#070c1d;
+    border-bottom-color:rgba(148,190,255,.16);
+  }
+
+  #deskBoard:not([hidden]){display:block;height:auto;min-height:0;background:transparent}
+  body[data-app="home"] #deskBoard:not([hidden]){min-height:calc(100dvh - 58px)}
+  body[data-app="markets"] #deskBoard:not([hidden]){
+    display:flex;flex-direction:column;height:calc(100dvh - 58px);min-height:420px;background:var(--bg)
+  }
   body[data-app="assets"] #deskBoard:not([hidden]){display:block;height:auto;min-height:0;background:transparent}
-  body[data-app="assets"] .db-side,body[data-app="assets"] .db-main{display:none}
+  body[data-app="assets"] .db-main{display:none}
+  .db-hero{display:none}
   .db-assets{display:none}
   body[data-app="assets"] .db-assets{display:block}
 
-  .db-side{display:flex;flex-direction:column;min-height:0;overflow:auto;background:var(--panel);border-right:1px solid var(--line)}
-  .db-acc{padding:20px 18px 16px;border-bottom:1px solid var(--line)}
-  .db-k{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-  .db-eq{display:block;margin:10px 0 14px;font:750 32px/1 "Manrope",var(--font);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-  .db-kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px}
-  .db-kv span{color:var(--muted)}
-  .db-kv b{font-weight:700;font-variant-numeric:tabular-nums}
-  .db-note{margin:12px 0 0;color:var(--muted);font-size:12.5px;line-height:1.45}
-  .db-acts{display:flex;flex-direction:column;gap:8px;margin-top:16px}
-  .db-acts .btn{width:100%}
-  .db-tools{padding:14px 8px 24px;display:flex;flex-direction:column;gap:2px}
-  .db-tools .db-k{padding:4px 10px 8px}
-  .db-tools button{
-    display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;
-    background:transparent;border:0;border-radius:8px;padding:8px 10px;color:var(--text)
+  body[data-app="home"] .db-hero{
+    display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,420px);
+    gap:48px;align-items:center;max-width:1240px;margin:0 auto;
+    padding:54px 48px 28px;min-height:400px
   }
-  .db-tools button b{font-weight:750;font-size:13.5px;letter-spacing:-.015em}
-  .db-tools button span{color:var(--muted);font-size:12px;font-weight:550}
-  .db-tools button:hover{background:var(--panel2)}
-  .db-tools button:focus-visible,.db-tabs button:focus-visible,.db-table tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .db-kicker{margin:0;font:750 12px/1 "Manrope",var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  :root[data-theme="dark"] .db-kicker{color:#9fc1ff}
+  .db-hero h1{margin:14px 0 16px;font:700 clamp(40px,4.2vw,58px)/1.06 "Manrope",var(--font);letter-spacing:-.035em;color:var(--text)}
+  :root[data-theme="dark"] body[data-app="home"] .db-hero h1{color:#f4f7fb}
+  .db-hero h1 span{
+    background:linear-gradient(100deg,#5b93f5 8%,#2fd6f0 92%);
+    -webkit-background-clip:text;background-clip:text;color:transparent
+  }
+  .db-lead{margin:0;max-width:34em;font-size:17px;line-height:1.5;color:var(--muted)}
+  :root[data-theme="dark"] body[data-app="home"] .db-lead{color:#c3d2ee}
+  .db-cta{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 18px}
+  .db-cta .btn{height:46px;padding:0 22px;border-radius:999px;font-size:15px}
+  :root[data-theme="dark"] body[data-app="home"] .db-cta .btn:not(.ghost){
+    background:linear-gradient(135deg,#2f6bff,#1d4ed8 48%,#0891b2);
+    box-shadow:0 10px 28px rgba(47,107,255,.35)
+  }
+  :root[data-theme="dark"] body[data-app="home"] .db-cta .btn.ghost{
+    background:transparent;border-color:rgba(148,190,255,.32);color:#e9f1ff
+  }
+  .db-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .db-chips span{
+    font-size:12.5px;font-weight:650;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:color-mix(in srgb,var(--panel) 70%,transparent)
+  }
+  :root[data-theme="dark"] body[data-app="home"] .db-chips span{
+    color:#c3d2ee;border-color:rgba(148,190,255,.22);background:rgba(47,107,255,.10)
+  }
+
+  .db-hot{
+    background:color-mix(in srgb, var(--panel) 92%, transparent);
+    border:1px solid var(--line);border-radius:18px;padding:8px;
+    box-shadow:0 18px 48px rgba(15,23,42,.10)
+  }
+  :root[data-theme="dark"] .db-hot{
+    background:rgba(14,17,22,.72);
+    border-color:rgba(148,190,255,.16);
+    box-shadow:0 22px 50px rgba(0,0,0,.35);
+    backdrop-filter:blur(10px)
+  }
+  .db-hot-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 4px}
+  .db-hot-head b{font:750 14px/1.2 "Manrope",var(--font);letter-spacing:-.02em}
+  .db-hot-head button{background:none;border:0;color:var(--accent);font-weight:750;padding:4px 2px}
+  .db-hot-head button:hover{text-decoration:underline}
+  .db-hot-empty{margin:12px;color:var(--muted)}
+  .db-hot-row{
+    display:grid;grid-template-columns:minmax(0,1.3fr) auto auto;align-items:center;gap:14px;
+    width:100%;background:transparent;border:0;border-radius:12px;padding:10px 12px;text-align:left
+  }
+  .db-hot-row:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+  .db-hot-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .db-hot-name{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .db-hot-name .coin-ic{align-self:center;width:26px;height:26px}
+  .db-hot-name b{font-weight:750;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .db-hot-name small{color:var(--muted);font-weight:650;font-size:11px}
+  .db-hot-row .px,.db-hot-row .pos,.db-hot-row .neg{font-weight:750;font-variant-numeric:tabular-nums}
 
   .db-main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel)}
   .db-bar{display:flex;align-items:center;gap:12px;padding:0 12px 0 4px;border-bottom:1px solid var(--line);min-height:46px}
@@ -2535,6 +2592,7 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
     color:var(--muted);font-weight:750;letter-spacing:-.015em;white-space:nowrap
   }
   .db-tabs button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+  .db-tabs button:focus-visible,.db-table tbody tr:focus-visible,.db-hot-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   .db-count{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .db-search{margin-left:auto}
   .db-search input{width:220px;height:32px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 12px;outline:none}
@@ -2559,13 +2617,24 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
   .db-ic::before{content:attr(data-letter)}
   .db-ic:has(img)::before{content:none}
 
+  body[data-app="home"] .db-main{
+    margin:8px 40px 56px;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+    box-shadow:0 12px 36px rgba(15,23,42,.06)
+  }
+  :root[data-theme="dark"] body[data-app="home"] .db-main{box-shadow:0 16px 40px rgba(0,0,0,.28);border-color:#1c2430}
+  body[data-app="home"] .db-scroll{overflow:visible;flex:none}
+  body[data-app="home"] .db-table th{position:static}
+  body[data-app="markets"] .db-main{flex:1;min-height:0}
+  body[data-app="markets"] .db-scroll{flex:1;min-height:0;overflow:auto}
+
   .db-strip{display:flex;align-items:flex-end;gap:28px;flex-wrap:wrap;padding:16px 22px;background:var(--panel);border-bottom:1px solid var(--line)}
   .db-strip>div>span{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
   .db-strip>div>b{font:750 22px/1.2 "Manrope",var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .db-strip-acts{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 }
 @media (min-width:901px) and (max-width:1100px){
-  #deskBoard:not([hidden]){grid-template-columns:232px minmax(0,1fr)}
+  body[data-app="home"] .db-hero{grid-template-columns:1fr;gap:22px;padding:32px 24px 12px;min-height:0}
+  body[data-app="home"] .db-main{margin:8px 16px 36px}
   .db-search input{width:140px}
   .db-tabs button{padding-left:10px;padding-right:10px}
   .db-go{display:none}

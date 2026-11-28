@@ -8,8 +8,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1795948000">
-<link rel="modulepreload" href="app.js?v=1795948000">
+<link rel="stylesheet" href="style.css?v=1795958000">
+<link rel="modulepreload" href="app.js?v=1795958000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -311,30 +311,22 @@
 </header>
 
 <div id="deskBoard" hidden>
-  <aside class="db-side">
-    <div class="db-acc">
-      <span class="db-k">Счёт</span>
-      <b class="db-eq" id="dbEq">—</b>
-      <div class="db-kv"><span>Доступно</span><b id="dbAvail">—</b></div>
-      <div class="db-kv"><span>Позиции</span><b id="dbPos">0</b></div>
-      <p class="db-note" id="dbNote">Подключите кошелёк, чтобы видеть счёт. Деньги остаются у вас.</p>
-      <div class="db-acts">
-        <button type="button" class="btn" id="dbConnect">Подключить кошелёк</button>
-        <button type="button" class="btn" id="dbDep" data-act="deposit" hidden>Пополнить</button>
-        <button type="button" class="btn ghost" id="dbWd" data-act="withdraw" hidden>Вывести</button>
-        <button type="button" class="btn ghost" id="dbTrade" data-desk="futures" hidden>Торговать</button>
+  <section class="db-hero">
+    <div class="db-hero-copy">
+      <p class="db-kicker">Фьючерсы · спот · акции</p>
+      <h1>Totum, который<br><span>помогает зарабатывать</span></h1>
+      <p class="db-lead">Скальпинг, фандинг и арбитраж уже внутри. Деньги остаются на вашем кошельке.</p>
+      <div class="db-cta">
+        <button type="button" class="btn" data-desk="futures">Начать торговать</button>
+        <button type="button" class="btn ghost" data-desk="markets">Все рынки</button>
       </div>
+      <div class="db-chips"><span>Очки за сделки</span><span>Одна подпись</span><span>Ордер от 10 USDC</span></div>
     </div>
-    <div class="db-tools">
-      <span class="db-k">Инструменты</span>
-      <button type="button" data-tool="scalp"><b>Скальпинг-стакан</b><span>Клик по цене — заявка</span></button>
-      <button type="button" data-tool="funding"><b>Сканер фандинга</b><span>16 бирж, лучшие связки</span></button>
-      <button type="button" data-tool="arb"><b>Арбитраж</b><span>Разница цен в реальном времени</span></button>
-      <button type="button" data-tool="risk"><b>Вход от риска</b><span>Размер, стоп и тейк из суммы риска</span></button>
-      <button type="button" data-tool="protect"><b>Защита позиции</b><span>Безубыток и риск ликвидации</span></button>
-      <button type="button" data-gram-open><b>TON Swap</b><span>GRAM и USDT</span></button>
+    <div class="db-hot">
+      <div class="db-hot-head"><b>Сейчас на рынке</b><button type="button" data-desk="markets">Все рынки</button></div>
+      <div id="dbHotList"><p class="db-hot-empty">Загружаем рынки…</p></div>
     </div>
-  </aside>
+  </section>
   <section class="db-main">
     <div class="db-bar">
       <div class="db-tabs" id="dbTabs">
@@ -959,8 +951,8 @@
 <script>
 try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Array.isArray(tonSaved))tonSaved=[];window.totumTonHold=tonSaved;window.totumTonUsd=tonSaved.reduce(function(s,r){return s+(Number(r.usd)||0)},0)}catch(e){}
 </script>
-<script src="desk.js?v=1795948000"></script>
-<script type="module" src="app.js?v=1795948000"></script>
+<script src="desk.js?v=1795958000"></script>
+<script type="module" src="app.js?v=1795958000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
 <script type="module" src="carry.js?v=1794152000"></script>
