@@ -2289,6 +2289,13 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
 #fundDialog .inp input,#fundWalletDlg .inp input,#withdrawDialog .inp input,#transferDialog .inp input,#wdAddr{font-size:16px;touch-action:auto}
 .arb-one{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:5px 10px;border-radius:999px;font-weight:800;font-size:13px;color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .arb-one::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.wd-nets{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.wd-nets[hidden]{display:none}
+.wd-nets button{flex:1 1 calc(33% - 6px);min-width:0;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:10px;padding:8px 6px;font-size:13px;font-weight:800}
+.wd-nets button.on{border-color:var(--accent);color:var(--text);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+.as-ton-note{margin:8px 0 12px;max-width:40em;color:var(--text);font-size:14px;line-height:1.45}
+.as-ton-note button{border:0;background:transparent;color:var(--accent);font-weight:800;padding:0}
+.as-ton-btn{width:100%;margin:0 0 12px}
 #wdDest{margin-top:12px}
 .wd-check{margin-top:12px;font-size:15px;line-height:1.35;color:var(--text);font-weight:600}
 .wd-addr{display:block;margin-top:10px}

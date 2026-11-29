@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1796009000">
+<link rel="stylesheet" href="style.css?v=1796018000">
 <link rel="modulepreload" href="app.js?v=1796009000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
@@ -261,7 +261,7 @@
     <div class="xn" data-xn="withdraw">
       <button type="button" data-act="withdraw">Вывести <i class="xn-caret"></i></button>
       <div class="xn-pop edge">
-        <p class="xn-note">USDC вернётся в ваш кошелёк в сети Arbitrum. Комиссия вывода на стороне Hyperliquid — 1 USDC.</p>
+        <p class="xn-note">USDC можно вернуть в Arbitrum, Base, Optimism, Ethereum или Polygon. Hyperliquid берёт 1 USDC. На других сетях мост берёт ещё около 0.03. Чужой адрес — только Arbitrum. GRAM и USDT выводятся через TON.</p>
         <button type="button" data-act="withdraw">Вывести USDC</button>
         <button type="button" data-act="acchist">История пополнений и выводов</button>
       </div>
@@ -366,6 +366,7 @@
           <p class="db-kicker">Фьючерсный счёт</p>
           <h1 id="dbEqBig">—</h1>
           <p class="as-sub" id="dbNote">Деньги на вашем счёте Hyperliquid, не у Totum.</p>
+          <p class="as-ton-note">Обменяйте GRAM или USDT в сети TON через TON Swap и торгуйте. <button type="button" data-gram-open>Открыть TON Swap</button></p>
         </div>
         <div class="as-acts">
           <button type="button" class="btn" id="asConnect">Подключить кошелёк</button>
@@ -914,6 +915,13 @@
     <button type="button" data-coin="usdc" class="on">USDC</button>
     <button type="button" data-coin="ton" id="wdCoinTon" hidden>GRAM</button>
   </div>
+  <div class="wd-nets" id="wdNets">
+    <button type="button" data-net="arb" class="on">Arbitrum</button>
+    <button type="button" data-net="base">Base</button>
+    <button type="button" data-net="op">Optimism</button>
+    <button type="button" data-net="eth">Ethereum</button>
+    <button type="button" data-net="pol">Polygon</button>
+  </div>
   <p class="arb-one" id="wdNetName">Сеть Arbitrum One</p>
   <div class="seg" id="wdTonTokens" hidden></div>
   <div class="seg" id="wdDest">
@@ -988,12 +996,12 @@
 try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Array.isArray(tonSaved))tonSaved=[];window.totumTonHold=tonSaved;window.totumTonUsd=tonSaved.reduce(function(s,r){return s+(Number(r.usd)||0)},0)}catch(e){}
 </script>
 <script src="desk.js?v=1796009000"></script>
-<script type="module" src="app.js?v=1796009000"></script>
+<script type="module" src="app.js?v=1796018000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
 <script type="module" src="carry.js?v=1794152000"></script>
-<script type="module" src="fund.js?v=1796009000"></script>
-<script type="module" src="gram-spot.js?v=1796009000"></script>
+<script type="module" src="fund.js?v=1796018000"></script>
+<script type="module" src="gram-spot.js?v=1796018000"></script>
 <script src="scrub.js?v=1795914000"></script>
 <script src="liq.js?v=1795032614"></script>
 </body>

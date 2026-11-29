@@ -396,11 +396,12 @@ function openGram() {
   window.totumWallet?.refresh?.().then(() => { if (dlg.open) paintIcons(); }).catch(() => {});
 }
 
-document.querySelectorAll("[data-gram-open]").forEach((n) => n.addEventListener("click", (e) => {
+document.addEventListener("click", (e) => {
+  const n = e.target.closest("[data-gram-open]");
+  if (!n) return;
   e.preventDefault();
-  e.stopPropagation();
   openGram();
-}));
+}, true);
 document.getElementById("gramClose")?.addEventListener("click", () => dlg?.close());
 document.getElementById("tsFlip")?.addEventListener("click", flip);
 document.getElementById("tsTf")?.addEventListener("click", (e) => {

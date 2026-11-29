@@ -642,6 +642,17 @@ function wdHuman(e) {
   return m;
 }
 
+async function evmPost(body) {
+  const r = await fetch("/api/evm-out", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.ok === false) throw new Error(j.error || "Вывод не собрался");
+  return j;
+}
+
 function money(n) {
   const v = Math.floor(Number(n) * 1e6) / 1e6;
   if (!(v > 0)) return "0";
@@ -737,6 +748,20 @@ function wdModeOther() {
   return !wdIsTon() && document.querySelector("#wdDest button.on")?.dataset.dest === "other";
 }
 let wdTon = "";
+const WD_NETS = [
+  { id: "arb", name: "Arbitrum", bridge: false },
+  { id: "base", name: "Base", bridge: true },
+  { id: "op", name: "Optimism", bridge: true },
+  { id: "eth", name: "Ethereum", bridge: true },
+  { id: "pol", name: "Polygon", bridge: true },
+];
+let wdNet = "arb";
+function wdNetInfo() {
+  return WD_NETS.find((n) => n.id === wdNet) || WD_NETS[0];
+}
+function wdPaintNets() {
+  document.querySelectorAll("#wdNets button").forEach((n) => n.classList.toggle("on", n.dataset.net === wdNet));
+}
 function tonHoldings() {
   return (Array.isArray(window.totumTonHold) ? window.totumTonHold : []).filter((row) => Number(row.amount) > 0);
 }
@@ -759,21 +784,38 @@ function wdAddressState(raw) {
 function wdApplyCoin() {
   const ton = wdIsTon();
   const token = wdTonToken();
-  const name = ton ? "Сеть TON" : "Сеть Arbitrum One";
+  const net = wdNetInfo();
+  const name = ton ? "Сеть TON" : `Сеть ${net.name}`;
   const netName = document.getElementById("wdNetName");
   const fin = document.getElementById("wdFinalNet");
   if (netName) netName.textContent = name;
   if (fin) fin.textContent = name;
+  const nets = document.getElementById("wdNets");
+  if (nets) nets.hidden = ton;
+  wdPaintNets();
   const ownLabel = document.getElementById("wdOwnLabel");
   const arbLabel = document.getElementById("wdArbLabel");
   const addrLabel = document.getElementById("wdAddrLabel");
   const amtLabel = document.getElementById("wdAmtLabel");
   const addr = document.getElementById("wdAddr");
+  const amt = document.getElementById("wdAmt");
   if (ownLabel) ownLabel.textContent = "Это мой кошелёк";
-  if (arbLabel) arbLabel.textContent = ton ? "Это мой адрес в сети TON" : "Это мой адрес в сети Arbitrum";
-  if (addrLabel) addrLabel.textContent = ton ? "Адрес сети TON" : "Адрес сети Arbitrum One";
+  if (arbLabel) arbLabel.textContent = ton ? "Это мой адрес в сети TON" : `Это мой адрес в сети ${net.name}`;
+  if (addrLabel) addrLabel.textContent = ton ? "Адрес сети TON" : `Адрес сети ${net.name}`;
   if (addr) addr.placeholder = ton ? "UQ…" : "0x…";
   if (amtLabel) amtLabel.textContent = ton ? (token?.symbol || "TON") : "USDC";
+  if (amt && document.activeElement !== amt) amt.placeholder = ton ? "сумма" : (net.bridge ? "больше 2" : "больше 1");
+  const otherBtn = document.querySelector("#wdDest [data-dest=other]");
+  if (otherBtn) otherBtn.hidden = !ton && net.bridge;
+  if (!ton && net.bridge && wdModeOther()) {
+    document.querySelectorAll("#wdDest button").forEach((n) => n.classList.toggle("on", n.dataset.dest === "own"));
+    const other = document.getElementById("wdOther");
+    if (other) other.hidden = true;
+    const own = document.getElementById("wdOwn");
+    if (own) own.hidden = false;
+    const ownOk = document.getElementById("wdOwnOkWrap");
+    if (ownOk) ownOk.hidden = false;
+  }
   const dest = document.getElementById("wdDest");
   const tokens = document.getElementById("wdTonTokens");
   const rows = tonHoldings();
@@ -855,7 +897,7 @@ function wdGate() {
   }
   const state = wdAddressState(document.getElementById("wdAddr")?.value || "");
   const ready = c.arb && c.mine && state.ok;
-  const netName = wdIsTon() ? "TON" : "Arbitrum One";
+  const netName = wdIsTon() ? "TON" : wdNetInfo().name;
   if (st) {
     st.textContent = !state.ok ? state.text : ready ? "Адрес действителен" : `Подтвердите, что адрес ваш и он в сети ${netName}`;
     st.classList.toggle("pos", ready);
@@ -903,14 +945,25 @@ function wdOpenReview() {
     if (body) body.scrollTop = 0;
     return;
   }
+  const net = wdNetInfo();
   let info = null;
   try { info = window.totumWallet?.out?.() || null; } catch { info = null; }
   const max = info ? (info.unified ? info.spot : info.perp) : 0;
-  if (!(n > 1)) { wdSay("Сумма должна быть больше 1 USDC: Totum удерживает 1.", true); return; }
+  const floor = net.bridge ? 2 : 1;
+  if (!(n > floor)) {
+    wdSay(net.bridge
+      ? "Сумма должна быть больше 2 USDC: 1 забирает Hyperliquid, остальное уходит мостом."
+      : "Сумма должна быть больше 1 USDC: Hyperliquid удерживает 1.", true);
+    return;
+  }
   if (n > max + 1e-8) { wdSay(`Можно вывести ${money(max)} USDC.`, true); return; }
   const picked = wdDestination();
   if (!picked.dest || !picked.state.ok) {
     wdSay(picked.own ? "Сначала подключите кошелёк." : "Адрес недействителен.", true);
+    return;
+  }
+  if (net.bridge && !picked.own) {
+    wdSay("На эту сеть можно вывести только на этот же кошелёк. Чужой адрес — сеть Arbitrum.", true);
     return;
   }
   const c = wdChecks();
@@ -919,37 +972,73 @@ function wdOpenReview() {
     return;
   }
   if (!picked.own && (!c.arb || !c.mine)) {
-    wdSay("Подтвердите, что адрес ваш и он в сети Arbitrum One.", true);
+    wdSay(`Подтвердите, что адрес ваш и он в сети ${net.name}.`, true);
     return;
   }
   const mine = fundAddr();
-  wdPending = {
-    ton: false,
-    dest: picked.dest,
-    own: picked.own,
-    amount,
-    net: money(n - 1),
-    mine,
-    same: !!mine && picked.dest.toLowerCase() === mine.toLowerCase(),
+  const openSheet = (pending, rows, warn) => {
+    wdPending = pending;
+    const box = document.getElementById("wdReview");
+    if (box) box.innerHTML = `<div class="wd-sheet">${rows.join("")}</div><p class="wd-warn">${esc(warn)}</p>`;
+    const err = document.getElementById("wdFinalErr");
+    if (err) { err.hidden = true; err.textContent = ""; }
+    const finNet = document.getElementById("wdFinalNet");
+    if (finNet) finNet.textContent = `Сеть ${net.name}`;
+    const fin = document.getElementById("wdFinal");
+    fin?.showModal();
+    pinDlg(fin);
+    const body = fin?.querySelector(".dlg-body");
+    if (body) body.scrollTop = 0;
   };
-  const box = document.getElementById("wdReview");
-  if (box) {
-    const warn = "Проверьте адрес. На чужой адрес в сети Arbitrum деньги не вернуть.";
-    box.innerHTML = `<div class="wd-sheet">${[
+  if (!net.bridge) {
+    openSheet({
+      ton: false,
+      bridge: false,
+      chain: "arb",
+      netName: "Arbitrum",
+      dest: picked.dest,
+      own: picked.own,
+      amount,
+      net: money(n - 1),
+      mine,
+      same: !!mine && picked.dest.toLowerCase() === mine.toLowerCase(),
+    }, [
       wdRow("Сеть", "Arbitrum"),
-      wdRow("Адрес", wdPending.dest, "addr"),
-      wdRow("Сумма", `${wdPending.amount} USDC`),
+      wdRow("Адрес", picked.dest, "addr"),
+      wdRow("Сумма", `${amount} USDC`),
       wdRow("Комиссия", "1 USDC"),
-      wdRow("Придёт", `${wdPending.net} USDC`, "recv"),
-    ].join("")}</div><p class="wd-warn">${esc(warn)}</p>`;
+      wdRow("Придёт", `${money(n - 1)} USDC`, "recv"),
+    ], "Проверьте адрес. На чужой адрес в сети Arbitrum деньги не вернуть.");
+    return;
   }
-  const err = document.getElementById("wdFinalErr");
-  if (err) { err.hidden = true; err.textContent = ""; }
-  const fin = document.getElementById("wdFinal");
-  fin?.showModal();
-  pinDlg(fin);
-  const body = fin?.querySelector(".dlg-body");
-  if (body) body.scrollTop = 0;
+  const btn = document.getElementById("wdGo");
+  if (btn) { btn.disabled = true; btn.textContent = "Считаем…"; }
+  evmPost({ action: "quote", user: mine, chain: net.id, amount, dest: picked.dest }).then((q) => {
+    openSheet({
+      ton: false,
+      bridge: true,
+      chain: net.id,
+      netName: net.name,
+      dest: picked.dest,
+      own: true,
+      amount,
+      net: q.receive,
+      feeBridge: q.feeBridge,
+      mine,
+      same: true,
+    }, [
+      wdRow("Сеть", net.name),
+      wdRow("Адрес", picked.dest, "addr"),
+      wdRow("Сумма", `${amount} USDC`),
+      wdRow("Hyperliquid", "1 USDC"),
+      wdRow("Мост", `${q.feeBridge} USDC`),
+      wdRow("Придёт", `${q.receive} USDC`, "recv"),
+    ], `Hyperliquid выпускает USDC только в Arbitrum и берёт 1 USDC. Дальше мост отправит их на этот же адрес в сети ${net.name}. Одна подпись. На чужой адрес эта сеть не выводит.`);
+  }).catch((e) => {
+    wdSay(wdHuman(e), true);
+  }).finally(() => {
+    if (btn) { btn.disabled = false; wdGate(); }
+  });
 }
 
 function wdPaint(info) {
@@ -976,7 +1065,16 @@ function wdPaint(info) {
     spot.textContent = extra ? `На споте ${money(info.spot)} USDC. Сначала переведите на фьючерсы.` : "";
   }
   const n = Number(String(document.getElementById("wdAmt")?.value || "").replace(",", "."));
-  if (net) net.textContent = n > 1 ? `Придёт ${money(n - 1)} USDC. Комиссия 1. Сеть Arbitrum One.` : "";
+  const netInfo = wdNetInfo();
+  if (net) {
+    if (!(n > 0)) net.textContent = netInfo.bridge
+      ? `Сеть ${netInfo.name}. Hyperliquid берёт 1 USDC, мост около 0.03. Минимум больше 2. Одна подпись, придёт на этот же кошелёк.`
+      : "";
+    else if (netInfo.bridge) net.textContent = n > 2
+      ? `На ${netInfo.name} придёт около ${money(Math.max(0, n - 1 - 0.03))} USDC. Hyperliquid берёт 1, мост около 0.03. Точную сумму покажем перед подписью.`
+      : "Минимум больше 2 USDC.";
+    else net.textContent = n > 1 ? `Придёт ${money(n - 1)} USDC. Комиссия 1. Сеть Arbitrum One.` : "";
+  }
   return max;
 }
 
@@ -985,6 +1083,7 @@ async function wdOpen() {
   wdHide("wdOut");
   document.querySelectorAll("#wdCoin button").forEach((n) => n.classList.toggle("on", n.dataset.coin === "usdc"));
   wdFillTon();
+  wdNet = "arb";
   wdResetDest();
   let info = null;
   try { info = window.totumWallet?.out?.() || null; } catch { info = null; }
@@ -1001,6 +1100,16 @@ document.getElementById("btnWithdraw")?.addEventListener("click", wdOpen);
 document.getElementById("wdClose")?.addEventListener("click", () => wdDlg.close());
 document.getElementById("wdAmt")?.addEventListener("input", () => {
   try { wdPaint(window.totumWallet?.out?.() || null); } catch { wdPaint(null); }
+});
+document.getElementById("wdNets")?.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-net]");
+  if (!b || wdIsTon()) return;
+  wdNet = b.dataset.net || "arb";
+  wdPaintNets();
+  wdApplyCoin();
+  wdHide("wdErr");
+  try { wdPaint(window.totumWallet?.out?.() || null); } catch { wdPaint(null); }
+  wdGate();
 });
 document.getElementById("wdCoin")?.addEventListener("click", (e) => {
   const b = e.target.closest("[data-coin]");
@@ -1056,7 +1165,7 @@ document.getElementById("wdMax")?.addEventListener("click", () => {
   try { info = window.totumWallet?.out?.() || null; } catch { info = null; }
   const max = wdPaint(info);
   const amt = document.getElementById("wdAmt");
-  if (amt) amt.value = max > (wdIsTon() ? 0 : 1) ? money(max) : "";
+  if (amt) amt.value = max > (wdIsTon() ? 0 : (wdNetInfo().bridge ? 2 : 1)) ? money(max) : "";
   wdPaint(info);
 });
 document.getElementById("wdGo")?.addEventListener("click", () => wdOpenReview());
@@ -1072,7 +1181,8 @@ document.getElementById("wdSend")?.addEventListener("click", async () => {
   const again = wdDestination();
   const { n, amount } = wdAmount();
   const sameDest = pending.ton ? again.dest === pending.dest : again.dest.toLowerCase() === pending.dest.toLowerCase();
-  if (!sameDest || amount !== pending.amount || !(pending.ton ? n > 0 : n > 1)) {
+  const minOk = pending.ton ? n > 0 : (pending.bridge ? n > 2 : n > 1);
+  if (!sameDest || amount !== pending.amount || !minOk) {
     fail("Сумма или адрес изменились. Нажмите «Изменить» и проверьте ещё раз.");
     return;
   }
@@ -1122,30 +1232,73 @@ document.getElementById("wdSend")?.addEventListener("click", async () => {
     fail("Подключите кошелёк ещё раз. Ключ для сделок вывод не подписывает.");
     return;
   }
+  const liveUser = String(window.totumWallet.addr() || "").toLowerCase();
+  if (liveUser !== String(pending.mine || "").toLowerCase()) { fail("Кошелёк сменился. Откройте вывод ещё раз."); return; }
+  const going = wdLoad();
+  if (pending.bridge && going?.bridge && going.phase === "wait" && Date.now() - Number(going.started) < 40 * 60 * 1000) {
+    fail("Вывод уже идёт. Вторую подпись ставить не нужно.");
+    document.getElementById("wdFinal")?.close();
+    wdDlg.close();
+    cashOpen();
+    cashWatch();
+    return;
+  }
   btn.disabled = true;
   const prev = btn.textContent;
   btn.textContent = "Ждём подпись…";
   if (err) err.hidden = true;
   let before = null;
+  let desk = pending.dest;
+  if (pending.bridge) {
+    try {
+      const q = await evmPost({ action: "quote", user: liveUser, chain: pending.chain, amount: pending.amount, dest: pending.dest });
+      if (!q.desk || q.desk.toLowerCase() === pending.dest.toLowerCase()) throw new Error("Мост не назвал адрес отправки");
+      desk = q.desk;
+      if (q.receive) pending.net = q.receive;
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = prev;
+      fail(wdHuman(e));
+      return;
+    }
+  } else {
+    try {
+      const r = await fetch("/api/fund-status?address=" + pending.dest);
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) before = String(j.usdc || "0");
+    } catch { /* без снимка прогресс всё равно по времени */ }
+  }
   try {
-    const r = await fetch("/api/fund-status?address=" + pending.dest);
-    const j = await r.json().catch(() => ({}));
-    if (r.ok && j.ok) before = String(j.usdc || "0");
-  } catch { /* без снимка прогресс всё равно по времени */ }
-  try {
-    const live = String(window.totumWallet.addr() || "").toLowerCase();
-    if (live !== String(pending.mine || "").toLowerCase()) throw new Error("Кошелёк сменился. Откройте вывод ещё раз.");
-    const res = await ex.withdraw3({ destination: pending.dest, amount: pending.amount });
+    const since = Date.now();
+    const res = await ex.withdraw3({ destination: desk, amount: pending.amount });
     if (res && res.status && res.status !== "ok") throw new Error("Totum не принял вывод. Деньги на месте.");
-    wdSave({
+    const job = {
       addr: pending.dest,
       amount: pending.amount,
       net: pending.net,
-      started: Date.now(),
-      before,
+      started: since,
+      since,
+      before: pending.bridge ? null : before,
       phase: "wait",
       chimed: false,
-    });
+      bridge: !!pending.bridge,
+      chain: pending.chain || "arb",
+      netName: pending.netName || "Arbitrum",
+      needsArm: !!pending.bridge,
+      step: pending.bridge ? "Hyperliquid выпускает USDC. Обычно 3–5 минут" : "",
+    };
+    wdSave(job);
+    if (pending.bridge) {
+      btn.textContent = "Отправляем…";
+      for (let i = 0; i < 3; i++) {
+        try {
+          const armed = await evmPost({ action: "arm", user: liveUser, dest: pending.dest, chain: pending.chain, amount: pending.amount, since });
+          const cur = wdLoad();
+          if (cur) wdSave({ ...cur, needsArm: false, step: armed.step || cur.step });
+          break;
+        } catch { await new Promise((r) => setTimeout(r, 700)); }
+      }
+    }
     const amt = document.getElementById("wdAmt");
     if (amt) amt.value = "";
     wdPending = null;
@@ -1197,11 +1350,13 @@ function cashPaint() {
   const bar = document.getElementById("cashBar");
   const wrap = document.getElementById("cashBarWrap");
   const ok = document.getElementById("cashOk");
-  const left = cashLeft(job);
-  const pct = job.phase === "ok" ? 100 : Math.min(92, 8 + Math.round((1 - left / WD_MS) * 84));
+  const span = job.bridge ? 8 * 60 * 1000 : WD_MS;
+  const left = Math.max(0, span - (Date.now() - Number(job.started || 0)));
+  const where = job.bridge ? (job.netName || "выбранной сети") : "Arbitrum One";
+  const pct = job.phase === "ok" ? 100 : Math.min(92, 8 + Math.round((1 - left / span) * 84));
   if (bar) bar.style.width = pct + "%";
   if (wrap) wrap.classList.toggle("ok", job.phase === "ok");
-  const step = job.phase === "ok" ? 3 : left < WD_MS * 0.55 ? 2 : 1;
+  const step = job.phase === "ok" ? 3 : left < span * 0.55 ? 2 : 1;
   document.querySelectorAll("#cashSteps span").forEach(n => {
     const k = Number(n.dataset.step);
     n.classList.toggle("done", k < step || job.phase === "ok");
@@ -1210,28 +1365,58 @@ function cashPaint() {
   if (title) title.textContent = job.phase === "ok" ? "Успешно" : "Вывод в процессе";
   if (addr) {
     addr.textContent = job.phase === "ok"
-      ? `${job.net} USDC на ${job.addr} в сети Arbitrum One.`
-      : `На ${job.addr} в сети Arbitrum One придёт ${job.net} USDC. С Totum списано ${job.amount}, комиссия 1.`;
+      ? `${job.net || ""} USDC на ${job.addr} в сети ${where}.`.replace(/\s+/g, " ").trim()
+      : (job.bridge
+        ? (job.step || `На ${job.addr} в сети ${where} придёт ${job.net} USDC.`)
+        : `На ${job.addr} в сети Arbitrum One придёт ${job.net} USDC. С Totum списано ${job.amount}, комиссия 1.`);
   }
   if (eta) {
     eta.hidden = job.phase === "ok";
     const min = Math.max(1, Math.ceil(left / 60000));
-    eta.textContent = left > 0
-      ? `Перевод в сети Arbitrum One ещё идёт. На адрес примерно через ${min} мин.`
-      : "Мост ещё подтверждает перевод. Обычно это уже последние минуты.";
+    eta.textContent = job.bridge
+      ? "Hyperliquid выпускает USDC около 5 минут, затем мост отправляет их в выбранную сеть. Вторую подпись ставить не нужно."
+      : (left > 0
+        ? `Перевод в сети Arbitrum One ещё идёт. На адрес примерно через ${min} мин.`
+        : "Мост ещё подтверждает перевод. Обычно это уже последние минуты.");
   }
   if (ok) {
     if (job.phase !== "ok") { ok.hidden = true; ok.classList.remove("ok"); ok.textContent = ""; }
     else if (!ok.classList.contains("ok")) {
       ok.hidden = false;
       ok.classList.add("ok");
-      ok.innerHTML = `<span class="fund-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M10 16.5l4 4 8-9"/></svg></span><span>Успешно · ${fundShort(job.addr)} · Arbitrum One</span>`;
+      ok.innerHTML = `<span class="fund-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M10 16.5l4 4 8-9"/></svg></span><span>Успешно · ${fundShort(job.addr)} · ${esc(where)}</span>`;
     }
   }
 }
 
 async function cashArrive(job) {
   if (!job || job.phase === "ok") return job;
+  if (job.bridge) {
+    const user = fundAddr();
+    if (!user) return job;
+    let next = job;
+    try {
+      if (job.needsArm) {
+        const armed = await evmPost({ action: "arm", user, dest: job.addr, chain: job.chain, amount: job.amount, since: job.since || job.started });
+        next = { ...next, needsArm: false, step: armed.step || next.step };
+      }
+      const st = await evmPost({ action: "step", user });
+      if (st.done) next = { ...next, phase: "ok", doneAt: Date.now(), net: st.got || next.net, step: st.step || next.step, needsArm: false };
+      else if (st.idle) next = { ...next, needsArm: true };
+      else next = { ...next, step: st.step || next.step, needsArm: false };
+    } catch (e) {
+      next = { ...job, step: wdHuman(e) };
+    }
+    if (JSON.stringify(next) !== JSON.stringify(job)) {
+      wdSave(next);
+      if (next.phase === "ok" && !next.chimed) {
+        next.chimed = true;
+        wdSave(next);
+        fundChime();
+      }
+    }
+    return next;
+  }
   let next = job;
   if (job.before != null) {
     try {
@@ -1265,7 +1450,10 @@ function cashWatch() {
   cashTimer = setInterval(async () => {
     const job = wdLoad();
     if (!job || job.phase === "ok") { cashPaint(); if (job?.phase === "ok") clearInterval(cashTimer); return; }
-    if (++cashHit % 4 === 1) await cashArrive(job);
+    if (++cashHit % 4 === 1 && !cashWatch.busy) {
+      cashWatch.busy = true;
+      try { await cashArrive(job); } finally { cashWatch.busy = false; }
+    }
     cashPaint();
   }, 3000);
 }
@@ -1310,8 +1498,11 @@ async function cashHistory() {
       const net = out ? Math.max(0, sum - (fee || 1)) : sum;
       const where = (out && saved?.addr) ? saved.addr : addr;
       const when = new Date(x.time).toLocaleString("ru-RU", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      const bridged = out && saved?.bridge && Math.abs(Math.abs(sum) - Number(saved.amount)) < 0.05;
       const route = out
-        ? `Откуда Totum · куда ${fundShort(where)} · Arbitrum One · USDC`
+        ? (bridged
+          ? `Откуда Totum · куда ${fundShort(saved.addr)} · ${saved.netName || "мост"} · USDC`
+          : `Откуда Totum · куда ${fundShort(where)} · Arbitrum One · USDC`)
         : `Откуда ${fundShort(where)} · куда Totum · USDC`;
       const extra = out ? ` · на кошелёк ${money(net)}` : "";
       return `<div class="cash-row"><b>${out ? "Вывод" : "Пополнение"}</b><small>${esc(when)} · ${esc(route)}${esc(extra)}</small><em class="${out ? "neg" : "pos"}">${out ? "−" : "+"}${esc(money(sum))} USDC</em></div>`;
@@ -1366,31 +1557,56 @@ function pinDlg(dlg) {
 }
 
 cashPaint();
+function resumeArbWithdraw(addr) {
+  fetch("https://api.hyperliquid.xyz/info", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ type: "userNonFundingLedgerUpdates", user: addr }),
+  }).then(r => r.json()).then(rows => {
+    if (wdLoad()?.phase === "wait") return;
+    const last = (Array.isArray(rows) ? rows : []).filter(x => x?.delta?.type === "withdraw").sort((a, b) => b.time - a.time)[0];
+    if (!last || Date.now() - last.time > WD_MS || Date.now() - last.time < 0) return;
+    const sum = Math.abs(Number(last.delta.usdc));
+    wdSave({
+      addr,
+      amount: money(sum),
+      net: money(Math.max(0, sum - Number(last.delta.fee || 1))),
+      started: last.time,
+      before: null,
+      phase: "wait",
+      chimed: false,
+      hash: last.hash,
+    });
+    cashWatch();
+    cashPaint();
+  }).catch(() => {});
+}
 if (wdLoad()?.phase === "wait") cashWatch();
 else if (wdLoad()?.phase !== "ok") {
   const addr = fundAddr();
   if (addr) {
-    fetch("https://api.hyperliquid.xyz/info", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ type: "userNonFundingLedgerUpdates", user: addr }),
-    }).then(r => r.json()).then(rows => {
+    evmPost({ action: "step", user: addr }).then((st) => {
       if (wdLoad()?.phase === "wait") return;
-      const last = (Array.isArray(rows) ? rows : []).filter(x => x?.delta?.type === "withdraw").sort((a, b) => b.time - a.time)[0];
-      if (!last || Date.now() - last.time > WD_MS || Date.now() - last.time < 0) return;
-      const sum = Number(last.delta.usdc);
-      wdSave({
-        addr,
-        amount: money(sum),
-        net: money(Math.max(0, sum - Number(last.delta.fee || 1))),
-        started: last.time,
-        before: null,
-        phase: "wait",
-        chimed: false,
-        hash: last.hash,
-      });
-      cashWatch();
-      cashPaint();
-    }).catch(() => {});
+      if (st && !st.idle) {
+        wdSave({
+          addr,
+          amount: "",
+          net: st.got || "",
+          started: Date.now() - 60000,
+          before: null,
+          phase: st.done ? "ok" : "wait",
+          chimed: !!st.done,
+          bridge: true,
+          chain: "",
+          netName: "",
+          needsArm: false,
+          step: st.step || "",
+        });
+        if (!st.done) cashWatch();
+        cashPaint();
+        return;
+      }
+      resumeArbWithdraw(addr);
+    }).catch(() => resumeArbWithdraw(addr));
   }
 }
