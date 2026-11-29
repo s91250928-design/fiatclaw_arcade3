@@ -508,9 +508,10 @@ dialog.page-dlg[open]{display:flex}
   #paneChart{grid-area:chart;display:none;height:320px}
   body.chart-open #paneChart{display:flex}
   .cp-tabs{display:none}
-  .side{grid-area:side;align-self:start;height:auto;min-height:0;max-height:none;overflow:hidden;contain:layout paint}
+  .side{grid-area:side;align-self:stretch;height:auto;min-height:0;max-height:none;overflow:hidden;contain:layout paint;background:var(--panel)}
+  #paneBook{flex:0 0 auto}
   #paneBook .ob.asks,#paneBook .ob.bids{flex:0 0 auto;max-height:16em}
-  .order{grid-area:order;align-self:start;padding:8px 10px 10px;gap:8px}
+  .order{grid-area:order;align-self:stretch;padding:8px 8px 10px;gap:8px;background:var(--panel)}
   .bottom{grid-area:bottom;min-height:0}
   .side-tabs{display:none}
   .book-fund{display:flex;flex-direction:column;padding:8px 8px 2px;font-size:11px}
@@ -534,14 +535,14 @@ dialog.page-dlg[open]{display:flex}
   #size,#px{scroll-margin-top:28vh;scroll-margin-bottom:46vh}
   .sides{grid-template-columns:1fr;gap:6px}
   .sides .btn{padding:10px 6px}
-  .ord-info{font-size:11px}
-  .ord-info div{flex-wrap:nowrap;gap:0 6px}
-  .ord-info b{white-space:nowrap}
+  .ord-info{font-size:10px}
+  .ord-info div{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;column-gap:4px;min-height:0;height:1.5em;overflow:hidden}
+  .ord-info span{white-space:nowrap;min-width:0;min-height:0;line-height:1.5em;overflow:hidden}
+  .ord-info b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;line-height:1.5em}
+  .liq-tail{display:none}
   .range{touch-action:pan-x}
   .steps{touch-action:manipulation}
   .layout,.side,.order{overflow-anchor:none}
-  .ord-info div{align-items:flex-start;min-height:2.6em}
-  .ord-info span{flex:1;min-width:0;line-height:1.25;min-height:2.5em}
   #paneBook .ob.asks{justify-content:flex-start}
   .help{display:none}
   .setup{padding:8px}
@@ -586,6 +587,7 @@ dialog.page-dlg[open]{display:flex}
   .sheet-handle{width:40px;height:4px;border-radius:4px;background:var(--line);display:block;margin:4px auto}
   .sheet-head .icon-btn{position:absolute;right:0;top:0;color:var(--muted);font-size:16px}
   body[data-mv="full"] .order .sides{grid-template-columns:1fr 1fr}
+  body[data-mv="full"] .liq-tail{display:inline}
   body[data-mv="full"] .order .ord-top{grid-template-columns:1fr 1fr}
   body[data-mv="full"].sheet .sheet-back{display:block;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:30}
 
