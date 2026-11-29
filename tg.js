@@ -28,11 +28,9 @@
   function insets() {
     var s = tg.safeAreaInset || {};
     var c = tg.contentSafeAreaInset || {};
-    var full = false;
-    try { full = !!tg.isFullscreen; } catch (e) {}
-    root.classList.toggle("tg-full", full);
-    var top = full ? (Number(s.top) || 0) + (Number(c.top) || 0) : (Number(s.top) || 0);
-    var bottom = full ? (Number(s.bottom) || 0) + (Number(c.bottom) || 0) : (Number(s.bottom) || 0);
+    var top = (Number(s.top) || 0) + (Number(c.top) || 0);
+    var bottom = (Number(s.bottom) || 0) + (Number(c.bottom) || 0);
+    if (top < 108) top = 108;
     root.style.setProperty("--tg-top", top + "px");
     root.style.setProperty("--tg-bottom", bottom + "px");
   }

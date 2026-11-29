@@ -1520,6 +1520,29 @@ document.getElementById("cashHist")?.addEventListener("click", cashHistory);
 window.totumCash = { paint: cashPaint, open: cashOpen };
 window.totumFund = { open: fundShow, withdraw: wdOpen };
 
+function holdScroll(el) {
+  if (!el) return;
+  let on = false;
+  let y = 0;
+  const pin = () => { if (on && window.scrollY !== y) window.scrollTo(0, y); };
+  const arm = () => {
+    y = window.scrollY;
+    if (on) return;
+    on = true;
+    window.addEventListener("scroll", pin, { passive: true });
+  };
+  const stop = () => {
+    if (!on) return;
+    on = false;
+    window.removeEventListener("scroll", pin);
+  };
+  el.addEventListener("pointerdown", arm);
+  el.addEventListener("touchstart", arm, { passive: true });
+  for (const ev of ["pointerup", "pointercancel", "touchend", "touchcancel"]) el.addEventListener(ev, stop);
+}
+holdScroll(document.getElementById("pct"));
+holdScroll(document.getElementById("lev"));
+
 function seatTradeField(el) {
   if (!el || !matchMedia("(max-width:900px)").matches) return;
   const run = () => {

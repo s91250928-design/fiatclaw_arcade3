@@ -537,7 +537,12 @@ dialog.page-dlg[open]{display:flex}
   .ord-info{font-size:11px}
   .ord-info div{flex-wrap:nowrap;gap:0 6px}
   .ord-info b{white-space:nowrap}
-  .range,.steps{touch-action:none}
+  .range{touch-action:pan-x}
+  .steps{touch-action:manipulation}
+  .layout,.side,.order{overflow-anchor:none}
+  .ord-info div{align-items:flex-start;min-height:2.6em}
+  .ord-info span{flex:1;min-width:0;line-height:1.25;min-height:2.5em}
+  #paneBook .ob.asks{justify-content:flex-start}
   .help{display:none}
   .setup{padding:8px}
   .consent{font-size:11px}
@@ -764,8 +769,8 @@ body:not(.connected) #trRow{display:none}
   html.tg-app body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px) + var(--tg-bottom,0px))}
   html.tg-app .mnav{bottom:calc(10px + env(safe-area-inset-bottom,0px) + var(--tg-bottom,0px))}
   body.kb .mnav{display:none!important}
-  html.tg-app .top{position:relative;top:auto;padding-top:max(8px, calc(8px + var(--tg-top, 0px)))}
-  html.tg-app dialog.sheet-dlg[open],html.tg-app dialog.page-dlg[open]{padding-top:var(--tg-top,0px)}
+  html.tg-app .top{position:sticky;top:0;z-index:30;background:var(--panel);padding-top:calc(8px + var(--tg-top, 108px))}
+  html.tg-app dialog.sheet-dlg[open],html.tg-app dialog.page-dlg[open]{padding-top:var(--tg-top,108px)}
 
   /* Разделы-страницы */
   body[data-app="home"] .app-page#pgHome,body[data-app="markets"] .app-page#pgMarkets,body[data-app="assets"] .app-page#pgAssets{display:block}
