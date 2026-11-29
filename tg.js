@@ -28,9 +28,16 @@
   function insets() {
     var s = tg.safeAreaInset || {};
     var c = tg.contentSafeAreaInset || {};
-    var top = (Number(s.top) || 0) + (Number(c.top) || 0);
+    var full = false;
+    try { full = !!tg.isFullscreen; } catch (e) {}
     var bottom = (Number(s.bottom) || 0) + (Number(c.bottom) || 0);
-    if (top < 108) top = 108;
+    // Обычное мини-приложение: шапка Telegram (крестик, часы) уже вне webview.
+    // 108px здесь давали пустую чёрную полосу. В fullscreen кнопки поверх страницы.
+    var top = 0;
+    if (full) {
+      top = (Number(s.top) || 0) + (Number(c.top) || 0);
+      if (top < 96) top = 96;
+    }
     root.style.setProperty("--tg-top", top + "px");
     root.style.setProperty("--tg-bottom", bottom + "px");
   }
