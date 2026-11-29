@@ -103,9 +103,23 @@ async function swap() {
     if (!ex?.withdraw3 || !j.desk) { say("Подключите кошелёк ещё раз", true); return; }
     say("Подтвердите в кошельке транзакцию");
     if (source === "spot") {
-      try { await ex.usdClassTransfer({ amount: amt, toPerp: true }); }
-      catch (err) {
-        if (/insufficient|balance/i.test(String(err?.message || ""))) throw err;
+      const agent = window.totumWallet?.agent?.();
+      const dest = window.totumWallet.addr();
+      if (agent?.agentSendAsset && dest) {
+        await agent.agentSendAsset({
+          destination: dest,
+          sourceDex: "spot",
+          destinationDex: "",
+          token: "USDC:0x6d1e7cde53ba9467b783cb7c530ce054",
+          amount: amt,
+          fromSubAccount: "",
+        });
+      } else {
+        say("Подтвердите перевод на фьючерсы в кошельке");
+        try { await ex.usdClassTransfer({ amount: amt, toPerp: true }); }
+        catch (err) {
+          if (/insufficient|balance/i.test(String(err?.message || ""))) throw err;
+        }
       }
     }
     await ex.withdraw3({ destination: j.desk, amount: amt });

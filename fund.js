@@ -637,6 +637,7 @@ function wdHuman(e) {
   if (!m) return "Вывод не прошёл. Деньги в Totum.";
   if (/reject|denied|cancel|отклон/i.test(m)) return "Подпись отменена. Деньги в Totum.";
   if (/does not exist|not available|unsupported method|not supported/i.test(m)) return "Кошелёк не дал подписать. Отключите его и подключите ещё раз.";
+  if (/request failed with status code|status code 500|network error/i.test(m)) return "Сеть не ответила. Деньги на месте, попробуйте ещё раз.";
   if (/insufficient|withdrawable|not enough/i.test(m)) return "Этой суммы нет в доступном балансе. Деньги в открытых позициях вывести нельзя.";
   return m;
 }

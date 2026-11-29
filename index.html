@@ -8,8 +8,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1796005000">
-<link rel="modulepreload" href="app.js?v=1796005000">
+<link rel="stylesheet" href="style.css?v=1796009000">
+<link rel="modulepreload" href="app.js?v=1796009000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -794,7 +794,7 @@
 <dialog id="transferDialog" class="sheet-dlg">
   <div class="dlg-body">
   <h2>Перевод USDC</h2>
-  <p class="muted small">Деньги для спота и для фьючерсов лежат на разных счетах Hyperliquid. Перевод бесплатный и мгновенный. Нажмите на стрелку, чтобы поменять направление.</p>
+  <p class="muted small">Деньги для спота и для фьючерсов лежат на разных счетах Hyperliquid. Перевод бесплатный и мгновенный. Если ключ для сделок уже включён, кошелёк не спрашивает.</p>
   <button id="trSwap" class="tr-swap" type="button" title="Поменять направление"><span><small>Откуда</small><b id="trFrom">Фьючерсы</b></span><i aria-hidden="true">⇄</i><span><small>Куда</small><b id="trTo">Спот</b></span></button>
   <label class="inp" style="margin-top:10px"><span>Сумма</span><input id="trAmt" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><button id="trMax" class="inp-btn" type="button">Макс</button><em>USDC</em></label>
   <p class="muted small" id="trInfo"></p>
@@ -987,13 +987,13 @@
 <script>
 try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Array.isArray(tonSaved))tonSaved=[];window.totumTonHold=tonSaved;window.totumTonUsd=tonSaved.reduce(function(s,r){return s+(Number(r.usd)||0)},0)}catch(e){}
 </script>
-<script src="desk.js?v=1796005000"></script>
-<script type="module" src="app.js?v=1796005000"></script>
+<script src="desk.js?v=1796009000"></script>
+<script type="module" src="app.js?v=1796009000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
 <script type="module" src="carry.js?v=1794152000"></script>
-<script type="module" src="fund.js?v=1795922000"></script>
-<script type="module" src="gram-spot.js?v=1795914000"></script>
+<script type="module" src="fund.js?v=1796009000"></script>
+<script type="module" src="gram-spot.js?v=1796009000"></script>
 <script src="scrub.js?v=1795914000"></script>
 <script src="liq.js?v=1795032614"></script>
 </body>

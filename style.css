@@ -508,7 +508,8 @@ dialog.page-dlg[open]{display:flex}
   #paneChart{grid-area:chart;display:none;height:320px}
   body.chart-open #paneChart{display:flex}
   .cp-tabs{display:none}
-  .side{grid-area:side;align-self:start;height:min(54vh,520px);min-height:340px;overflow:hidden;contain:layout paint}
+  .side{grid-area:side;align-self:start;height:auto;min-height:0;max-height:none;overflow:hidden;contain:layout paint}
+  #paneBook .ob.asks,#paneBook .ob.bids{flex:0 0 auto;max-height:16em}
   .order{grid-area:order;align-self:start;padding:8px 10px 10px;gap:8px}
   .bottom{grid-area:bottom;min-height:0}
   .side-tabs{display:none}
@@ -565,7 +566,7 @@ dialog.page-dlg[open]{display:flex}
   body[data-mv="full"] #paneChart .chart-wrap{height:56vh;flex:none}
   body[data-mv="full"] .cp-pane{min-height:50vh}
   body[data-mv="full"] .side{display:none}
-  body[data-mv="full"][data-cp="book"] .side,body[data-mv="full"][data-cp="trades"] .side{display:flex;height:62vh}
+  body[data-mv="full"][data-cp="book"] .side,body[data-mv="full"][data-cp="trades"] .side{display:flex;height:auto;max-height:70vh}
   body[data-mv="full"] .book-fund{display:none}
   body[data-mv="full"] .ob-head,body[data-mv="full"] .ob-row{grid-template-columns:1fr 1fr 1fr}
   body[data-mv="full"] .ob-head span:nth-child(2),body[data-mv="full"] .ob-row span:nth-child(2){display:block}
