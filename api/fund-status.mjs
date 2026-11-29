@@ -1,6 +1,8 @@
 // Сколько нативного USDC и ETH уже лежит на торговом адресе в Arbitrum.
 // Ничего не отправляет. Адрес только читаем.
 
+import { quoteOut, armOut, stepOut } from "../lib/evm-out.mjs";
+
 const USDC = "0xaf88d065e77c8cc2239327c5edb3a432268e5831";
 const USDT_RAW = "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe";
 const RPCS = ["https://arb1.arbitrum.io/rpc", "https://arbitrum-one.publicnode.com"];
@@ -34,6 +36,24 @@ async function rpc(method, params) {
 export default async function handler(req, res) {
   res.setHeader("content-type", "application/json; charset=utf-8");
   res.setHeader("cache-control", "no-store");
+  if (req.method === "POST") {
+    try {
+      const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+      const user = String(body.user || "").toLowerCase();
+      if (body.action === "quote") {
+        return res.status(200).send(JSON.stringify(await quoteOut({ chain: body.chain, amount: body.amount, dest: body.dest, user })));
+      }
+      if (body.action === "arm") {
+        return res.status(200).send(JSON.stringify(await armOut({
+          user, dest: body.dest, chain: body.chain, amount: body.amount, since: Number(body.since) || Date.now(),
+        })));
+      }
+      if (body.action === "step") return res.status(200).send(JSON.stringify(await stepOut({ user })));
+      return res.status(400).send(JSON.stringify({ ok: false, error: "Неизвестный запрос" }));
+    } catch (err) {
+      return res.status(400).send(JSON.stringify({ ok: false, error: err.message || "Вывод не собрался" }));
+    }
+  }
   const url = new URL(req.url || "/", "http://local");
   const ton = String(req.query?.ton || url.searchParams.get("ton") || "").trim();
   if (/^(EQ|UQ)[A-Za-z0-9_-]{46}$/.test(ton)) {

@@ -643,7 +643,7 @@ function wdHuman(e) {
 }
 
 async function evmPost(body) {
-  const r = await fetch("/api/evm-out", {
+  const r = await fetch("/api/fund-status", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
