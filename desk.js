@@ -48,7 +48,8 @@
     var tool = e.target.closest("[data-tool]");
     if (tool && nav.contains(tool)) openTool(tool.dataset.tool);
     var item = e.target.closest(".xn-pop button");
-    if (item) shutMenus();
+    var label = e.target.closest(".xn > button");
+    if (item || label) shutMenus();
   });
 
   function placeMega(xn) {
@@ -64,19 +65,28 @@
   }
   nav.querySelectorAll(".xn").forEach(function (xn) {
     var timer = 0;
+    var pop = xn.querySelector(".xn-pop");
+    if (pop) pop.inert = true;
     function show() {
       clearTimeout(timer);
       nav.querySelectorAll(".xn.open").forEach(function (n) { if (n !== xn) n.classList.remove("open"); });
       xn.classList.remove("shut");
       xn.classList.add("open");
+      if (pop) pop.inert = false;
       placeMega(xn);
     }
     function hideSoon() {
       clearTimeout(timer);
-      timer = setTimeout(function () { xn.classList.remove("open"); }, 220);
+      timer = setTimeout(function () {
+        xn.classList.remove("open");
+        xn.classList.add("shut");
+        if (pop) pop.inert = true;
+      }, 180);
     }
     xn.addEventListener("mouseenter", show);
     xn.addEventListener("mouseleave", hideSoon);
+    xn.addEventListener("focusin", show);
+    xn.addEventListener("focusout", hideSoon);
   });
   nav.addEventListener("input", function (e) {
     var input = e.target.closest && e.target.closest("[data-xn-q]");
@@ -92,9 +102,28 @@
     nav.querySelectorAll(".xn").forEach(function (n) {
       n.classList.remove("open");
       n.classList.add("shut");
+      var pop = n.querySelector(".xn-pop");
+      if (pop) pop.inert = true;
     });
     var a = document.activeElement;
     if (a && a.blur && nav.contains(a)) a.blur();
+  }
+  document.addEventListener("pointerdown", function (e) {
+    if (!wide() || nav.contains(e.target)) return;
+    shutMenus();
+  }, true);
+  var paneTools = document.getElementById("paneTools");
+  if (paneTools) {
+    paneTools.addEventListener("wheel", function (e) {
+      if (!wide() || document.body.dataset.cp !== "tools") return;
+      var wrap = paneTools.querySelector(".tl-wrap");
+      if (!wrap || wrap.scrollHeight <= wrap.clientHeight + 1) return;
+      var max = wrap.scrollHeight - wrap.clientHeight;
+      var next = Math.max(0, Math.min(max, wrap.scrollTop + e.deltaY));
+      if (next === wrap.scrollTop) return;
+      wrap.scrollTop = next;
+      e.preventDefault();
+    }, { passive: false });
   }
   nav.addEventListener("keydown", function (e) {
     if (e.target.closest && e.target.closest("[data-xn-q]")) e.stopPropagation();
