@@ -11,6 +11,8 @@ let fundAsset = "gram";
 let fundLeg = null;
 let fundTimer = 0;
 let tonAddr = "";
+let solAddr = "";
+let tronAddr = "";
 let run = 0;
 let crediting = 0;
 
@@ -342,6 +344,8 @@ function fundSource() {
   if (!leg) return "";
   if (leg.kind === "ton") return tonAddr || "";
   if (leg.kind === "evm") return fundAddr();
+  if (leg.kind === "sol") return solAddr || String(document.getElementById("fundFrom")?.value || "").trim();
+  if (leg.kind === "tron") return tronAddr || String(document.getElementById("fundFrom")?.value || "").trim();
   return String(document.getElementById("fundFrom")?.value || "").trim();
 }
 
@@ -359,13 +363,16 @@ function fundDescribe() {
       ? "Пополнение от 5 USDC. Ордер открывается от 10."
       : "Ордер открывается от 10 USDC. Комиссия Totum — 0.";
   }
-  if (fromBox) fromBox.hidden = leg.kind === "ton" || leg.kind === "evm";
+  const linked = (leg.kind === "sol" && solAddr) || (leg.kind === "tron" && tronAddr);
+  if (fromBox) fromBox.hidden = leg.kind === "ton" || leg.kind === "evm" || linked;
+  const fromLabel = document.getElementById("fundFromLabel");
+  if (fromLabel) fromLabel.textContent = "Ваш адрес в этой сети — только для возврата";
   const src = fundSource();
   if (leg.kind === "ton") {
     if (line) line.textContent = src
-      ? `Кошелёк ${fundShort(src)}. ${leg.token === "GRAM" ? "Одна подпись: GRAM уходит сразу, без обмена в USDT." : "Один перевод USDT. GRAM эта кнопка не списывает."}`
+      ? `Кошелёк ${fundShort(src)}. ${leg.tokenAddress ? "Одна подпись: уходит жетон, не монеты TON." : "Одна подпись: GRAM уходит сразу, без обмена в USDT."}`
       : "Сначала подключите кошелёк TON. Вторая подпись не понадобится.";
-    if (go) go.textContent = src ? (leg.token === "GRAM" ? "Подтвердить в кошельке" : "Показать адрес одной отправки") : "Подключить кошелёк";
+    if (go) go.textContent = src ? "Подтвердить в кошельке" : "Подключить кошелёк";
     return;
   }
   if (leg.kind === "evm") {
@@ -375,8 +382,20 @@ function fundDescribe() {
     if (go) go.textContent = src ? "Подтвердить в кошельке" : "Подключить кошелёк";
     return;
   }
-  if (line) line.textContent = `Одна отправка ${leg.token} в сети ${leg.chainName}. Адрес ниже — откуда вернуть, если пул не примет.`;
-  if (go) go.textContent = "Показать адрес одной отправки";
+  if (leg.kind === "sol" || leg.kind === "tron") {
+    if (line) line.textContent = src
+      ? `Кошелёк ${fundShort(src)}. Одна подпись в сети ${leg.chainName}, на счёт придёт USDC.`
+      : `Подключите кошелёк ${leg.chainName} или впишите адрес возврата. Перевод откроется в кошельке.`;
+    if (go) go.textContent = "Подтвердить в кошельке";
+    return;
+  }
+  if (trustAsset(leg)) {
+    if (line) line.textContent = `Одна отправка ${leg.token}. Кошелёк этой сети покажет перевод. Адрес пула не копируем.`;
+    if (go) go.textContent = "Подтвердить в кошельке";
+    return;
+  }
+  if (line) line.textContent = `Для ${leg.token} · ${leg.chainName} нужен кошелёк этой сети. Сами ничего не отправляем.`;
+  if (go) go.textContent = `Нужен кошелёк ${leg.chainName}`;
 }
 
 function fundOpenLeg(leg) {
@@ -529,6 +548,49 @@ function sleep(ms) {
   return new Promise(r => setTimeout(r, ms));
 }
 
+
+function hexQty(amount) {
+  const n = BigInt(amount);
+  if (n <= 0n) throw new Error("Сумма неверная. Деньги не уходили.");
+  return "0x" + n.toString(16);
+}
+
+function rejected(e) {
+  return /reject|denied|cancel|отклон|user disapproved/i.test(String(e?.message || e || ""));
+}
+
+const TRUST_NATIVE = {
+  btc: "c0", ltc: "c2", doge: "c3", dash: "c5", zec: "c133", xrp: "c144", bch: "c145",
+  sol: "c501", tron: "c195",
+};
+
+function trustAsset(leg) {
+  if (!leg) return "";
+  if (leg.kind === "sol") return leg.tokenAddress ? `c501_t${leg.tokenAddress}` : "c501";
+  if (leg.kind === "tron") return leg.tokenAddress ? `c195_t${leg.tokenAddress}` : "c195";
+  if (!leg.tokenAddress && TRUST_NATIVE[leg.chain]) return TRUST_NATIVE[leg.chain];
+  return "";
+}
+
+function openWallet(url) {
+  const tg = window.Telegram?.WebApp;
+  if (tg?.openLink && /^https:/.test(url)) {
+    tg.openLink(url, { try_instant_view: false });
+    return;
+  }
+  const opened = window.open(url, "_blank", "noopener");
+  if (!opened) location.href = url;
+}
+
+function openTrust(quoted) {
+  const asset = trustAsset(quoted);
+  const addr = String(quoted.depositAddress || "");
+  const amount = String(quoted.amountHuman || "");
+  if (!asset || !addr || !/^\d+(\.\d+)?$/.test(amount)) throw new Error("Кошелёк этой сети не открылся. Деньги не уходили.");
+  openWallet(`https://link.trustwallet.com/send?asset=${encodeURIComponent(asset)}&address=${encodeURIComponent(addr)}&amount=${encodeURIComponent(amount)}`);
+  return { pending: true };
+}
+
 function erc20Data(to, amount) {
   const addr = String(to).toLowerCase().replace(/^0x/, "").padStart(64, "0");
   const amt = BigInt(amount).toString(16).padStart(64, "0");
@@ -595,11 +657,17 @@ async function sendEvm(quoted) {
   if (!w?.req || !from) throw new Error("Подключите кошелёк");
   if (!net) throw new Error("Эта сеть из кошелька не отправляется");
   if (!/^0x[a-fA-F0-9]{40}$/.test(quoted.depositAddress || "")) throw new Error("Пул не дал адрес. Деньги не уходили.");
-  if (!/^0x[a-fA-F0-9]{40}$/.test(quoted.tokenAddress || "")) throw new Error("Это не перевод токена. Деньги не уходили.");
+  const token = String(quoted.tokenAddress || "");
+  const native = !/^0x[a-fA-F0-9]{40}$/.test(token);
   await switchEvm(net);
-  await w.req("eth_sendTransaction", [{
+  await w.req("eth_sendTransaction", [native ? {
     from,
-    to: quoted.tokenAddress,
+    to: quoted.depositAddress,
+    data: "0x",
+    value: hexQty(quoted.amountBase),
+  } : {
+    from,
+    to: token,
     data: erc20Data(quoted.depositAddress, quoted.amountBase),
     value: "0x0",
   }]);
@@ -617,6 +685,93 @@ async function sendGram(quoted) {
     messages: [{ address: addr, amount: String(quoted.amountBase) }],
   });
 }
+
+function tonOk(addr) {
+  return /^(EQ|UQ)[A-Za-z0-9_-]{46}$/.test(addr) || /^(0|-1):[a-fA-F0-9]{64}$/.test(addr);
+}
+
+async function sendTonJetton(quoted) {
+  if (!tonAddr) throw new Error("Подключите кошелёк TON");
+  const master = String(quoted.tokenAddress || "");
+  const dest = String(quoted.depositAddress || "");
+  if (!tonOk(master)) throw new Error("Это не жетон. Монеты TON вместо него не отправляем.");
+  if (!tonOk(dest)) throw new Error("Пул не дал адрес TON. Деньги не уходили.");
+  if (quoted.memo) throw new Error("Пул просит комментарий к жетону. Автоотправка отменена, чтобы не списать не тот актив.");
+  const amount = String(quoted.amountBase || "");
+  if (!/^[1-9][0-9]*$/.test(amount)) throw new Error("Сумма жетона неверная. Деньги не уходили.");
+  await connector.sendTransaction({
+    validUntil: Math.floor(Date.now() / 1000) + 300,
+    items: [{ type: "jetton", master, destination: dest, amount }],
+  });
+}
+
+function solProvider() {
+  return [window.phantom?.solana, window.solana, window.okxwallet?.solana, window.trustwallet?.solana]
+    .find((p) => p && (p.request || p.connect)) || null;
+}
+
+async function connectSol() {
+  const p = solProvider();
+  if (!p) return "";
+  try {
+    if (!p.publicKey && p.connect) await p.connect();
+  } catch (e) {
+    if (rejected(e)) throw e;
+    return "";
+  }
+  const key = p.publicKey?.toString?.() || (typeof p.publicKey === "string" ? p.publicKey : "");
+  return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(key) ? key : "";
+}
+
+async function sendSol(quoted) {
+  const to = String(quoted.depositAddress || "");
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(to)) throw new Error("Пул не дал адрес Solana. Деньги не уходили.");
+  if (quoted.memo) throw new Error("Пул просит комментарий. Автоотправка отменена, чтобы не отправить не туда.");
+  return openTrust(quoted);
+}
+
+function tronInjected() {
+  return window.tronLink?.tronWeb || window.tronWeb || window.tron?.tronWeb || null;
+}
+
+async function connectTron() {
+  const link = window.tronLink;
+  if (link?.request) {
+    try { await link.request({ method: "tron_requestAccounts" }); }
+    catch (e) { if (rejected(e)) throw e; }
+  }
+  const addr = tronInjected()?.defaultAddress?.base58 || "";
+  return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(addr) ? addr : "";
+}
+
+async function sendTron(quoted) {
+  const to = String(quoted.depositAddress || "");
+  if (!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(to)) throw new Error("Пул не дал адрес TRON. Деньги не уходили.");
+  if (quoted.memo) throw new Error("Пул просит комментарий. Автоотправка отменена.");
+  const from = fundSource();
+  const tw = tronInjected();
+  if (!(tw?.transactionBuilder && /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(from))) return openTrust(quoted);
+  const amount = BigInt(quoted.amountBase);
+  if (amount <= 0n || amount > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("Сумма TRON неверная. Деньги не уходили.");
+  let tx;
+  if (!quoted.tokenAddress) {
+    tx = await tw.transactionBuilder.sendTrx(to, Number(amount), from);
+  } else {
+    const built = await tw.transactionBuilder.triggerSmartContract(
+      quoted.tokenAddress,
+      "transfer(address,uint256)",
+      { feeLimit: 150000000, callValue: 0 },
+      [{ type: "address", value: to }, { type: "uint256", value: amount.toString() }],
+      from,
+    );
+    if (!built?.result?.result) throw new Error("Контракт TRON не собрал перевод. Деньги не уходили.");
+    tx = built.transaction;
+  }
+  const signed = await tw.trx.sign(tx);
+  const sent = await tw.trx.sendRawTransaction(signed);
+  if (sent && sent.result === false) throw new Error(sent.message || "Сеть TRON не приняла перевод");
+}
+
 
 function human(e) {
   const m = String(e?.message || e || "").trim();
@@ -767,6 +922,18 @@ document.getElementById("fundGo")?.addEventListener("click", async () => {
     document.getElementById("btnConnect")?.click();
     return;
   }
+  if (leg.kind === "sol" && !solAddr) {
+    try { solAddr = await connectSol(); } catch (e) { say(human(e), true); return; }
+    fundDescribe();
+  }
+  if (leg.kind === "tron" && !tronAddr) {
+    try { tronAddr = await connectTron(); } catch (e) { say(human(e), true); return; }
+    fundDescribe();
+  }
+  if (leg.kind !== "ton" && leg.kind !== "evm" && leg.kind !== "sol" && leg.kind !== "tron" && !trustAsset(leg)) {
+    say(`Для ${leg.token} · ${leg.chainName} нужен кошелёк этой сети. Адрес пула не копируем и перевод сами не отправляем.`, true);
+    return;
+  }
   fundUnlock();
   const mine = ++run;
   btn.disabled = true;
@@ -776,24 +943,36 @@ document.getElementById("fundGo")?.addEventListener("click", async () => {
     const j = await poolQuote();
     if (mine !== run) return;
     const eta = j.timeSec ? ` Обычно около ${j.timeSec} с.` : "";
+    let sent;
     if (leg.kind === "evm") {
       say(`Подтвердите одну подпись. Придёт около ${j.netUsdc} USDC.${eta}`);
       btn.textContent = "Ждём кошелёк…";
-      await sendEvm(j);
-    } else if (leg.token === "GRAM" && leg.kind === "ton") {
-      say(`Подтвердите одну подпись. GRAM не меняется на USDT. Придёт около ${j.netUsdc} USDC.${eta}`);
+      sent = await sendEvm(j);
+    } else if (leg.kind === "ton" && !leg.tokenAddress) {
+      say(`Подтвердите одну подпись. Монеты уходят сразу, без обмена в USDT. Придёт около ${j.netUsdc} USDC.${eta}`);
       btn.textContent = "Ждём кошелёк…";
-      await sendGram(j);
+      sent = await sendGram(j);
+    } else if (leg.kind === "ton") {
+      say(`Подтвердите одну подпись. Уходит ${j.amountHuman} ${j.token}, не монеты TON. Придёт около ${j.netUsdc} USDC.${eta}`);
+      btn.textContent = "Ждём кошелёк…";
+      sent = await sendTonJetton(j);
+    } else if (leg.kind === "sol") {
+      say(`Подтвердите одну отправку в Solana. Придёт около ${j.netUsdc} USDC.${eta}`);
+      btn.textContent = "Ждём кошелёк…";
+      sent = await sendSol(j);
+    } else if (leg.kind === "tron") {
+      say(`Подтвердите одну подпись в TRON. Придёт около ${j.netUsdc} USDC.${eta}`);
+      btn.textContent = "Ждём кошелёк…";
+      sent = await sendTron(j);
     } else {
-      if (!j.depositAddress) throw new Error("Пул не дал адрес. Деньги не уходили.");
-      showCopy(
-        `Одна отправка: ровно ${j.amountHuman} ${j.token} на этот адрес в сети ${j.chainName}. Придёт около ${j.netUsdc} USDC.${eta} Второй перевод не нужен.`,
-        j.depositAddress,
-      );
-      say("Адрес пула ниже. Отправьте ровно эту сумму одним переводом.");
-      return;
+      say(`Подтвердите одну отправку ${j.amountHuman} ${j.token} в кошельке. Придёт около ${j.netUsdc} USDC.${eta}`);
+      sent = openTrust(j);
     }
     if (mine !== run) return;
+    if (sent?.pending) {
+      say(`Кошелёк открыт. Подтвердите там ровно ${j.amountHuman} ${j.token}. Totum сам ничего не списывает. Второй подписи нет.`);
+      return;
+    }
     say(`Подпись одна. На счёт придёт около ${j.netUsdc} USDC.${eta} Второго шага нет.`);
     const amt = document.getElementById("fundAmt");
     if (amt) amt.value = "";
