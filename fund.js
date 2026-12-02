@@ -200,36 +200,100 @@ function fundKeeperNote() {
 }
 
 const FUND_LEGS = [
-  { chain: "ton", chainName: "TON", token: "GRAM", kind: "ton", note: "одна подпись, без обмена в USDT" },
-  { chain: "ton", chainName: "TON", token: "USDT", kind: "ton", note: "USDT в сети TON, не второй шаг" },
-  { chain: "eth", chainName: "Ethereum", token: "USDT", kind: "evm", note: "" },
-  { chain: "eth", chainName: "Ethereum", token: "USDC", kind: "evm", note: "пополнение от 5 USDC" },
-  { chain: "arb", chainName: "Arbitrum", token: "USDC", kind: "evm", note: "пополнение от 5 USDC" },
-  { chain: "arb", chainName: "Arbitrum", token: "USDT", kind: "evm", note: "на Arbitrum это USDT0" },
-  { chain: "base", chainName: "Base", token: "USDC", kind: "evm", note: "пополнение от 5 USDC" },
-  { chain: "base", chainName: "Base", token: "USDT", kind: "evm", note: "" },
-  { chain: "bnb", chainName: "BNB", token: "USDT", kind: "evm", note: "18 знаков" },
-  { chain: "bnb", chainName: "BNB", token: "USDC", kind: "evm", note: "18 знаков" },
-  { chain: "sol", chainName: "Solana", token: "USDC", kind: "sol", note: "пополнение от 5 USDC" },
-  { chain: "sol", chainName: "Solana", token: "USDT", kind: "sol", note: "" },
-  { chain: "tron", chainName: "TRON", token: "USDT", kind: "tron", note: "" },
+  { id: "gram", chain: "ton", chainName: "TON", token: "GRAM", kind: "ton", note: "одна подпись, без обмена в USDT", icon: "/icons/GRAM.svg", tokenAddress: "" },
+  { id: "ton-usdt", chain: "ton", chainName: "TON", token: "USDT", kind: "ton", note: "USDT в сети TON", icon: "/icons/USDT.svg", tokenAddress: "" },
+  { id: "eth-usdt", chain: "eth", chainName: "Ethereum", token: "USDT", kind: "evm", note: "", icon: "/icons/USDT.svg", tokenAddress: "0xdac17f958d2ee523a2206206994597c13d831ec7" },
+  { id: "eth-usdc", chain: "eth", chainName: "Ethereum", token: "USDC", kind: "evm", note: "пополнение от 5 USDC", icon: "/icons/USDC.svg", tokenAddress: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48" },
+  { id: "bnb", chain: "bsc", chainName: "BNB", token: "BNB", kind: "evm", note: "", icon: "/icons/BNB.svg", tokenAddress: "" },
 ];
+const TW = {
+  eth: "ethereum", bsc: "smartchain", arb: "arbitrum", base: "base", pol: "polygon", op: "optimism",
+  avax: "avalanchec", gnosis: "xdai", scroll: "scroll", bera: "berachain", sol: "solana", tron: "tron",
+  ton: "ton", near: "near", sui: "sui", aptos: "aptos", btc: "bitcoin",
+};
 const EVM_NETS = {
   eth: { id: "0x1", name: "Ethereum", native: "ETH", rpc: "https://ethereum.publicnode.com", scan: "https://etherscan.io" },
   arb: { id: "0xa4b1", name: "Arbitrum One", native: "ETH", rpc: "https://arb1.arbitrum.io/rpc", scan: "https://arbiscan.io" },
   base: { id: "0x2105", name: "Base", native: "ETH", rpc: "https://mainnet.base.org", scan: "https://basescan.org" },
-  bnb: { id: "0x38", name: "BNB Smart Chain", native: "BNB", rpc: "https://bsc-dataseed.binance.org", scan: "https://bscscan.com" },
+  bsc: { id: "0x38", name: "BNB Smart Chain", native: "BNB", rpc: "https://bsc-dataseed.binance.org", scan: "https://bscscan.com" },
+  pol: { id: "0x89", name: "Polygon", native: "POL", rpc: "https://polygon-rpc.com", scan: "https://polygonscan.com" },
+  op: { id: "0xa", name: "Optimism", native: "ETH", rpc: "https://mainnet.optimism.io", scan: "https://optimistic.etherscan.io" },
+  avax: { id: "0xa86a", name: "Avalanche", native: "AVAX", rpc: "https://api.avax.network/ext/bc/C/rpc", scan: "https://snowtrace.io" },
+  gnosis: { id: "0x64", name: "Gnosis", native: "xDAI", rpc: "https://rpc.gnosischain.com", scan: "https://gnosisscan.io" },
+  scroll: { id: "0x82750", name: "Scroll", native: "ETH", rpc: "https://rpc.scroll.io", scan: "https://scrollscan.com" },
+  bera: { id: "0x138de", name: "Berachain", native: "BERA", rpc: "https://rpc.berachain.com", scan: "https://berascan.com" },
 };
 
 function fundLegs() {
   return FUND_LEGS;
 }
 
+function fundAlias(chain) {
+  return {
+    ton: "тон gram",
+    eth: "эфир ethereum",
+    bsc: "bnb бнб binance",
+    tron: "трон trx trc",
+    sol: "солана solana",
+    arb: "арбитрум arbitrum",
+    base: "base бейс",
+    pol: "полигон polygon matic",
+    op: "optimism оптицизм",
+    avax: "avalanche авакс",
+    btc: "биткоин bitcoin",
+  }[chain] || "";
+}
+
+function fundCount(shown, total, query) {
+  const n = document.getElementById("fundCount");
+  if (!n) return;
+  const word = (k) => {
+    const a = k % 10;
+    const b = k % 100;
+    if (a === 1 && b !== 11) return "токен";
+    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return "токена";
+    return "токенов";
+  };
+  n.textContent = query ? `Найдено ${shown}` : `${total} ${word(total)} пула`;
+}
+
+function fundAvatar(leg) {
+  const urls = [];
+  if (leg.icon) urls.push(leg.icon);
+  else if (/^[A-Za-z0-9._-]{1,32}$/.test(leg.token || "")) urls.push(`/icons/${leg.token}.svg`);
+  const tw = TW[leg.chain];
+  if (tw && leg.tokenAddress && /^0x[a-fA-F0-9]{40}$/.test(leg.tokenAddress)) urls.push(`https://assets-cdn.trustwallet.com/blockchains/${tw}/assets/${checksumAddress(leg.tokenAddress)}/logo.png`);
+  else if (tw && leg.tokenAddress) urls.push(`https://assets-cdn.trustwallet.com/blockchains/${tw}/assets/${leg.tokenAddress}/logo.png`);
+  else if (tw) urls.push(`https://assets-cdn.trustwallet.com/blockchains/${tw}/info/logo.png`);
+  if (!urls.length) {
+    const letter = document.createElement("span");
+    letter.className = "fund-letter";
+    letter.textContent = String(leg.token || "?").slice(0, 1).toUpperCase();
+    return letter;
+  }
+  const img = document.createElement("img");
+  img.className = "fund-ico";
+  img.alt = "";
+  img.referrerPolicy = "no-referrer";
+  let step = 0;
+  img.addEventListener("error", () => {
+    step += 1;
+    if (step < urls.length) { img.src = urls[step]; return; }
+    const letter = document.createElement("span");
+    letter.className = "fund-letter";
+    letter.textContent = String(leg.token || "?").slice(0, 1).toUpperCase();
+    img.replaceWith(letter);
+  });
+  img.src = urls[0];
+  return img;
+}
+
 function fundPaint() {
   const box = document.getElementById("fundList");
   if (!box) return;
   const q = String(document.getElementById("fundSearch")?.value || "").trim().toLowerCase();
-  const rows = fundLegs().filter((leg) => !q || `${leg.token} ${leg.chainName} ${leg.chain}`.toLowerCase().includes(q));
+  const rows = fundLegs().filter((leg) => !q || `${leg.token} ${leg.chainName} ${leg.chain} ${fundAlias(leg.chain)}`.toLowerCase().includes(q));
+  fundCount(rows.length, fundLegs().length, q);
   box.replaceChildren();
   if (!rows.length) {
     const p = document.createElement("p");
@@ -239,23 +303,27 @@ function fundPaint() {
     box.appendChild(p);
     return;
   }
+  const frag = document.createDocumentFragment();
   for (const leg of rows) {
     const b = document.createElement("button");
     b.type = "button";
-    b.dataset.chain = leg.chain;
-    b.dataset.token = leg.token;
-    const left = document.createElement("span");
+    b.dataset.id = leg.id;
+    const main = document.createElement("span");
+    main.className = "fund-main";
+    const text = document.createElement("span");
     const name = document.createElement("b");
     name.textContent = leg.token;
     const sub = document.createElement("small");
-    sub.textContent = leg.note ? `${leg.chainName} · ${leg.note}` : `Сеть ${leg.chainName}`;
-    left.append(name, sub);
+    sub.textContent = leg.note ? `${leg.chainName} · ${leg.note}` : leg.chainName;
+    text.append(name, sub);
+    main.append(fundAvatar(leg), text);
     const net = document.createElement("span");
     net.className = "fund-net";
     net.textContent = leg.chainName;
-    b.append(left, net);
-    box.appendChild(b);
+    b.append(main, net);
+    frag.appendChild(b);
   }
+  box.appendChild(frag);
 }
 
 function fundCatalog() {
@@ -336,12 +404,24 @@ function fundShow() {
   fundDlg.showModal();
   pinDlg(fundDlg);
   fundArm();
+  if (document.activeElement === search) search.blur();
+  try { fundDlg.focus({ preventScroll: true }); } catch { try { fundDlg.focus(); } catch { /* диалог уже на экране */ } }
+  requestAnimationFrame(() => {
+    if (document.activeElement === search) search.blur();
+  });
   fetch("/api/fund-status?catalog=1").then((r) => r.json()).then((j) => {
-    if (!fundDlg?.open || !Array.isArray(j.legs) || !j.legs.length) return;
-    const known = new Set(FUND_LEGS.map((leg) => `${leg.chain}:${leg.token}`));
-    const extra = j.legs.filter((leg) => leg?.chain && leg?.token && !known.has(`${leg.chain}:${leg.token}`));
-    if (extra.length) FUND_LEGS.push(...extra.map((leg) => ({
-      chain: leg.chain, chainName: leg.chainName || leg.chain, token: leg.token, kind: leg.kind || "evm", note: leg.note || "",
+    if (!fundDlg?.open || !Array.isArray(j.legs) || j.legs.length < 20) return;
+    const fresh = j.legs.filter((leg) => leg?.token && !/deprecated/i.test(leg.token));
+    if (fresh.length < 20) return;
+    FUND_LEGS.splice(0, FUND_LEGS.length, ...fresh.map((leg) => ({
+      id: String(leg.id || `${leg.chain}:${leg.token}`),
+      chain: leg.chain,
+      chainName: leg.chainName || leg.chain,
+      token: leg.token,
+      kind: leg.kind || "other",
+      note: leg.note || "",
+      icon: leg.icon || "",
+      tokenAddress: leg.tokenAddress || "",
     })));
     if (!fundLeg) fundPaint();
   }).catch(() => {});
@@ -349,9 +429,9 @@ function fundShow() {
 
 document.getElementById("fundSearch")?.addEventListener("input", () => { if (!fundLeg) fundPaint(); });
 document.getElementById("fundList")?.addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-chain]");
+  const b = e.target.closest("button[data-id]");
   if (!b) return;
-  const leg = fundLegs().find((item) => item.chain === b.dataset.chain && item.token === b.dataset.token);
+  const leg = fundLegs().find((item) => item.id === b.dataset.id);
   if (!leg) return;
   fundOpenLeg(leg);
 });
@@ -466,7 +546,7 @@ async function poolQuote() {
   const r = await fetch("/api/fund-status", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ action: "pool", chain: leg.chain, token: leg.token, amount, from, to, commit: true }),
+    body: JSON.stringify({ action: "pool", chain: leg.chain, token: leg.token, id: leg.id, amount, from, to, commit: true }),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.ok) throw new Error(j.error || "Пул не посчитал маршрут. Старый обмен не подставляем.");

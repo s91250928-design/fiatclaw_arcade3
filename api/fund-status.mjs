@@ -2,7 +2,7 @@
 // Ничего не отправляет. Адрес только читаем.
 
 import { quoteOut, armOut, stepOut } from "../lib/evm-out.mjs";
-import { LEGS, quotePool } from "../lib/pool-quote.mjs";
+import { LEGS, quotePool, listLegs } from "../lib/pool-quote.mjs";
 
 const USDC = "0xaf88d065e77c8cc2239327c5edb3a432268e5831";
 const USDT_RAW = "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe";
@@ -57,6 +57,7 @@ export default async function handler(req, res) {
           from: body.from,
           to: body.to,
           commit: !!body.commit,
+          id: body.id,
         });
         return res.status(quoted.ok ? 200 : 422).send(JSON.stringify(quoted));
       }
@@ -68,14 +69,20 @@ export default async function handler(req, res) {
   }
   const url = new URL(req.url || "/", "http://local");
   if (req.query?.catalog === "1" || url.searchParams.get("catalog") === "1") {
+    let legs = LEGS;
+    try { legs = await listLegs(); } catch { legs = LEGS; }
     return res.status(200).send(JSON.stringify({
       ok: true,
-      legs: LEGS.map((item) => ({
+      legs: legs.map((item) => ({
+        id: item.id || item.oneclick || `${item.chain}:${item.token}`,
         chain: item.chain,
         chainName: item.chainName,
         token: item.token,
-        note: item.note,
+        note: item.note || "",
         kind: item.kind,
+        icon: item.icon || "",
+        tokenAddress: item.tokenAddress || "",
+        decimals: item.decimals,
       })),
     }));
   }

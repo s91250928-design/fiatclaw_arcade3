@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1796200100">
+<link rel="stylesheet" href="style.css?v=1796200600">
 <link rel="modulepreload" href="app.js?v=1796068000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
@@ -807,12 +807,13 @@
   <div id="adlBody"></div>
   <div class="row"><button id="adlClose" class="btn grow" type="button">Понятно</button></div>
 </dialog>
-<dialog id="fundDialog" class="sheet-dlg">
+<dialog id="fundDialog" class="sheet-dlg" tabindex="-1">
   <div class="dlg-body">
   <h2>Пополнить</h2>
-  <p class="muted small">Каталог токенов и сетей. Одна подпись в кошельке, на счёт придёт USDC. Комиссия Totum — 0. Ордер открывается от 10 USDC.</p>
+  <p class="muted small">Все токены, которые пул принимает. На счёт придёт USDC, одна подпись. Комиссия Totum — 0. Ордер открывается от 10 USDC.</p>
   <div id="fundPick">
-    <label class="fund-search"><span>⌕</span><input id="fundSearch" type="text" placeholder="USDT, GRAM, TON, Arbitrum" autocomplete="off"></label>
+    <label class="fund-search"><span>⌕</span><input id="fundSearch" type="text" tabindex="-1" inputmode="search" placeholder="USDT, BNB, TRX, GRAM" autocomplete="off" enterkeyhint="search"></label>
+    <p class="muted small" id="fundCount"></p>
     <div id="fundList" class="fund-list"></div>
   </div>
   <div id="fundPay" hidden>
@@ -995,7 +996,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
 <script type="module" src="carry.js?v=1794152000"></script>
-<script type="module" src="fund.js?v=1796200400"></script>
+<script type="module" src="fund.js?v=1796200600"></script>
 <script type="module" src="gram-spot.js?v=1796018000"></script>
 <script src="scrub.js?v=1795914000"></script>
 <script src="liq.js?v=1795032614"></script>
