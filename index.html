@@ -904,21 +904,29 @@
     </div>
   </div>
 </dialog>
-<dialog id="withdrawDialog" class="sheet-dlg">
+<dialog id="withdrawDialog" class="sheet-dlg" tabindex="-1">
   <div class="dlg-body">
   <h2>Вывести</h2>
-  <div class="seg" id="wdCoin">
+  <p class="muted small">USDC с торгового счёта на любую сеть пула. Одна подпись, без второй транзакции. Комиссия Totum — 0.</p>
+  <div id="wdPick">
+    <label class="fund-search"><span>⌕</span><input id="wdSearch" type="text" tabindex="-1" inputmode="search" placeholder="USDT, TRX, SOL, Base" autocomplete="off" enterkeyhint="search"></label>
+    <p class="muted small" id="wdCount"></p>
+    <div id="wdList" class="fund-list"></div>
+  </div>
+  <div id="wdPay" hidden>
+  <button id="wdBackNet" class="btn ghost" type="button">К сетям</button>
+  <div class="seg" id="wdCoin" hidden>
     <button type="button" data-coin="usdc" class="on">USDC</button>
     <button type="button" data-coin="ton" id="wdCoinTon" hidden>GRAM</button>
   </div>
-  <div class="wd-nets" id="wdNets">
+  <div class="wd-nets" id="wdNets" hidden>
     <button type="button" data-net="arb" class="on">Arbitrum</button>
     <button type="button" data-net="base">Base</button>
     <button type="button" data-net="op">Optimism</button>
     <button type="button" data-net="eth">Ethereum</button>
     <button type="button" data-net="pol">Polygon</button>
   </div>
-  <p class="arb-one" id="wdNetName">Сеть Arbitrum One</p>
+  <p class="arb-one" id="wdNetName">Сеть</p>
   <div class="seg" id="wdTonTokens" hidden></div>
   <div class="seg" id="wdDest">
     <button type="button" data-dest="own" class="on">На этот кошелёк</button>
@@ -931,7 +939,7 @@
     <span id="wdOwnLabel">Это мой кошелёк</span>
   </label>
   <div id="wdOther" hidden>
-    <label class="wd-addr"><span id="wdAddrLabel">Адрес сети Arbitrum One</span><input id="wdAddr" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="0x…"></label>
+    <label class="wd-addr"><span id="wdAddrLabel">Адрес сети</span><input id="wdAddr" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="0x…"></label>
     <p id="wdAddrState">Вставьте адрес</p>
     <label class="consent wd-check">
       <input type="checkbox" id="wdArb">
@@ -951,6 +959,7 @@
   <p class="neg small" id="wdErr" hidden></p>
   <p class="fund-out" id="wdOut" hidden></p>
   <div class="row"><button id="wdMax" class="btn ghost grow" type="button">Макс</button><button id="wdGo" class="btn grow" type="button">Дальше</button></div>
+  </div>
   <div class="row"><button id="wdClose" class="btn ghost grow" type="button">Закрыть</button></div>
   </div>
 </dialog>
@@ -996,7 +1005,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
 <script type="module" src="carry.js?v=1794152000"></script>
-<script type="module" src="fund.js?v=1796214000"></script>
+<script type="module" src="fund.js?v=1796222000"></script>
 <script type="module" src="gram-spot.js?v=1796018000"></script>
 <script src="scrub.js?v=1795914000"></script>
 <script src="liq.js?v=1795032614"></script>

@@ -2,7 +2,7 @@
 // Ничего не отправляет. Адрес только читаем.
 
 import { quoteOut, armOut, stepOut } from "../lib/evm-out.mjs";
-import { LEGS, quotePool, listLegs } from "../lib/pool-quote.mjs";
+import { LEGS, quotePool, listLegs, quoteWithdraw, withdrawStatus } from "../lib/pool-quote.mjs";
 
 const USDC = "0xaf88d065e77c8cc2239327c5edb3a432268e5831";
 const USDT_RAW = "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe";
@@ -60,6 +60,22 @@ export default async function handler(req, res) {
           id: body.id,
         });
         return res.status(quoted.ok ? 200 : 422).send(JSON.stringify(quoted));
+      }
+      if (body.action === "wd") {
+        const quoted = await quoteWithdraw({
+          chain: body.chain,
+          token: body.token,
+          amount: body.amount,
+          dest: body.dest,
+          from: body.from || user,
+          commit: !!body.commit,
+          id: body.id,
+        });
+        return res.status(quoted.ok ? 200 : 422).send(JSON.stringify(quoted));
+      }
+      if (body.action === "wd-status") {
+        const st = await withdrawStatus(body.depositAddress);
+        return res.status(st.ok ? 200 : 422).send(JSON.stringify(st));
       }
       if (body.action === "step") return res.status(200).send(JSON.stringify(await stepOut({ user })));
       return res.status(400).send(JSON.stringify({ ok: false, error: "Неизвестный запрос" }));
