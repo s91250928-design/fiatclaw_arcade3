@@ -2,6 +2,7 @@
 // Ничего не отправляет. Адрес только читаем.
 
 import { quoteOut, armOut, stepOut } from "../lib/evm-out.mjs";
+import { LEGS, quotePool } from "../lib/pool-quote.mjs";
 
 const USDC = "0xaf88d065e77c8cc2239327c5edb3a432268e5831";
 const USDT_RAW = "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe";
@@ -48,6 +49,17 @@ export default async function handler(req, res) {
           user, dest: body.dest, chain: body.chain, amount: body.amount, since: Number(body.since) || Date.now(),
         })));
       }
+      if (body.action === "pool") {
+        const quoted = await quotePool({
+          chain: body.chain,
+          token: body.token,
+          amount: body.amount,
+          from: body.from,
+          to: body.to,
+          commit: !!body.commit,
+        });
+        return res.status(quoted.ok ? 200 : 422).send(JSON.stringify(quoted));
+      }
       if (body.action === "step") return res.status(200).send(JSON.stringify(await stepOut({ user })));
       return res.status(400).send(JSON.stringify({ ok: false, error: "Неизвестный запрос" }));
     } catch (err) {
@@ -55,6 +67,18 @@ export default async function handler(req, res) {
     }
   }
   const url = new URL(req.url || "/", "http://local");
+  if (req.query?.catalog === "1" || url.searchParams.get("catalog") === "1") {
+    return res.status(200).send(JSON.stringify({
+      ok: true,
+      legs: LEGS.map((item) => ({
+        chain: item.chain,
+        chainName: item.chainName,
+        token: item.token,
+        note: item.note,
+        kind: item.kind,
+      })),
+    }));
+  }
   const ton = String(req.query?.ton || url.searchParams.get("ton") || "").trim();
   if (/^(EQ|UQ)[A-Za-z0-9_-]{46}$/.test(ton)) {
     try {

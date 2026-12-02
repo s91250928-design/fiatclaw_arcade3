@@ -336,7 +336,7 @@ function fundShow() {
   fundDlg.showModal();
   pinDlg(fundDlg);
   fundArm();
-  fetch("/api/pool-quote").then((r) => r.json()).then((j) => {
+  fetch("/api/fund-status?catalog=1").then((r) => r.json()).then((j) => {
     if (!fundDlg?.open || !Array.isArray(j.legs) || !j.legs.length) return;
     const known = new Set(FUND_LEGS.map((leg) => `${leg.chain}:${leg.token}`));
     const extra = j.legs.filter((leg) => leg?.chain && leg?.token && !known.has(`${leg.chain}:${leg.token}`));
@@ -463,10 +463,10 @@ async function poolQuote() {
   const from = fundSource();
   if (!from) throw new Error(leg.kind === "ton" ? "Подключите кошелёк TON" : "Нужен адрес кошелька в этой сети");
   const amount = document.getElementById("fundAmt")?.value || "";
-  const r = await fetch("/api/pool-quote", {
+  const r = await fetch("/api/fund-status", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chain: leg.chain, token: leg.token, amount, from, to, commit: true }),
+    body: JSON.stringify({ action: "pool", chain: leg.chain, token: leg.token, amount, from, to, commit: true }),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.ok) throw new Error(j.error || "Пул не посчитал маршрут. Старый обмен не подставляем.");
