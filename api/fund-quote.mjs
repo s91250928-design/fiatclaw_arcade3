@@ -94,6 +94,7 @@ async function handler(req, res) {
   res.setHeader("content-type", "application/json; charset=utf-8");
   res.setHeader("cache-control", "no-store");
   if (req.method !== "POST") return res.status(405).send('{"error":"method"}');
+  return res.status(410).send(JSON.stringify({ ok: false, error: "Старое пополнение через Symbiosis отключено. Откройте пополнение заново: там каталог токенов и одна подпись." }));
   let b = req.body;
   if (!b || typeof b !== "object") {
     try {

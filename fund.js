@@ -1,5 +1,5 @@
-/* Пополнение. С другого кошелька TON приходит USDC на торговый адрес.
-   На счёт Totum его зачисляет подпись разрешения: газ платит наш пустой адрес, не человек. */
+/* Пополнение: каталог токена и сети, одна подпись, USDC на торговый счёт.
+   Старый обмен GRAM → USDT и вторая подпись отсюда не вызываются. */
 
 import { TonConnect, toUserFriendlyAddress } from "./vendor/tonconnect.js";
 
@@ -8,6 +8,7 @@ const PREFERRED = ["tonkeeper", "mytonwallet", "telegram", "telegram-wallet", "t
 const fundDlg = document.getElementById("fundDialog");
 const connector = new TonConnect({ manifestUrl: location.origin + "/api/ton-manifest" });
 let fundAsset = "gram";
+let fundLeg = null;
 let fundTimer = 0;
 let tonAddr = "";
 let run = 0;
@@ -39,7 +40,9 @@ function setTon(wallet) {
   tonAddr = raw ? toUserFriendlyAddress(raw) : "";
   const btn = document.getElementById("fundTon");
   if (btn) btn.textContent = tonAddr ? fundShort(tonAddr) : "Подключить кошелёк";
-  document.getElementById("fundWallets").hidden = true;
+  const box = document.getElementById("fundWallets");
+  if (box) box.hidden = true;
+  if (fundLeg) fundDescribe();
 }
 
 connector.onStatusChange(setTon);
@@ -196,25 +199,168 @@ function fundKeeperNote() {
   if (go) go.hidden = !!addr;
 }
 
-function fundTab(asset) {
-  const gram = asset === "gram";
-  document.querySelectorAll("#fundPick button").forEach((n) => n.classList.toggle("on", n.dataset.fund === (gram ? "gram" : "usdc")));
-  const usdc = document.getElementById("fundUsdc");
-  const pane = document.getElementById("fundGram");
-  if (usdc) usdc.hidden = gram;
-  if (pane) pane.hidden = !gram;
-  if (gram) pickAsset("gram");
+const FUND_LEGS = [
+  { chain: "ton", chainName: "TON", token: "GRAM", kind: "ton", note: "одна подпись, без обмена в USDT" },
+  { chain: "ton", chainName: "TON", token: "USDT", kind: "ton", note: "USDT в сети TON, не второй шаг" },
+  { chain: "eth", chainName: "Ethereum", token: "USDT", kind: "evm", note: "" },
+  { chain: "eth", chainName: "Ethereum", token: "USDC", kind: "evm", note: "пополнение от 5 USDC" },
+  { chain: "arb", chainName: "Arbitrum", token: "USDC", kind: "evm", note: "пополнение от 5 USDC" },
+  { chain: "arb", chainName: "Arbitrum", token: "USDT", kind: "evm", note: "на Arbitrum это USDT0" },
+  { chain: "base", chainName: "Base", token: "USDC", kind: "evm", note: "пополнение от 5 USDC" },
+  { chain: "base", chainName: "Base", token: "USDT", kind: "evm", note: "" },
+  { chain: "bnb", chainName: "BNB", token: "USDT", kind: "evm", note: "18 знаков" },
+  { chain: "bnb", chainName: "BNB", token: "USDC", kind: "evm", note: "18 знаков" },
+  { chain: "sol", chainName: "Solana", token: "USDC", kind: "sol", note: "пополнение от 5 USDC" },
+  { chain: "sol", chainName: "Solana", token: "USDT", kind: "sol", note: "" },
+  { chain: "tron", chainName: "TRON", token: "USDT", kind: "tron", note: "" },
+];
+const EVM_NETS = {
+  eth: { id: "0x1", name: "Ethereum", native: "ETH", rpc: "https://ethereum.publicnode.com", scan: "https://etherscan.io" },
+  arb: { id: "0xa4b1", name: "Arbitrum One", native: "ETH", rpc: "https://arb1.arbitrum.io/rpc", scan: "https://arbiscan.io" },
+  base: { id: "0x2105", name: "Base", native: "ETH", rpc: "https://mainnet.base.org", scan: "https://basescan.org" },
+  bnb: { id: "0x38", name: "BNB Smart Chain", native: "BNB", rpc: "https://bsc-dataseed.binance.org", scan: "https://bscscan.com" },
+};
+
+function fundLegs() {
+  return FUND_LEGS;
+}
+
+function fundPaint() {
+  const box = document.getElementById("fundList");
+  if (!box) return;
+  const q = String(document.getElementById("fundSearch")?.value || "").trim().toLowerCase();
+  const rows = fundLegs().filter((leg) => !q || `${leg.token} ${leg.chainName} ${leg.chain}`.toLowerCase().includes(q));
+  box.replaceChildren();
+  if (!rows.length) {
+    const p = document.createElement("p");
+    p.className = "muted small";
+    p.style.padding = "12px";
+    p.textContent = "Такого токена в каталоге нет";
+    box.appendChild(p);
+    return;
+  }
+  for (const leg of rows) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.chain = leg.chain;
+    b.dataset.token = leg.token;
+    const left = document.createElement("span");
+    const name = document.createElement("b");
+    name.textContent = leg.token;
+    const sub = document.createElement("small");
+    sub.textContent = leg.note ? `${leg.chainName} · ${leg.note}` : `Сеть ${leg.chainName}`;
+    left.append(name, sub);
+    const net = document.createElement("span");
+    net.className = "fund-net";
+    net.textContent = leg.chainName;
+    b.append(left, net);
+    box.appendChild(b);
+  }
+}
+
+function fundCatalog() {
+  fundLeg = null;
+  const pick = document.getElementById("fundPick");
+  const pay = document.getElementById("fundPay");
+  if (pick) pick.hidden = false;
+  if (pay) pay.hidden = true;
+  const sign = document.getElementById("fundSign");
+  if (sign) sign.hidden = true;
+  fundPaint();
+}
+
+function fundSource() {
+  const leg = fundLeg;
+  if (!leg) return "";
+  if (leg.kind === "ton") return tonAddr || "";
+  if (leg.kind === "evm") return fundAddr();
+  return String(document.getElementById("fundFrom")?.value || "").trim();
+}
+
+function fundDescribe() {
+  const leg = fundLeg;
+  const line = document.getElementById("fundFromLine");
+  const go = document.getElementById("fundGo");
+  const fromBox = document.getElementById("fundFromBox");
+  const choice = document.getElementById("fundChoice");
+  const min = document.getElementById("fundMin");
+  if (!leg) return;
+  if (choice) choice.textContent = `${leg.token} · ${leg.chainName}`;
+  if (min) {
+    min.textContent = leg.token === "USDC"
+      ? "Пополнение от 5 USDC. Ордер открывается от 10."
+      : "Ордер открывается от 10 USDC. Комиссия Totum — 0.";
+  }
+  if (fromBox) fromBox.hidden = leg.kind === "ton" || leg.kind === "evm";
+  const src = fundSource();
+  if (leg.kind === "ton") {
+    if (line) line.textContent = src
+      ? `Кошелёк ${fundShort(src)}. ${leg.token === "GRAM" ? "Одна подпись: GRAM уходит сразу, без обмена в USDT." : "Один перевод USDT. GRAM эта кнопка не списывает."}`
+      : "Сначала подключите кошелёк TON. Вторая подпись не понадобится.";
+    if (go) go.textContent = src ? (leg.token === "GRAM" ? "Подтвердить в кошельке" : "Показать адрес одной отправки") : "Подключить кошелёк";
+    return;
+  }
+  if (leg.kind === "evm") {
+    if (line) line.textContent = src
+      ? `Списываем с ${fundShort(src)}. Одна подпись в сети ${leg.chainName}, на счёт придёт USDC.`
+      : "Сначала подключите кошелёк, с которого списываем.";
+    if (go) go.textContent = src ? "Подтвердить в кошельке" : "Подключить кошелёк";
+    return;
+  }
+  if (line) line.textContent = `Одна отправка ${leg.token} в сети ${leg.chainName}. Адрес ниже — откуда вернуть, если пул не примет.`;
+  if (go) go.textContent = "Показать адрес одной отправки";
+}
+
+function fundOpenLeg(leg) {
+  fundLeg = leg;
+  fundHide("fundOut");
+  fundHide("fundErr");
+  const pick = document.getElementById("fundPick");
+  const pay = document.getElementById("fundPay");
+  if (pick) pick.hidden = true;
+  if (pay) pay.hidden = false;
+  const sign = document.getElementById("fundSign");
+  if (sign) sign.hidden = true;
+  const wallets = document.getElementById("fundWallets");
+  if (wallets) wallets.hidden = true;
+  fundDescribe();
+  focusAmt(document.getElementById("fundAmt"));
 }
 
 function fundShow() {
   fundHide("fundOut");
   fundHide("fundErr");
-  fundTab("usdc");
+  const search = document.getElementById("fundSearch");
+  if (search) search.value = "";
+  fundCatalog();
   fundDlg.showModal();
   pinDlg(fundDlg);
   fundArm();
-  fundWatch();
+  fetch("/api/pool-quote").then((r) => r.json()).then((j) => {
+    if (!fundDlg?.open || !Array.isArray(j.legs) || !j.legs.length) return;
+    const known = new Set(FUND_LEGS.map((leg) => `${leg.chain}:${leg.token}`));
+    const extra = j.legs.filter((leg) => leg?.chain && leg?.token && !known.has(`${leg.chain}:${leg.token}`));
+    if (extra.length) FUND_LEGS.push(...extra.map((leg) => ({
+      chain: leg.chain, chainName: leg.chainName || leg.chain, token: leg.token, kind: leg.kind || "evm", note: leg.note || "",
+    })));
+    if (!fundLeg) fundPaint();
+  }).catch(() => {});
 }
+
+document.getElementById("fundSearch")?.addEventListener("input", () => { if (!fundLeg) fundPaint(); });
+document.getElementById("fundList")?.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-chain]");
+  if (!b) return;
+  const leg = fundLegs().find((item) => item.chain === b.dataset.chain && item.token === b.dataset.token);
+  if (!leg) return;
+  fundOpenLeg(leg);
+});
+document.getElementById("fundBack")?.addEventListener("click", () => {
+  fundHide("fundOut");
+  fundHide("fundErr");
+  fundCatalog();
+});
+document.getElementById("fundFrom")?.addEventListener("input", () => fundDescribe());
 
 document.getElementById("fundCopy")?.addEventListener("click", async () => {
   const btn = document.getElementById("fundCopy");
@@ -259,13 +405,6 @@ function fundWalletShow() {
   fundWatch();
 }
 
-document.getElementById("fundPick")?.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-fund]");
-  if (!b) return;
-  fundHide("fundOut");
-  fundHide("fundErr");
-  fundTab(b.dataset.fund);
-});
 document.getElementById("fundWalletClose")?.addEventListener("click", () => {
   clearInterval(fundTimer);
   run++;
@@ -306,47 +445,97 @@ function say(text, bad) {
   }
 }
 
-async function send(sign) {
-  if (!tonAddr) throw new Error("Выберите кошелёк");
-  await connector.sendTransaction({
-    validUntil: Math.floor(Date.now() / 1000) + 600,
-    messages: [{ address: sign.address, amount: String(sign.amount), payload: sign.payload }],
-  });
-}
-
-async function quote(asset, amount) {
-  const to = fundAddr();
-  if (!to) throw new Error("Подключите торговый счёт.");
-  if (!tonAddr) throw new Error("Выберите кошелёк");
-  const r = await fetch("/api/fund-quote", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ amount, from: tonAddr, to, asset }),
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.ok) throw new Error(j.error || "Не посчиталось");
-  if (j.to !== to) throw new Error("Приход идёт не на ваш счёт. Отменено.");
-  return j;
-}
-
 function sleep(ms) {
   return new Promise(r => setTimeout(r, ms));
 }
 
-async function waitUsdt(mine) {
-  for (let i = 0; i < 20; i++) {
-    await sleep(8000);
-    if (mine !== run) throw new Error("");
-    const r = await fetch("/api/fund-status?ton=" + encodeURIComponent(tonAddr));
-    const j = await r.json().catch(() => ({}));
-    if (j.usdtOk) return j.usdt;
-  }
-  throw new Error("Обмен ещё в пути. Через минуту нажмите «Пополнить» ещё раз.");
+function erc20Data(to, amount) {
+  const addr = String(to).toLowerCase().replace(/^0x/, "").padStart(64, "0");
+  const amt = BigInt(amount).toString(16).padStart(64, "0");
+  return "0xa9059cbb" + addr + amt;
 }
 
-function pickAsset(asset) {
-  fundAsset = asset;
-  for (const n of document.querySelectorAll("#fundAssets button")) n.classList.toggle("on", n.dataset.asset === asset);
+async function poolQuote() {
+  const leg = fundLeg;
+  const to = fundAddr();
+  if (!leg) throw new Error("Сначала выберите токен в каталоге");
+  if (!to) throw new Error("Подключите торговый счёт.");
+  const from = fundSource();
+  if (!from) throw new Error(leg.kind === "ton" ? "Подключите кошелёк TON" : "Нужен адрес кошелька в этой сети");
+  const amount = document.getElementById("fundAmt")?.value || "";
+  const r = await fetch("/api/pool-quote", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chain: leg.chain, token: leg.token, amount, from, to, commit: true }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) throw new Error(j.error || "Пул не посчитал маршрут. Старый обмен не подставляем.");
+  if (j.signatures !== 1) throw new Error("Маршрут просит больше одной подписи. Отменено.");
+  return j;
+}
+
+function showCopy(text, addr) {
+  const box = document.getElementById("fundSign");
+  const note = document.getElementById("fundSignText");
+  const btn = document.getElementById("fundCopy");
+  if (note) note.textContent = text;
+  if (btn) {
+    btn.dataset.addr = addr || "";
+    btn.textContent = addr || "";
+  }
+  if (box) box.hidden = false;
+}
+
+async function switchEvm(net) {
+  const w = window.totumWallet;
+  if (!w?.req) throw new Error("Подключите кошелёк");
+  try {
+    await w.req("wallet_switchEthereumChain", [{ chainId: net.id }]);
+  } catch (e) {
+    const m = String(e?.message || e || "");
+    if (e?.code === 4902 || /4902|unrecognized|not added|not configured/i.test(m)) {
+      await w.req("wallet_addEthereumChain", [{
+        chainId: net.id,
+        chainName: net.name,
+        nativeCurrency: { name: net.native, symbol: net.native, decimals: 18 },
+        rpcUrls: [net.rpc],
+        blockExplorerUrls: [net.scan],
+      }]);
+      return;
+    }
+    if (/reject|denied|cancel|отклон/i.test(m)) throw e;
+    throw new Error(`Переключите кошелёк на сеть ${net.name} и подтвердите ещё раз.`);
+  }
+}
+
+async function sendEvm(quoted) {
+  const from = fundAddr();
+  const w = window.totumWallet;
+  const net = EVM_NETS[quoted.chain];
+  if (!w?.req || !from) throw new Error("Подключите кошелёк");
+  if (!net) throw new Error("Эта сеть из кошелька не отправляется");
+  if (!/^0x[a-fA-F0-9]{40}$/.test(quoted.depositAddress || "")) throw new Error("Пул не дал адрес. Деньги не уходили.");
+  if (!/^0x[a-fA-F0-9]{40}$/.test(quoted.tokenAddress || "")) throw new Error("Это не перевод токена. Деньги не уходили.");
+  await switchEvm(net);
+  await w.req("eth_sendTransaction", [{
+    from,
+    to: quoted.tokenAddress,
+    data: erc20Data(quoted.depositAddress, quoted.amountBase),
+    value: "0x0",
+  }]);
+}
+
+async function sendGram(quoted) {
+  if (!tonAddr) throw new Error("Подключите кошелёк TON");
+  if (quoted.memo) throw new Error("Пул просит комментарий. Автоотправка отменена, чтобы не списать GRAM зря.");
+  const addr = String(quoted.depositAddress || "");
+  if (!/^(EQ|UQ)[A-Za-z0-9_-]{46}$/.test(addr) && !/^(0|-1):[a-fA-F0-9]{64}$/.test(addr)) {
+    throw new Error("Пул не дал адрес TON. Деньги не уходили.");
+  }
+  await connector.sendTransaction({
+    validUntil: Math.floor(Date.now() / 1000) + 600,
+    messages: [{ address: addr, amount: String(quoted.amountBase) }],
+  });
 }
 
 function human(e) {
@@ -489,96 +678,51 @@ async function holdRefresh() {
   } catch { /* активы обновятся следующим заходом */ }
 }
 
-async function depositGram(mine) {
-  const user = fundAddr();
-  if (!user) throw new Error("Сначала подключите счёт Totum");
-  if (!tonAddr) { showWallets(); throw new Error(""); }
-  const raw = connector.wallet?.account?.address || "";
-  const prep = await fetch("/api/ton-manifest", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ kind: "ton-swap", action: "gram-in", user, from: tonAddr, raw, amount: document.getElementById("fundAmt").value }),
-  });
-  const ready = await prep.json().catch(() => ({}));
-  if (!prep.ok || !ready.ok || !ready.to) throw new Error(ready.error || "Перевод не собрался");
-  if (mine !== run) return;
-  say("Подтвердите перевод в кошельке. GRAM появятся в активах.");
-  await send({ address: ready.to, amount: ready.amount, payload: ready.payload });
-  if (mine !== run) return;
-  say("Перевод подписан. Ждём зачисление в активы.");
-  for (let i = 0; i < 20; i++) {
-    await sleep(3000);
-    if (mine !== run) return;
-    const r = await fetch("/api/ton-manifest", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ kind: "ton-swap", action: "gram-in-step", user }),
-    });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.ok) throw new Error(j.error || "Зачисление не подтвердилось");
-    if (j.done) {
-      await holdRefresh();
-      say("Успешно");
-      const amt = document.getElementById("fundAmt");
-      if (amt) amt.value = "";
-      return;
-    }
-    say(j.step || "Ждём перевод");
-  }
-  throw new Error("Перевод ещё в пути. Через минуту нажмите «Пополнить» ещё раз: повторно не спишется.");
-}
-
 document.getElementById("fundGo")?.addEventListener("click", async () => {
   const btn = document.getElementById("fundGo");
-  if (!tonAddr) { showWallets(); return; }
+  const leg = fundLeg;
+  if (!btn || !leg) { fundCatalog(); return; }
+  if (leg.kind === "ton" && !tonAddr) { showWallets(); return; }
+  if (leg.kind === "evm" && !fundAddr()) {
+    document.getElementById("btnConnect")?.click();
+    return;
+  }
   fundUnlock();
   const mine = ++run;
   btn.disabled = true;
-  const prev = btn.textContent;
-  btn.textContent = fundAsset === "gram" ? "Ждём кошелёк…" : "Считаем…";
+  btn.textContent = "Считаем…";
+  fundHide("fundErr");
   try {
-    if (fundAsset === "gram") {
-      await depositGram(mine);
+    const j = await poolQuote();
+    if (mine !== run) return;
+    const eta = j.timeSec ? ` Обычно около ${j.timeSec} с.` : "";
+    if (leg.kind === "evm") {
+      say(`Подтвердите одну подпись. Придёт около ${j.netUsdc} USDC.${eta}`);
+      btn.textContent = "Ждём кошелёк…";
+      await sendEvm(j);
+    } else if (leg.token === "GRAM" && leg.kind === "ton") {
+      say(`Подтвердите одну подпись. GRAM не меняется на USDT. Придёт около ${j.netUsdc} USDC.${eta}`);
+      btn.textContent = "Ждём кошелёк…";
+      await sendGram(j);
+    } else {
+      if (!j.depositAddress) throw new Error("Пул не дал адрес. Деньги не уходили.");
+      showCopy(
+        `Одна отправка: ровно ${j.amountHuman} ${j.token} на этот адрес в сети ${j.chainName}. Придёт около ${j.netUsdc} USDC.${eta} Второй перевод не нужен.`,
+        j.depositAddress,
+      );
+      say("Адрес пула ниже. Отправьте ровно эту сумму одним переводом.");
       return;
     }
-    const before = (await usdcNow()) || 0n;
-    let j = await quote(fundAsset, document.getElementById("fundAmt").value);
     if (mine !== run) return;
-    if (j.step === "swap") {
-      say("Подтвердите в кошельке");
-      btn.textContent = "Ждём кошелёк…";
-      await send(j.sign);
-      if (mine !== run) return;
-      pickAsset("usdt");
-      say("Обмен идёт в том же кошельке.");
-      btn.textContent = "Ждём…";
-      const got = await waitUsdt(mine);
-      if (mine !== run) return;
-      const amt = document.getElementById("fundAmt");
-      if (amt) amt.value = got;
-      j = await quote("usdt", got);
-      if (mine !== run) return;
-    }
-    if (!j.sign) throw new Error("Перевод не собрался");
-    say("Подтвердите обмен в кошельке. Когда USDC придёт, зачислим его.");
-    btn.textContent = "Ждём кошелёк…";
-    await send(j.sign);
-    if (mine !== run) return;
-    say("Обмен подписан. Ждём USDC и сразу зачислим.");
-    btn.textContent = "Ждём USDC…";
-    const credit = await waitArrived(mine, before);
-    if (mine !== run) return;
-    btn.textContent = "Зачисляем…";
-    say("USDC на кошельке. Подтвердите в кошельке: спишется только эта сумма.");
-    await hlCredit(credit);
-    if (mine !== run) return;
-    say("Успешно");
+    say(`Подпись одна. На счёт придёт около ${j.netUsdc} USDC.${eta} Второго шага нет.`);
+    const amt = document.getElementById("fundAmt");
+    if (amt) amt.value = "";
   } catch (e) {
     if (mine === run && e?.message) say(human(e), true);
   } finally {
     if (mine === run) {
       btn.disabled = false;
-      btn.textContent = prev;
+      fundDescribe();
     }
   }
 });
@@ -830,13 +974,10 @@ function wdApplyCoin() {
   if (ownOk) ownOk.hidden = true;
 }
 function wdFillTon() {
-  const rows = tonHoldings();
   const btn = document.getElementById("wdCoinTon");
-  if (btn) { btn.hidden = !rows.length; btn.textContent = rows.length === 1 ? rows[0].symbol : "TON"; }
-  if (!rows.some((row) => row.address === wdTon)) wdTon = rows[0]?.address || "";
+  if (btn) btn.hidden = true;
   const box = document.getElementById("wdTonTokens");
-  if (!box) return;
-  box.innerHTML = rows.map((row) => `<button type="button" data-token="${row.address}" class="${row.address === wdTon ? "on" : ""}">${row.symbol}</button>`).join("");
+  if (box) box.hidden = true;
 }
 function wdAmount() {
   const raw = String(document.getElementById("wdAmt")?.value || "").trim().replace(",", ".");
@@ -916,33 +1057,7 @@ function wdOpenReview() {
   wdHide("wdOut");
   const { n, amount } = wdAmount();
   if (wdIsTon()) {
-    const token = wdTonToken();
-    if (!token) { wdSay("Токенов сети TON на балансе нет.", true); return; }
-    if (!(n > 0)) { wdSay("Введите сумму.", true); return; }
-    if (n > Number(token.amount) + 1e-9) { wdSay(`Можно вывести ${token.amount} ${token.symbol}.`, true); return; }
-    const picked = wdDestination();
-    if (!picked.dest || !picked.state.ok) { wdSay("Адрес недействителен.", true); return; }
-    const c = wdChecks();
-    if (!c.arb || !c.mine) { wdSay("Подтвердите, что адрес ваш и он в сети TON.", true); return; }
-    const mine = fundAddr();
-    wdPending = { ton: true, token: token.address, symbol: token.symbol, dest: picked.dest, own: false, amount, net: amount, mine, same: false };
-    const box = document.getElementById("wdReview");
-    if (box) {
-      box.innerHTML = `<div class="wd-sheet">${[
-        wdRow("Сеть", "TON"),
-        wdRow("Адрес", wdPending.dest, "addr"),
-        wdRow("Сумма", `${wdPending.amount} ${token.symbol}`),
-        wdRow("Комиссия", "0"),
-        wdRow("Придёт", `${wdPending.amount} ${token.symbol}`, "recv"),
-      ].join("")}</div><p class="wd-warn">${esc("Проверьте адрес. На чужой адрес в сети TON токен не вернуть.")}</p>`;
-    }
-    const err = document.getElementById("wdFinalErr");
-    if (err) { err.hidden = true; err.textContent = ""; }
-    const fin = document.getElementById("wdFinal");
-    fin?.showModal();
-    pinDlg(fin);
-    const body = fin?.querySelector(".dlg-body");
-    if (body) body.scrollTop = 0;
+    wdSay("Вывод через старый обмен отключён. USDC выводится на сеть из списка.", true);
     return;
   }
   const net = wdNetInfo();
@@ -1196,35 +1311,7 @@ document.getElementById("wdSend")?.addEventListener("click", async () => {
     return;
   }
   if (pending.ton) {
-    const user = String(window.totumWallet?.addr?.() || "").toLowerCase();
-    if (!user || user !== String(pending.mine || "").toLowerCase()) { fail("Кошелёк сменился. Откройте вывод ещё раз."); return; }
-    btn.disabled = true;
-    const prev = btn.textContent;
-    btn.textContent = "Отправляем…";
-    if (err) err.hidden = true;
-    try {
-      const r = await fetch("/api/ton-manifest", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ kind: "ton-swap", action: "withdraw", user, address: pending.dest, token: pending.token, amount: pending.amount }),
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.ok) throw new Error(j.error || "Вывод не ушёл. Токен на месте.");
-      const left = tonHoldings().map((row) => row.address === pending.token ? { ...row, amount: String(Math.max(0, Number(row.amount) - n)), usd: Number(row.price) * Math.max(0, Number(row.amount) - n) } : row).filter((row) => Number(row.amount) > 1e-9);
-      window.totumTonHold = left;
-      window.totumTonUsd = left.reduce((sum, row) => sum + (Number(row.usd) || 0), 0);
-      try { localStorage.setItem("totum-ton-hold", JSON.stringify(left)); } catch {}
-      window.dispatchEvent(new Event("totum-hold"));
-      wdPending = null;
-      document.getElementById("wdFinal")?.close();
-      wdDlg.close();
-      wdSay("Успешно");
-    } catch (e) {
-      if (e?.message) fail(wdHuman(e));
-    } finally {
-      btn.disabled = false;
-      btn.textContent = prev;
-    }
+    fail("Вывод через старый обмен отключён. Деньги на месте.");
     return;
   }
   const ex = window.totumWallet?.ex?.();

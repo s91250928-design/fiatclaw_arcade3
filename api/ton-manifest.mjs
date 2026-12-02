@@ -394,27 +394,16 @@ export default async function handler(req, res) {
     }
     if (body.action === "holdings") return send(res, 200, await holdings(String(body.user || "").toLowerCase()));
     if (body.action === "withdraw") {
-      return send(res, 200, await withdrawTon({
-        user: String(body.user || "").toLowerCase(),
-        address: String(body.address || "").trim(),
-        token: body.token,
-        amount: body.amount,
-      }));
+      return send(res, 400, { ok: false, error: "Вывод через Symbiosis отключён. Выберите сеть в каталоге вывода, когда он откроется из новой кнопки." });
     }
     if (body.action === "sell-quote") return send(res, 200, await quoteSell(body.amount));
     if (body.action === "sell-arm") {
       return send(res, 200, await armSell({ user: String(body.user || "").toLowerCase(), amount: body.amount }));
     }
     if (body.action === "sell-step") return send(res, 200, await stepSell({ user: String(body.user || "").toLowerCase() }));
-    if (body.action === "gram-in") {
-      return send(res, 200, await armGramIn({
-        user: String(body.user || "").toLowerCase(),
-        from: String(body.from || "").trim(),
-        raw: String(body.raw || "").trim(),
-        amount: body.amount,
-      }));
+    if (body.action === "gram-in" || body.action === "gram-in-step") {
+      return send(res, 400, { ok: false, error: "Обмен GRAM на USDT отключён. В пополнении выберите GRAM: одна подпись, без второго шага." });
     }
-    if (body.action === "gram-in-step") return send(res, 200, await stepGramIn({ user: String(body.user || "").toLowerCase() }));
     if (body.action === "gram-desk") return send(res, 200, await gramDesk(String(body.user || "").toLowerCase()));
     if (body.action === "pool-quote") return send(res, 200, await quotePool(body.amount, body.token));
     if (body.action === "pool-step") {

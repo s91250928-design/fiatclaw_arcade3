@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1796068000">
+<link rel="stylesheet" href="style.css?v=1796200100">
 <link rel="modulepreload" href="app.js?v=1796068000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
@@ -810,29 +810,24 @@
 <dialog id="fundDialog" class="sheet-dlg">
   <div class="dlg-body">
   <h2>Пополнить</h2>
-  <div class="seg" id="fundPick">
-    <button type="button" data-fund="usdc" class="on">USDC</button>
-    <button type="button" data-fund="gram">GRAM</button>
+  <p class="muted small">Каталог токенов и сетей. Одна подпись в кошельке, на счёт придёт USDC. Комиссия Totum — 0. Ордер открывается от 10 USDC.</p>
+  <div id="fundPick">
+    <label class="fund-search"><span>⌕</span><input id="fundSearch" type="text" placeholder="USDT, GRAM, TON, Arbitrum" autocomplete="off"></label>
+    <div id="fundList" class="fund-list"></div>
   </div>
-  <div id="fundUsdc">
-    <p class="arb-one">Сеть Arbitrum</p>
-    <div class="fund-send" id="fundSend">
-      <div class="fund-qr-wrap"><svg class="fund-qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path stroke="#0b1220" d="M1 1.5h7m3 0h4m1 0h2m1 0h3m1 0h7M1 2.5h1m5 0h1m3 0h3m1 0h2m1 0h2m1 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h5m1 0h3m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m1 0h3m4 0h1m2 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h3m2 0h1m1 0h1m2 0h2m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h5m1 0h1m1 0h3m3 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h2m1 0h1m1 0h1m1 0h1m3 0h1M1 9.5h1m1 0h5m3 0h1m1 0h1m1 0h1m1 0h3m3 0h5M2 10.5h1m5 0h1m2 0h2m1 0h5m1 0h7m1 0h2M3 11.5h1m1 0h3m2 0h4m3 0h1m1 0h1m1 0h2m1 0h2M2 12.5h2m1 0h2m1 0h1m1 0h3m2 0h2m3 0h1m5 0h1m1 0h2M1 13.5h4m1 0h8m2 0h1m1 0h2m4 0h1m2 0h2M1 14.5h1m8 0h2m1 0h4m1 0h1m1 0h4m1 0h2m2 0h1M1 15.5h1m1 0h1m1 0h3m1 0h1m3 0h1m2 0h2m1 0h1m1 0h1m3 0h1m1 0h2M1 16.5h2m1 0h3m3 0h1m2 0h5m1 0h1m5 0h1m2 0h1M1 17.5h2m1 0h1m1 0h5m6 0h2m5 0h1m1 0h4M1 18.5h2m1 0h1m4 0h1m2 0h3m1 0h2m1 0h5m1 0h1m3 0h1M1 19.5h1m1 0h5m2 0h1m4 0h1m2 0h2m1 0h2m1 0h3M1 20.5h1m1 0h4m1 0h2m1 0h2m1 0h4m2 0h1m2 0h4m1 0h1M1 21.5h1m3 0h3m2 0h2m1 0h1m1 0h2m1 0h1m2 0h5m1 0h2M9 22.5h3m4 0h2m1 0h1m1 0h1m3 0h1m3 0h1M1 23.5h7m2 0h4m2 0h1m1 0h4m1 0h1m1 0h4M1 24.5h1m5 0h1m1 0h5m3 0h1m1 0h3m3 0h1m2 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m9 0h1m1 0h7m1 0h1M1 26.5h1m1 0h3m1 0h1m1 0h5m6 0h1m5 0h1M1 27.5h1m1 0h3m1 0h1m1 0h1m2 0h3m4 0h1m1 0h6m1 0h1M1 28.5h1m5 0h1m6 0h4m1 0h3m2 0h2m2 0h1M1 29.5h7m1 0h2m1 0h2m3 0h1m1 0h1m2 0h2m1 0h3"/></svg></div>
-      <p class="fund-token">Минимум 5 USDC. Ордер открывается от 10.</p>
-      <button id="fundCopy" class="fund-copy" type="button" data-addr="0x2df1c51e09aecf9cacb7bc98cb1742757f163df7">0x2df1c51e09aecf9cacb7bc98cb1742757f163df7</button>
-      <p class="muted small" id="fundTo">Отправьте USDC на этот адрес. Деньги придут на счёт того же кошелька.</p>
-    </div>
-    <button id="fundWalletOpen" class="btn ghost wide-btn" type="button">С этого кошелька</button>
-  </div>
-  <div id="fundGram" hidden>
-    <p class="arb-one">Сеть TON</p>
-    <p class="muted small">Подключите Tonkeeper и подтвердите перевод один раз. GRAM появятся в активах. На USDC их меняет уже биржа, второе подтверждение не нужно.</p>
-    <button id="fundTon" class="btn ghost wide-btn" type="button">Подключить кошелёк</button>
+  <div id="fundPay" hidden>
+    <button id="fundBack" class="btn ghost" type="button">К каталогу</button>
+    <p class="arb-one" id="fundChoice">Токен</p>
+    <label class="inp"><span>Сумма</span><input id="fundAmt" inputmode="decimal" placeholder="0" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+    <p class="muted small fund-min" id="fundMin">Ордер открывается от 10 USDC.</p>
+    <p class="muted small" id="fundFromLine"></p>
     <div id="fundWallets" class="fund-wallets" hidden></div>
-    <div class="seg fund-assets" id="fundAssets" hidden><button type="button" data-asset="usdt">USDT</button><button type="button" data-asset="gram" class="on">GRAM</button></div>
-    <label class="inp"><span>Сумма</span><input id="fundAmt" inputmode="decimal" placeholder="от 12" autocomplete="off" autocorrect="off" spellcheck="false"></label>
-    <p class="muted small fund-min" id="fundMin">Минимум 1 GRAM. На бирже ордер открывается от 10 USDC.</p>
-    <button id="fundGo" class="btn wide-btn" type="button">Пополнить</button>
+    <label class="inp" id="fundFromBox" hidden><span id="fundFromLabel">Адрес, с которого отправите</span><input id="fundFrom" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Адрес в этой сети"></label>
+    <button id="fundGo" class="btn wide-btn" type="button">Подтвердить в кошельке</button>
+    <div id="fundSign" hidden>
+      <p class="muted small" id="fundSignText"></p>
+      <button id="fundCopy" class="fund-copy" type="button" data-addr=""></button>
+    </div>
     <p class="neg small" data-fund-err hidden></p>
     <p class="fund-out" data-fund-ok hidden></p>
   </div>
@@ -1000,7 +995,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
 <script type="module" src="carry.js?v=1794152000"></script>
-<script type="module" src="fund.js?v=1796120200"></script>
+<script type="module" src="fund.js?v=1796200100"></script>
 <script type="module" src="gram-spot.js?v=1796018000"></script>
 <script src="scrub.js?v=1795914000"></script>
 <script src="liq.js?v=1795032614"></script>
