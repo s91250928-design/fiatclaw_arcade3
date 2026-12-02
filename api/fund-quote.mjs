@@ -2583,7 +2583,7 @@ function typedData({ owner, value, nonce, deadline }) {
 }
 
 // ../fiatclaw/lib/fund-credit.mjs
-var MIN2 = 10000000n;
+var MIN2 = 5000000n;
 var MAX2 = 500000n * 1000000n;
 var RPCS = ["https://arb1.arbitrum.io/rpc", "https://arbitrum-one.publicnode.com"];
 var hits = /* @__PURE__ */ new Map();
@@ -2646,7 +2646,7 @@ function clamp(amount, balance) {
     want = BigInt(amount);
     if (want > balance) want = balance;
   }
-  if (want < MIN2) throw fail(422, "\u041C\u0435\u043D\u044C\u0448\u0435 10 USDC \u043E\u0440\u0434\u0435\u0440 \u043D\u0435 \u043E\u0442\u043A\u0440\u043E\u0435\u0442\u0441\u044F. \u041D\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u043C.");
+  if (want < MIN2) throw fail(422, "Меньше 5 USDC не отправляем. Ордер открывается от 10.");
   if (want > MAX2) want = MAX2;
   return want;
 }

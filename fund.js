@@ -423,7 +423,7 @@ async function hlCredit(want) {
     const live = await usdcNow();
     let amt = want;
     if (live != null && (amt == null || amt > live)) amt = live;
-    if (amt == null || amt < 10000000n) throw new Error("Меньше 10 USDC ордер не откроется. Не отправляем.");
+    if (amt == null || amt < 5000000n) throw new Error("Меньше 5 USDC не отправляем. Ордер открывается от 10.");
     const prep = await fetch("/api/fund-quote", {
       method: "POST",
       headers: { "content-type": "application/json" },
