@@ -1757,7 +1757,7 @@ document.getElementById("wdSend")?.addEventListener("click", async () => {
     return;
   }
   const ex = window.totumWallet?.ex?.();
-  const can = pending.mode === "native" ? typeof ex?.withdraw3 === "function" : typeof ex?.usdSend === "function";
+  const can = pending.mode === "native" ? typeof ex?.withdraw3 === "function" : typeof ex?.sendAsset === "function";
   if (!ex || !can) {
     fail("Подключите кошелёк ещё раз. Ключ для сделок этот вывод не подписывает.");
     return;
@@ -1837,7 +1837,14 @@ document.getElementById("wdSend")?.addEventListener("click", async () => {
     btn.textContent = "Открываем кошелёк…";
     const res = pending.mode === "native"
       ? await ex.withdraw3({ destination: pending.dest, amount: pending.amount })
-      : await ex.usdSend({ destination: sendTo, amount: sendAmt });
+      : await ex.sendAsset({
+        destination: sendTo,
+        sourceDex: "",
+        destinationDex: "",
+        token: "USDC",
+        amount: sendAmt,
+        fromSubAccount: "",
+      });
     if (res && res.status && res.status !== "ok") throw new Error("Totum не принял вывод. Деньги на месте.");
     if (beforePromise) before = await beforePromise;
     const job = pending.mode === "pool" ? {
@@ -1855,7 +1862,7 @@ document.getElementById("wdSend")?.addEventListener("click", async () => {
       chain: pending.chain,
       netName: pending.netName,
       timeSec: Number(pending.timeSec) || 60,
-      step: "USDC списан одной подписью. Пул доводит перевод.",
+      step: "USDC списан одной подписью. Пул доводит перевод и сам его не бросает.",
     } : {
       addr: pending.dest,
       amount: pending.amount,
@@ -1911,7 +1918,9 @@ function cashPaint() {
   const job = wdLoad();
   const show = job && (job.phase === "wait" || Date.now() - Number(job.doneAt || job.started) < 6 * 3600e3);
   const text = !show ? "" : job.phase === "ok" ? "Успешно" : job.phase === "fail" ? "Вывод не дошёл" : "Вывод в процессе";
-  for (const n of document.querySelectorAll("[data-cash-note], #cashNote")) {
+  const trade = document.getElementById("cashNote");
+  if (trade) trade.hidden = true;
+  for (const n of document.querySelectorAll("[data-cash-note]")) {
     n.hidden = !show;
     n.classList.toggle("ok", !!show && job.phase === "ok");
     n.textContent = text;
@@ -1924,7 +1933,7 @@ function cashPaint() {
   const bar = document.getElementById("cashBar");
   const wrap = document.getElementById("cashBarWrap");
   const ok = document.getElementById("cashOk");
-  const span = job.pool ? Math.max(30, Number(job.timeSec) || 60) * 1000 : (job.bridge ? 8 * 60 * 1000 : WD_MS);
+  const span = job.pool ? Math.max(20 * 60 * 1000, (Number(job.timeSec) || 60) * 1000) : (job.bridge ? 8 * 60 * 1000 : WD_MS);
   const left = Math.max(0, span - (Date.now() - Number(job.started || 0)));
   const where = (job.pool || job.bridge || job.native) ? (job.netName || "выбранной сети") : "Arbitrum One";
   const pct = job.phase === "ok" ? 100 : Math.min(92, 8 + Math.round((1 - left / span) * 84));
@@ -1941,7 +1950,7 @@ function cashPaint() {
   if (title) title.textContent = job.phase === "ok" ? "Успешно" : job.phase === "fail" ? "Вывод не дошёл" : "Вывод в процессе";
   if (addr) {
     addr.textContent = job.phase === "fail"
-      ? (job.step || "Пул не довёл перевод. Деньги должны вернуться на торговый счёт.")
+      ? (job.step || "Пул вернул USDC на торговый счёт. До выбранной сети перевод не дошёл.")
       : job.phase === "ok"
       ? (job.pool
         ? `${job.net || ""} ${job.token || ""} на ${job.addr} в сети ${where}.`.replace(/\s+/g, " ").trim()
@@ -1958,7 +1967,7 @@ function cashPaint() {
     eta.hidden = job.phase === "ok" || job.phase === "fail";
     const min = Math.max(1, Math.ceil(left / 60000));
     eta.textContent = job.pool
-      ? `USDC уже списан одной подписью. ${job.token || "Токен"} в сети ${where} ${wdTime(job.timeSec)}. Вторую подпись ставить не нужно.`
+      ? `USDC уже списан одной подписью. ${job.token || "Токен"} в сети ${where}: обычно ${wdTime(job.timeSec)}. Если дольше — Totum вывод не отменяет, ждём пул.`
       : job.native
       ? (left > 0 ? "Перевод в сети Arbitrum One ещё идёт. Обычно 3–5 минут." : "Сеть ещё подтверждает перевод.")
       : job.bridge
@@ -1985,8 +1994,9 @@ async function cashArrive(job) {
     try {
       const st = await evmPost({ action: "wd-status", depositAddress: job.depositAddress });
       if (st.done) next = { ...job, phase: "ok", doneAt: Date.now(), net: st.out || job.net, step: "Пул доставил перевод." };
-      else if (st.failed) next = { ...job, phase: "fail", doneAt: Date.now(), step: "Пул не довёл перевод. Деньги должны вернуться на торговый счёт." };
-      else next = { ...job, step: "USDC списан одной подписью. Пул ещё ведёт перевод." };
+      else if (st.failed) next = { ...job, phase: "fail", doneAt: Date.now(), step: "Пул вернул USDC на торговый счёт. До выбранной сети перевод не дошёл." };
+      else if (st.incomplete) next = { ...job, step: "Пул получил не всю сумму. Ждём, пока он вернёт USDC на торговый счёт." };
+      else next = { ...job, step: "USDC списан одной подписью. Пул ещё ведёт перевод. Totum его не отменяет." };
     } catch (e) {
       next = { ...job, step: wdHuman(e) };
     }
