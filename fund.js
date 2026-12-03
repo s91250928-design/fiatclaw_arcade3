@@ -1218,12 +1218,39 @@ function addrStateLoose(raw) {
   if (s.length < 8 || s.length > 128 || /\s/.test(s)) return { ok: false, empty: false, addr: "", text: "Адрес недействителен" };
   return { ok: true, empty: false, addr: s, text: "Адрес действителен" };
 }
+function addrStateHex(raw, bytes, pad) {
+  const s = String(raw || "").trim();
+  if (!s) return { ok: false, empty: true, addr: "", text: "Вставьте адрес" };
+  const m = s.match(/^0x([0-9a-fA-F]+)$/);
+  if (!m || m[1].length < 1 || m[1].length > bytes * 2 || /^0+$/i.test(m[1])) {
+    return { ok: false, empty: false, addr: "", text: "Адрес недействителен" };
+  }
+  const body = pad ? m[1].toLowerCase().padStart(bytes * 2, "0") : m[1].toLowerCase();
+  return { ok: true, empty: false, addr: `0x${body}`, text: "Адрес действителен" };
+}
+function addrStateRe(raw, re, keep) {
+  const s = String(raw || "").trim();
+  if (!s) return { ok: false, empty: true, addr: "", text: "Вставьте адрес" };
+  if (!re.test(s)) return { ok: false, empty: false, addr: "", text: "Адрес недействителен" };
+  return { ok: true, empty: false, addr: keep ? keep(s) : s, text: "Адрес действителен" };
+}
 function wdAddressState(raw) {
+  const chain = wdLeg?.chain || "";
   const kind = wdLeg?.kind || (wdIsTon() ? "ton" : "evm");
-  if (kind === "ton") return addrStateTon(raw);
-  if (kind === "sol") return addrStateSol(raw);
-  if (kind === "tron") return addrStateTron(raw);
+  if (chain === "aptos" || chain === "movement" || chain === "sui") return addrStateHex(raw, 32, true);
+  if (chain === "starknet") return addrStateHex(raw, 32, false);
+  if (chain === "fogo" || kind === "sol") return addrStateSol(raw);
+  if (chain === "ton" || kind === "ton") return addrStateTon(raw);
+  if (chain === "tron" || kind === "tron") return addrStateTron(raw);
   if (kind === "evm") return addrState(raw);
+  if (chain === "btc") return addrStateRe(raw, /^(bc1[ac-hj-np-z02-9]{11,87}|[13][1-9A-HJ-NP-Za-km-z]{24,33})$/i, (s) => s.startsWith("bc1") || s.startsWith("BC1") ? s.toLowerCase() : s);
+  if (chain === "near") return addrStateRe(raw, /^([a-f0-9]{64}|[a-z0-9]([a-z0-9._-]{0,62}[a-z0-9])?)$/);
+  if (chain === "doge") return addrStateRe(raw, /^D[1-9A-HJ-NP-Za-km-z]{25,34}$/);
+  if (chain === "xrp") return addrStateRe(raw, /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/);
+  if (chain === "cardano") return addrStateRe(raw, /^addr1[0-9a-z]{20,200}$/);
+  if (chain === "bch") return addrStateRe(raw, /^(bitcoincash:)?[qp][0-9a-z]{20,100}$/i);
+  if (chain === "stellar") return addrStateRe(raw, /^G[A-Z2-7]{55}$/);
+  if (chain === "aleo") return addrStateRe(raw, /^aleo1[0-9a-z]{20,80}$/);
   return addrStateLoose(raw);
 }
 function wdApplyCoin() {
@@ -1245,10 +1272,13 @@ function wdApplyCoin() {
   if (arbLabel) arbLabel.textContent = leg ? `Это мой адрес в сети ${leg.chainName}` : "Это мой адрес";
   if (addrLabel) addrLabel.textContent = leg ? `Адрес сети ${leg.chainName}` : "Адрес";
   if (addr) {
-    addr.placeholder = leg?.kind === "ton" ? "UQ…"
-      : leg?.kind === "sol" ? "Адрес Solana"
-      : leg?.kind === "tron" ? "T…"
-      : leg?.kind === "evm" ? "0x…"
+    const chain = leg?.chain || "";
+    addr.placeholder = chain === "ton" || leg?.kind === "ton" ? "UQ…"
+      : chain === "sol" || chain === "fogo" || leg?.kind === "sol" ? "Адрес Solana"
+      : chain === "tron" || leg?.kind === "tron" ? "T…"
+      : chain === "btc" ? "bc1…"
+      : chain === "near" ? "имя.near"
+      : chain === "aptos" || chain === "movement" || chain === "sui" || chain === "starknet" || leg?.kind === "evm" ? "0x…"
       : "Адрес в этой сети";
   }
   if (amtLabel) amtLabel.textContent = "USDC";
@@ -1270,16 +1300,14 @@ function wdAmount() {
   return { n: Number(raw), amount: hlAmount(raw) };
 }
 function wdDestination() {
-  const mine = fundAddr();
-  if (wdIsTon()) {
-    const state = wdAddressState(document.getElementById("wdAddr")?.value || "");
-    return { own: false, dest: state.ok ? state.addr : "", state };
-  }
-  if (!wdModeOther()) {
+  const leg = wdLeg;
+  const evmOwn = (!leg || leg.kind === "evm") && !wdIsTon() && !wdModeOther();
+  if (evmOwn) {
+    const mine = fundAddr();
     const state = mine ? addrState(mine) : { ok: false, empty: true, addr: "", text: "Сначала подключите кошелёк" };
     return { own: true, dest: state.addr || "", state };
   }
-  const state = addrState(document.getElementById("wdAddr")?.value || "");
+  const state = wdAddressState(document.getElementById("wdAddr")?.value || "");
   return { own: false, dest: state.ok ? state.addr : "", state };
 }
 let wdPending = null;
@@ -1505,6 +1533,7 @@ function wdOpenReview() {
     const body = fin?.querySelector(".dlg-body");
     if (body) body.scrollTop = 0;
   };
+  const addrShown = picked.own ? picked.dest : (String(document.getElementById("wdAddr")?.value || "").trim() || picked.dest);
   const sheet = {
     ton: false,
     bridge: false,
@@ -1526,7 +1555,7 @@ function wdOpenReview() {
   if (wdNative(leg)) {
     openSheet({ ...sheet, mode: "native", timeSec: 240 }, [
       wdRow("Куда", `${leg.token} · ${leg.chainName}`),
-      wdRow("Адрес", picked.dest, "addr"),
+      wdRow("Адрес", addrShown, "addr"),
       wdRow("Списываем", `${amount} USDC`),
       wdRow("Комиссия Totum", "0"),
       wdRow("Срок", "обычно 3–5 мин"),
@@ -1548,7 +1577,7 @@ function wdOpenReview() {
     if (q.mode !== "pool" || hlAmount(q.amountSend) !== amount) throw new Error("Пул изменил сумму. Деньги не уходили.");
     openSheet({ ...sheet, mode: "pool", net: q.net, timeSec: q.timeSec, amountSend: amount }, [
       wdRow("Куда", `${leg.token} · ${leg.chainName}`),
-      wdRow("Адрес", picked.dest, "addr"),
+      wdRow("Адрес", addrShown, "addr"),
       wdRow("Списываем", `${amount} USDC`),
       wdRow("Придёт", `≈ ${q.net} ${leg.token}`, "recv"),
       wdRow("Срок", wdTime(q.timeSec)),
@@ -1705,8 +1734,8 @@ document.getElementById("wdSend")?.addEventListener("click", async () => {
   if (!pending?.dest) { fail("Сначала проверьте адрес."); return; }
   const again = wdDestination();
   const { n, amount } = wdAmount();
-  const exact = pending.kind === "ton" || pending.kind === "sol" || pending.kind === "tron" || pending.kind === "other";
-  const sameDest = exact ? again.dest === pending.dest : again.dest.toLowerCase() === String(pending.dest || "").toLowerCase();
+  const caseSensitive = pending.kind === "sol" || pending.kind === "tron" || pending.chain === "fogo";
+  const sameDest = caseSensitive ? again.dest === pending.dest : again.dest.toLowerCase() === String(pending.dest || "").toLowerCase();
   const minOk = n > 1 && !!amount && !pending.bridge && !pending.ton;
   if (!sameDest || amount !== pending.amount || !minOk) {
     fail("Сумма или адрес изменились. Нажмите «Изменить» и проверьте ещё раз.");
