@@ -1359,7 +1359,7 @@ function wdGate() {
   }
   if (btn) {
     btn.disabled = !ready;
-    btn.textContent = "Подтвердить адрес";
+    btn.textContent = ready ? "Дальше" : "Подтвердить адрес";
   }
 }
 function wdRow(k, v, cls) {
@@ -1559,7 +1559,7 @@ function wdOpenReview() {
       wdRow("Списываем", `${amount} USDC`),
       wdRow("Комиссия Totum", "0"),
       wdRow("Срок", "обычно 3–5 мин"),
-    ], "Одна подпись счёта. Hyperliquid сам удержит комиссию сети — кошелёк покажет точное число. На чужой адрес в сети Arbitrum деньги не вернуть.");
+    ], "Одна подпись счёта. Кнопка ниже откроет кошелёк — подпись уже будет там. Hyperliquid сам удержит комиссию сети, кошелёк покажет точное число. На чужой адрес в сети Arbitrum деньги не вернуть.");
     return;
   }
   const btn = document.getElementById("wdGo");
@@ -1572,17 +1572,19 @@ function wdOpenReview() {
     amount,
     dest: picked.dest,
     from: mine,
-    commit: false,
+    commit: true,
   }).then((q) => {
     if (q.mode !== "pool" || hlAmount(q.amountSend) !== amount) throw new Error("Пул изменил сумму. Деньги не уходили.");
-    openSheet({ ...sheet, mode: "pool", net: q.net, timeSec: q.timeSec, amountSend: amount }, [
+    if (!/^0x[a-fA-F0-9]{40}$/.test(q.depositAddress || "")) throw new Error("Пул не дал адрес одной подписи.");
+    if (String(q.depositAddress).toLowerCase() === String(picked.dest).toLowerCase()) throw new Error("Пул подставил адрес получателя. Деньги не уходили.");
+    openSheet({ ...sheet, mode: "pool", net: q.net, timeSec: q.timeSec, amountSend: amount, depositAddress: q.depositAddress, quotedAt: Date.now() }, [
       wdRow("Куда", `${leg.token} · ${leg.chainName}`),
       wdRow("Адрес", addrShown, "addr"),
       wdRow("Списываем", `${amount} USDC`),
       wdRow("Придёт", `≈ ${q.net} ${leg.token}`, "recv"),
       wdRow("Срок", wdTime(q.timeSec)),
       wdRow("Комиссия Totum", "0"),
-    ], "Одна подпись: USDC уходит с торгового счёта сразу. На адрес в выбранной сети придёт сумма пула, без второй подписи. Проверьте адрес — чужой не вернуть.");
+    ], "Одна подпись: USDC уходит с торгового счёта сразу. Кнопка ниже откроет кошелёк — подпись уже будет там. На адрес в выбранной сети придёт сумма пула, без второй подписи. Чужой адрес не вернуть.");
   }).catch((e) => {
     wdSay(wdHuman(e), true);
   }).finally(() => {
@@ -1780,54 +1782,64 @@ document.getElementById("wdSend")?.addEventListener("click", async () => {
   let sendAmt = pending.amount;
   let depositAddress = "";
   if (pending.mode === "pool") {
-    btn.textContent = "Считаем…";
-    try {
-      const q = await evmPost({
-        action: "wd",
-        chain: pending.chain,
-        token: pending.token,
-        id: pending.id,
-        amount: pending.amount,
-        dest: pending.dest,
-        from: liveUser,
-        commit: true,
-      });
-      if (q.mode !== "pool") throw new Error("Пул не собрал одну подпись. Деньги не уходили.");
-      if (!/^0x[a-fA-F0-9]{40}$/.test(q.depositAddress || "")) throw new Error("Пул не дал адрес одной подписи.");
-      if (hlAmount(q.amountSend) !== hlAmount(pending.amount)) throw new Error("Пул изменил сумму. Нажмите «Изменить».");
-      if (String(q.depositAddress).toLowerCase() === String(pending.dest).toLowerCase()) throw new Error("Пул подставил адрес получателя. Деньги не уходили.");
-      const prevNet = Number(pending.net);
-      const nextNet = Number(q.net);
-      const drop = prevNet - nextNet;
-      const stable = /^(USDT|USDC|DAI|USDH)$/i.test(pending.token);
-      if (prevNet > 0 && nextNet > 0 && (stable ? drop > 0.5 : drop / prevNet > 0.01)) {
-        throw new Error("Курс изменился. Нажмите «Изменить» и посчитайте ещё раз.");
+    const age = Date.now() - Number(pending.quotedAt || 0);
+    const fresh = age >= 0 && age < 15000 && /^0x[a-fA-F0-9]{40}$/.test(pending.depositAddress || "");
+    if (fresh) {
+      sendTo = String(pending.depositAddress).toLowerCase();
+      sendAmt = hlAmount(pending.amount);
+      depositAddress = pending.depositAddress;
+    } else {
+      btn.textContent = "Считаем…";
+      try {
+        const q = await evmPost({
+          action: "wd",
+          chain: pending.chain,
+          token: pending.token,
+          id: pending.id,
+          amount: pending.amount,
+          dest: pending.dest,
+          from: liveUser,
+          commit: true,
+        });
+        if (q.mode !== "pool") throw new Error("Пул не собрал одну подпись. Деньги не уходили.");
+        if (!/^0x[a-fA-F0-9]{40}$/.test(q.depositAddress || "")) throw new Error("Пул не дал адрес одной подписи.");
+        if (hlAmount(q.amountSend) !== hlAmount(pending.amount)) throw new Error("Пул изменил сумму. Нажмите «Изменить».");
+        if (String(q.depositAddress).toLowerCase() === String(pending.dest).toLowerCase()) throw new Error("Пул подставил адрес получателя. Деньги не уходили.");
+        const prevNet = Number(pending.net);
+        const nextNet = Number(q.net);
+        const drop = prevNet - nextNet;
+        const stable = /^(USDT|USDC|DAI|USDH)$/i.test(pending.token);
+        if (prevNet > 0 && nextNet > 0 && (stable ? drop > 0.5 : drop / prevNet > 0.01)) {
+          throw new Error("Курс изменился. Нажмите «Изменить» и посчитайте ещё раз.");
+        }
+        sendTo = String(q.depositAddress).toLowerCase();
+        sendAmt = hlAmount(q.amountSend);
+        depositAddress = q.depositAddress;
+        if (q.net) pending.net = q.net;
+        if (q.timeSec) pending.timeSec = q.timeSec;
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = prev;
+        fail(wdHuman(e));
+        return;
       }
-      sendTo = String(q.depositAddress).toLowerCase();
-      sendAmt = hlAmount(q.amountSend);
-      depositAddress = q.depositAddress;
-      if (q.net) pending.net = q.net;
-      if (q.timeSec) pending.timeSec = q.timeSec;
-    } catch (e) {
-      btn.disabled = false;
-      btn.textContent = prev;
-      fail(wdHuman(e));
-      return;
     }
-  } else {
-    try {
-      const r = await fetch("/api/fund-status?address=" + pending.dest);
-      const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) before = String(j.usdc || "0");
-    } catch { /* без снимка прогресс всё равно по времени */ }
   }
+  const beforePromise = pending.mode === "pool" ? null : fetch("/api/fund-status?address=" + pending.dest)
+    .then(async (r) => {
+      const j = await r.json().catch(() => ({}));
+      return r.ok && j.ok ? String(j.usdc || "0") : null;
+    })
+    .catch(() => null);
+  window.__totumForceWallet = 1;
   try {
     const since = Date.now();
-    btn.textContent = "Ждём подпись…";
+    btn.textContent = "Открываем кошелёк…";
     const res = pending.mode === "native"
       ? await ex.withdraw3({ destination: pending.dest, amount: pending.amount })
       : await ex.usdSend({ destination: sendTo, amount: sendAmt });
     if (res && res.status && res.status !== "ok") throw new Error("Totum не принял вывод. Деньги на месте.");
+    if (beforePromise) before = await beforePromise;
     const job = pending.mode === "pool" ? {
       pool: true,
       depositAddress,
@@ -1874,6 +1886,7 @@ document.getElementById("wdSend")?.addEventListener("click", async () => {
   } finally {
     btn.disabled = false;
     btn.textContent = prev;
+    window.__totumForceWallet = 0;
   }
 });
 
