@@ -1841,7 +1841,7 @@ document.getElementById("wdSend")?.addEventListener("click", async () => {
         destination: sendTo,
         sourceDex: "",
         destinationDex: "",
-        token: "USDC",
+        token: "USDC:0x6d1e7cde53ba9467b783cb7c530ce054",
         amount: sendAmt,
         fromSubAccount: "",
       });
@@ -1994,7 +1994,7 @@ async function cashArrive(job) {
     try {
       const st = await evmPost({ action: "wd-status", depositAddress: job.depositAddress });
       if (st.done) next = { ...job, phase: "ok", doneAt: Date.now(), net: st.out || job.net, step: "Пул доставил перевод." };
-      else if (st.failed) next = { ...job, phase: "fail", doneAt: Date.now(), step: "Пул вернул USDC на торговый счёт. До выбранной сети перевод не дошёл." };
+      else if (st.failed) next = { ...job, phase: "fail", doneAt: Date.now(), step: "Пул вернул USDC на торговый счёт и перевод не довёл. Totum комиссию не брал. Если сумма чуть меньше — это удержание пула." };
       else if (st.incomplete) next = { ...job, step: "Пул получил не всю сумму. Ждём, пока он вернёт USDC на торговый счёт." };
       else next = { ...job, step: "USDC списан одной подписью. Пул ещё ведёт перевод. Totum его не отменяет." };
     } catch (e) {
