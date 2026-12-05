@@ -2488,6 +2488,7 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
     display:inline-flex;align-items:center;justify-content:center;gap:5px;width:100%;height:36px;padding:0 8px;border:0;border-radius:9px;
     background:transparent;color:var(--muted);font-weight:750;letter-spacing:-.015em;white-space:nowrap
   }
+  .xn:first-child>button{justify-content:center;padding:0 8px}
   .xn:hover>button,.xn:focus-within>button,.xn.on>button{color:var(--text);background:var(--panel2)}
   .xn.cash>button{color:var(--accent)}
   .xn.cash:hover>button,.xn.cash:focus-within>button{background:color-mix(in srgb,var(--accent) 12%,transparent)}
