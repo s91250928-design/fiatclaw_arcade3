@@ -477,6 +477,7 @@ dialog.page-dlg[open]{display:flex}
 
 /* Шторка и нижние кнопки — только телефон */
 .full-bar,.sheet-back,.sheet-head,.m-icons,.back-btn,.m-theme,.show-m{display:none}
+.top-market{display:contents}
 .desk-only{display:block}
 
 /* ============================================================
@@ -2466,20 +2467,20 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
 /* Компьютер: одна биржа. Меню шапки по наведению, фандинг в строке рынка. */
 .xnav{display:none}
 @media (min-width:901px){
-  .xnav{display:flex;align-items:stretch;gap:4px;width:100%;min-width:0;grid-area:nav}
+  .xnav{display:flex;align-items:stretch;gap:4px;width:100%;min-width:0;grid-area:nav;justify-self:start}
   .top{
     display:grid;
-    grid-template-columns:auto minmax(0,1fr) auto;
-    grid-template-areas:"brand nav wallet" "pair ticker ticker";
-    column-gap:16px;row-gap:0;align-items:center;
+    grid-template-columns:max-content minmax(0,1fr) max-content;
+    grid-template-areas:"brand nav wallet" "market market market";
+    column-gap:12px;row-gap:0;align-items:center;
     padding:0 18px;overflow:visible;z-index:40
   }
-  .top .brand{grid-area:brand;padding:10px 0;cursor:pointer}
+  .top .brand{grid-area:brand;justify-self:start;width:max-content;padding:10px 0;cursor:pointer}
   .top .wallet{grid-area:wallet;margin-left:0;padding:10px 0}
-  .top .pair{grid-area:pair;padding:8px 0 9px;box-shadow:inset 0 1px 0 var(--line)}
-  .top .ticker{grid-area:ticker;padding:8px 0 9px;gap:22px;box-shadow:inset 0 1px 0 var(--line)}
-  body[data-app="home"] .top .pair,body[data-app="markets"] .top .pair,body[data-app="assets"] .top .pair,
-  body[data-app="home"] .ticker,body[data-app="markets"] .ticker,body[data-app="assets"] .ticker{display:none}
+  .top-market{display:flex;grid-area:market;align-items:center;min-width:0;gap:18px;box-shadow:inset 0 1px 0 var(--line)}
+  .top .pair{grid-area:auto;flex:none;padding:8px 0 9px;box-shadow:none}
+  .top .ticker{grid-area:auto;flex:1 1 auto;min-width:0;padding:8px 0 9px;gap:22px;box-shadow:none}
+  body[data-app="home"] .top-market,body[data-app="markets"] .top-market,body[data-app="assets"] .top-market{display:none}
   body[data-app="home"] .top,body[data-app="markets"] .top,body[data-app="assets"] .top{grid-template-areas:"brand nav wallet"}
 
   .xn{position:relative;flex:1 1 0;display:flex;justify-content:center;min-width:0}
@@ -2487,7 +2488,7 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
     display:inline-flex;align-items:center;justify-content:center;gap:5px;width:100%;height:36px;padding:0 8px;border:0;border-radius:9px;
     background:transparent;color:var(--muted);font-weight:750;letter-spacing:-.015em;white-space:nowrap
   }
-  .xn>button:focus-visible,.xn-pop button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .xn:first-child>button{justify-content:flex-start;padding-left:2px}
   .xn:hover>button,.xn:focus-within>button,.xn.on>button{color:var(--text);background:var(--panel2)}
   .xn.cash>button{color:var(--accent)}
   .xn.cash:hover>button,.xn.cash:focus-within>button{background:color-mix(in srgb,var(--accent) 12%,transparent)}
