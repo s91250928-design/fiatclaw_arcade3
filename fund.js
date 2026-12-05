@@ -139,6 +139,7 @@ function fundChime() {
     if (play) play.catch(() => {});
   } catch { /* звук не обязателен */ }
 }
+document.addEventListener("pointerdown", () => fundUnlock(), { once: true });
 
 function focusAmt(el) {
   if (!el) return;
@@ -538,7 +539,6 @@ function say(text, bad) {
     out.innerHTML = '<span class="fund-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M10 16.5l4 4 8-9"/></svg></span><span>Успешно</span>';
     void out.offsetWidth;
     out.classList.add("ok");
-    fundChime();
   } else {
     out.textContent = text;
   }
@@ -968,12 +968,17 @@ document.getElementById("fundGo")?.addEventListener("click", async () => {
       say(`Подтвердите одну отправку ${j.amountHuman} ${j.token} в кошельке. Придёт около ${j.netUsdc} USDC.${eta}`);
       sent = openTrust(j);
     }
-    if (mine !== run) return;
+    if (mine !== run) {
+      depArmPool(j);
+      return;
+    }
     if (sent?.pending) {
       say(`Кошелёк открыт. Подтвердите там ровно ${j.amountHuman} ${j.token}. Totum сам ничего не списывает. Второй подписи нет.`);
+      depArmPool(j);
       return;
     }
     say(`Подпись одна. На счёт придёт около ${j.netUsdc} USDC.${eta} Второго шага нет.`);
+    depArmPool(j);
     const amt = document.getElementById("fundAmt");
     if (amt) amt.value = "";
   } catch (e) {
@@ -995,10 +1000,18 @@ document.getElementById("fundHl")?.addEventListener("click", async () => {
   btn.textContent = "Ждём подпись…";
   fundHide("fundErr");
   try {
+    let before = null;
+    const entered = Number(String(document.getElementById("fundHlAmt")?.value || "").replace(",", ".")) || 0;
+    try {
+      await window.totumWallet?.refresh?.();
+      const bal = window.totumWallet?.out?.();
+      if (bal) before = (Number(bal.perp) || 0) + (Number(bal.spot) || 0);
+    } catch { /* без снимка баланса звук не ставим */ }
     say("Подтвердите в кошельке. Списывается только введённая сумма.");
     await hlCredit(units(document.getElementById("fundHlAmt").value));
     if (mine !== run) return;
-    say("Успешно");
+    say("Подпись принята. Звук будет, когда USDC появится на торговом счёте.");
+    if (before != null && entered >= 5) depArmHl(before, entered);
     const amt = document.getElementById("fundHlAmt");
     if (amt) amt.value = "";
   } catch (e) {
@@ -2202,6 +2215,121 @@ function pinDlg(dlg) {
 }
 
 cashPaint();
+const DEPKEY = "totum.dep";
+const DEP_POOL_MS = 6 * 60 * 60 * 1000;
+const DEP_HL_MS = 15 * 60 * 1000;
+
+function fundSoundOn() {
+  try {
+    const s = JSON.parse(localStorage.getItem("totum.settings") || "{}");
+    return s.sound !== false;
+  } catch { return true; }
+}
+
+function depLoad() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DEPKEY) || "[]");
+    const list = Array.isArray(raw) ? raw : raw && raw.phase ? [raw] : [];
+    return list.filter((j) => j && j.phase === "wait" && !j.chimed);
+  } catch { return []; }
+}
+
+function depSave(list) {
+  try { localStorage.setItem(DEPKEY, JSON.stringify(list.slice(-4))); } catch { /* звук просто не дождётся */ }
+}
+
+function depId(job) {
+  return job.mode === "pool" ? `pool:${job.depositAddress}` : `hl:${job.started}`;
+}
+
+function depPush(job) {
+  const list = depLoad().filter((j) => depId(j) !== depId(job) && !(job.mode === "hl" && j.mode === "hl"));
+  list.push(job);
+  depSave(list.slice(-4));
+  depWatch();
+}
+
+function depArmPool(j) {
+  const addr = String(j?.depositAddress || "").trim();
+  if (!/^[A-Za-z0-9:._-]{8,160}$/.test(addr)) return;
+  depPush({
+    mode: "pool",
+    depositAddress: addr,
+    started: Date.now(),
+    phase: "wait",
+    chimed: false,
+  });
+}
+
+function depArmHl(before, entered) {
+  const need = Math.max(1, Number(entered) * 0.6);
+  if (!(need > 0) || !Number.isFinite(before)) return;
+  depPush({
+    mode: "hl",
+    before,
+    need,
+    started: Date.now(),
+    phase: "wait",
+    chimed: false,
+  });
+}
+
+function depArrived() {
+  try { window.totumWallet?.refresh?.(); } catch { /* баланс обновится сам */ }
+  if (fundSoundOn()) fundChime();
+  const open = document.getElementById("fundWalletDlg")?.open || document.getElementById("fundDialog")?.open;
+  if (open) say("Успешно");
+}
+
+let depTimer = 0;
+let depBusy = false;
+async function depTick() {
+  if (depBusy) return;
+  const list = depLoad();
+  if (!list.length) {
+    if (depTimer) { clearInterval(depTimer); depTimer = 0; }
+    return;
+  }
+  depBusy = true;
+  const seen = new Set(list.map(depId));
+  const keep = [];
+  try {
+    const now = Date.now();
+    for (const job of list) {
+      const cap = job.mode === "hl" ? DEP_HL_MS : DEP_POOL_MS;
+      if (now - Number(job.started || 0) > cap) continue;
+      if (job.mode === "pool") {
+        let st;
+        try { st = await evmPost({ action: "wd-status", depositAddress: job.depositAddress }); }
+        catch { keep.push(job); continue; }
+        if (st.done) { depArrived(); continue; }
+        if (st.failed) continue;
+        keep.push(job);
+      } else {
+        try {
+          await window.totumWallet?.refresh?.();
+          const bal = window.totumWallet?.out?.();
+          if (!bal) { keep.push(job); continue; }
+          const live = (Number(bal.perp) || 0) + (Number(bal.spot) || 0);
+          if (live - Number(job.before) >= Number(job.need)) { depArrived(); continue; }
+          keep.push(job);
+        } catch { keep.push(job); }
+      }
+    }
+    const fresh = depLoad().filter((j) => !seen.has(depId(j)));
+    depSave(keep.concat(fresh).slice(-4));
+  } finally {
+    depBusy = false;
+    if (!depLoad().length && depTimer) { clearInterval(depTimer); depTimer = 0; }
+  }
+}
+
+function depWatch() {
+  if (depTimer || !depLoad().length) return;
+  depTick();
+  depTimer = setInterval(depTick, 8000);
+}
+
 function resumeArbWithdraw(addr) {
   fetch("https://api.hyperliquid.xyz/info", {
     method: "POST",
@@ -2255,3 +2383,4 @@ else if (wdLoad()?.phase !== "ok") {
     }).catch(() => resumeArbWithdraw(addr));
   }
 }
+depWatch();
