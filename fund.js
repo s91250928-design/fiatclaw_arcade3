@@ -1207,7 +1207,7 @@ function fundPaintWait(status) {
     "": ["Адрес готов. После отправки здесь будет ход перевода.", 12],
     PENDING_DEPOSIT: ["Ждём перевод на адрес выше.", 22],
     KNOWN_DEPOSIT_TX: ["Сеть увидела перевод. Пул забирает его.", 48],
-    PROCESSING: ["Пул ведёт обмен на торговый счёт. Обычно около двух минут.", 74],
+    PROCESSING: ["Пул ведёт обмен на торговый счёт.", 74],
     INCOMPLETE_DEPOSIT: ["Пул получил не всю сумму и ещё ждёт. Totum перевод не отменяет.", 60],
     SUCCESS: ["USDC на торговом счёте.", 100],
     FAILED: ["Пул не довёл перевод. Монеты вернутся на адрес возврата.", 8],
@@ -1246,7 +1246,7 @@ function fundShowSend(j) {
   const eta = document.getElementById("fundSendEta");
   if (eta) {
     const fee = j.fee ? `Комиссия пула ${j.fee}. ` : "Комиссия пула уже в курсе. ";
-    eta.textContent = `${fee}На счёт ≈ ${j.netUsdc} USDC. Срок: ${wdTimePair(j.timeSec, j.timeQuote)}. Комиссия Totum — 0. Отправьте ровно эту сумму. Если пул не доведёт обмен за 6 часов, монеты вернутся на адрес возврата.`;
+    eta.textContent = `${fee}На счёт ≈ ${j.netUsdc} USDC. Срок: ${wdTimePair(j.timeSec, j.timeQuote)}${j.provider === "Relay" ? " · Relay" : ""}. Комиссия Totum — 0. Отправьте ровно эту сумму. Если пул не доведёт обмен за 6 часов, монеты вернутся на адрес возврата.`;
   }
   const trust = document.getElementById("fundTrust");
   if (trust) trust.hidden = !trustAsset(leg);
@@ -1435,7 +1435,7 @@ function wdTimePair(practical, quote) {
 function fundLaneShort(leg) {
   if (!leg) return "";
   if (leg.chain === "arb" && leg.token === "USDC") return "по сумме · с кошелька до 1 мин";
-  if (leg.chain === "ton") return "комиссия по сумме · на практике до 6 мин";
+  if (leg.chain === "ton") return "комиссия по сумме · обычно до 1 мин";
   if (leg.chain === "btc" || leg.chain === "zec") return "комиссия по сумме · обычно от 15 мин";
   return "комиссия по сумме · обычно около 2 мин";
 }
@@ -1443,7 +1443,7 @@ function fundLaneShort(leg) {
 function fundLane(leg) {
   if (!leg) return "";
   if (leg.chain === "arb" && leg.token === "USDC") return "Комиссия пула — по сумме, обычно около 2 мин. С подключённого кошелька Arbitrum обычно до 1 мин. Комиссия Totum — 0.";
-  if (leg.chain === "ton") return "Комиссия пула — по сумме. Оценка пула около 1–2 мин, по замеру вывода GRAM в TON вышло 6 мин. Комиссия Totum — 0.";
+  if (leg.chain === "ton") return "Комиссия пула — по сумме. GRAM в TON через Relay обычно до минуты. Если этот маршрут не возьмёт — запасной пул, по замеру до 6 мин. Комиссия Totum — 0.";
   if (leg.chain === "btc" || leg.chain === "zec") return "Комиссия пула — по сумме. Обычно от 15 мин. Комиссия Totum — 0.";
   return "Комиссия пула — по сумме. Обычно около 2 мин. Комиссия Totum — 0.";
 }
@@ -1483,7 +1483,7 @@ async function fundPreview() {
   if (gen !== fundPrevGen || fundLeg !== leg) return;
   if (!r.ok || !j.ok) { fundPaintLive(fundLane(leg)); return; }
   const fee = j.fee ? `Комиссия пула ${j.fee}. ` : "Комиссия пула уже в курсе. ";
-  fundPaintLive(`${fee}На счёт ≈ ${j.netUsdc} USDC. Срок: ${wdTimePair(j.timeSec, j.timeQuote)}. Комиссия Totum — 0.`);
+  fundPaintLive(`${fee}На счёт ≈ ${j.netUsdc} USDC. Срок: ${wdTimePair(j.timeSec, j.timeQuote)}${j.provider === "Relay" ? " · Relay" : ""}. Комиссия Totum — 0.`);
 }
 
 let wdPrevTimer = 0;
