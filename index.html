@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1796272000">
+<link rel="stylesheet" href="style.css?v=1796292000">
 <link rel="modulepreload" href="app.js?v=1796281000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
@@ -820,15 +820,40 @@
   <div id="fundPay" hidden>
     <button id="fundBack" class="btn ghost" type="button">К каталогу</button>
     <p class="arb-one" id="fundChoice">Токен</p>
+    <p class="muted small fund-lead">Из кошелька — одно подтверждение. С биржи — адрес и QR, кошелёк подключать не нужно.</p>
     <label class="inp"><span>Сумма</span><input id="fundAmt" inputmode="decimal" placeholder="0" autocomplete="off" autocorrect="off" spellcheck="false"></label>
     <p class="muted small fund-min" id="fundMin">Ордер открывается от 10 USDC.</p>
-    <p class="muted small" id="fundFromLine"></p>
-    <div id="fundWallets" class="fund-wallets" hidden></div>
-    <label class="inp" id="fundFromBox" hidden><span id="fundFromLabel">Адрес, с которого отправите</span><input id="fundFrom" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Адрес в этой сети"></label>
-    <button id="fundGo" class="btn wide-btn" type="button">Подтвердить в кошельке</button>
-    <div id="fundSign" hidden>
-      <p class="muted small" id="fundSignText"></p>
-      <button id="fundCopy" class="fund-copy" type="button" data-addr=""></button>
+    <div class="seg fund-mode" id="fundMode">
+      <button type="button" data-mode="wallet" class="on">Из кошелька</button>
+      <button type="button" data-mode="exchange">С биржи</button>
+    </div>
+    <div id="fundWalletPane">
+      <p class="muted small" id="fundFromLine"></p>
+      <div id="fundWallets" class="fund-wallets" hidden></div>
+      <button id="fundGo" class="btn wide-btn" type="button">Пополнить</button>
+      <button id="fundOtherWallet" class="btn ghost wide-btn" type="button" hidden>Другой кошелёк</button>
+      <p class="muted small" id="fundOtherNote" hidden></p>
+    </div>
+    <div id="fundExPane" hidden>
+      <label class="inp" id="fundFromBox"><span id="fundFromLabel">Адрес возврата</span><input id="fundFrom" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Адрес в этой сети"></label>
+      <p class="muted small fund-note" id="fundRefundNote"></p>
+      <p class="fund-refund-state" id="fundRefundState"></p>
+      <button id="fundExGo" class="btn wide-btn" type="button">Показать адрес</button>
+      <div id="fundSend" class="fund-send" hidden>
+        <p class="fund-send-h">Куда перевести</p>
+        <div class="fund-qr-wrap" id="fundQr"></div>
+        <p class="fund-token" id="fundSendAmt"></p>
+        <button id="fundCopyAmt" class="btn ghost" type="button">Скопировать сумму</button>
+        <p class="fund-netwarn" id="fundSendNet"></p>
+        <p class="muted small">Адрес для перевода</p>
+        <button id="fundCopy" class="fund-copy" type="button" data-addr=""></button>
+        <div id="fundMemoBox" hidden>
+          <p class="fund-netwarn">Комментарий обязателен. Без него перевод не зачислится.</p>
+          <button id="fundMemo" class="fund-copy" type="button" data-addr=""></button>
+        </div>
+        <p class="muted small" id="fundSendEta"></p>
+        <button id="fundTrust" class="btn ghost wide-btn" type="button" hidden>Открыть в кошельке</button>
+      </div>
     </div>
     <p class="neg small" data-fund-err hidden></p>
     <p class="fund-out" data-fund-ok hidden></p>
@@ -1007,7 +1032,8 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
 <script type="module" src="carry.js?v=1794152000"></script>
-<script type="module" src="fund.js?v=1796281000"></script>
+<script src="vendor/qrcode.js?v=1796292000"></script>
+<script type="module" src="fund.js?v=1796292000"></script>
 <script type="module" src="gram-spot.js?v=1796018000"></script>
 <script src="scrub.js?v=1795914000"></script>
 <script src="liq.js?v=1795032614"></script>
