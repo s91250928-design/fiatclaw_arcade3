@@ -74,7 +74,7 @@ export default async function handler(req, res) {
         return res.status(quoted.ok ? 200 : 422).send(JSON.stringify(quoted));
       }
       if (body.action === "wd-status") {
-        const st = await withdrawStatus(body.depositAddress);
+        const st = await withdrawStatus(body.depositAddress, { reindex: !!body.reindex, chain: body.chain });
         return res.status(st.ok ? 200 : 422).send(JSON.stringify(st));
       }
       if (body.action === "step") return res.status(200).send(JSON.stringify(await stepOut({ user })));

@@ -704,6 +704,7 @@ async function poolQuote(fromOverride) {
   if (!r.ok || !j.ok) throw new Error(j.error || "Пул не посчитал маршрут. Старый обмен не подставляем.");
   if (j.signatures !== 1) throw new Error("Маршрут просит больше одной подписи. Отменено.");
   if (leg.kind === "ton" && j.depositAddress) {
+    j.trackAddress = j.trackAddress || j.depositAddress;
     const nice = tonFriendly(j.depositAddress);
     if (!nice) throw new Error("Пул прислал адрес TON, который кошелёк не примет. Деньги не уходили. Нажмите ещё раз.");
     j.depositAddress = nice;
@@ -1141,7 +1142,7 @@ document.getElementById("fundGo")?.addEventListener("click", async () => {
   try {
     const j = await poolQuote();
     if (mine !== run) return;
-    const eta = j.timeSec ? ` Обычно около ${j.timeSec} с.` : "";
+    const eta = j.timeSec ? ` Срок: ${wdTimePair(j.timeSec, j.timeQuote)}.` : "";
     let sent;
     if (leg.kind === "evm") {
       say(`Подтвердите одну подпись. Придёт около ${j.netUsdc} USDC.${eta}`);
@@ -1464,7 +1465,7 @@ function wdTimePair(practical, quote) {
 function fundLaneShort(leg) {
   if (!leg) return "";
   if (leg.chain === "arb" && leg.token === "USDC") return "по сумме · с кошелька до 1 мин";
-  if (leg.chain === "ton") return "комиссия по сумме · обычно до 1 мин";
+  if (leg.chain === "ton") return "комиссия по сумме · по замеру около 6 мин";
   if (leg.chain === "btc" || leg.chain === "zec") return "комиссия по сумме · обычно от 15 мин";
   return "комиссия по сумме · обычно около 2 мин";
 }
@@ -1472,7 +1473,7 @@ function fundLaneShort(leg) {
 function fundLane(leg) {
   if (!leg) return "";
   if (leg.chain === "arb" && leg.token === "USDC") return "Комиссия пула — по сумме, обычно около 2 мин. С подключённого кошелька Arbitrum обычно до 1 мин. Комиссия Totum — 0.";
-  if (leg.chain === "ton") return "Комиссия пула — по сумме. GRAM в TON через Relay обычно до минуты. Если этот маршрут не возьмёт — запасной пул, по замеру до 6 мин. Комиссия Totum — 0.";
+  if (leg.chain === "ton") return "Комиссия пула — по сумме. GRAM в TON: по замеру около 6 мин. Быстрее эта сеть на счёт не доходит. Комиссия Totum — 0.";
   if (leg.chain === "btc" || leg.chain === "zec") return "Комиссия пула — по сумме. Обычно от 15 мин. Комиссия Totum — 0.";
   return "Комиссия пула — по сумме. Обычно около 2 мин. Комиссия Totum — 0.";
 }
@@ -2395,10 +2396,43 @@ function cashLeft(job) {
   return Math.max(0, WD_MS - (Date.now() - Number(job.started || 0)));
 }
 
+function cashPick() {
+  const wd = wdLoad();
+  const deps = depRead();
+  const last = depLast();
+  if (last && !deps.some((j) => j.started === last.started)) deps.push(last);
+  const rows = [wd, ...deps].filter((j) => j && j.started);
+  const live = rows.filter((j) => j.phase === "wait").sort((a, b) => Number(b.started) - Number(a.started))[0];
+  if (live) return live;
+  return rows.sort((a, b) => Number(b.doneAt || b.started) - Number(a.doneAt || a.started))[0] || null;
+}
+
+function cashFresh(job) {
+  if (!job) return false;
+  if (job.phase === "wait") return true;
+  return Date.now() - Number(job.doneAt || job.started) < 30 * 60 * 1000;
+}
+
+function cashIn(job) {
+  return !!job && (job.side === "in" || job.mode === "hl" || (job.mode === "pool" && !job.pool));
+}
+
+function cashLabel(job) {
+  const inn = cashIn(job);
+  if (job.phase === "ok") return inn ? "Пополнение успешно" : "Вывод успешно";
+  if (job.phase === "fail") return inn ? "Пополнение не дошло" : "Вывод не дошёл";
+  if (!inn) return "Вывод в процессе";
+  const st = job.status || "";
+  if (st === "KNOWN_DEPOSIT_TX") return "Пополнение · сеть увидела";
+  if (st === "PROCESSING") return "Пополнение · зачисляем";
+  if (st === "INCOMPLETE_DEPOSIT") return "Пополнение · сумма не полная";
+  return "Пополнение · ждём перевод";
+}
+
 function cashPaint() {
-  const job = wdLoad();
-  const show = job && (job.phase === "wait" || Date.now() - Number(job.doneAt || job.started) < 6 * 3600e3);
-  const text = !show ? "" : job.phase === "ok" ? "Успешно" : job.phase === "fail" ? "Вывод не дошёл" : "Вывод в процессе";
+  const job = cashPick();
+  const show = cashFresh(job);
+  const text = show ? cashLabel(job) : "";
   const trade = document.getElementById("cashNote");
   if (trade) trade.hidden = true;
   for (const n of document.querySelectorAll("[data-cash-note]")) {
@@ -2414,29 +2448,35 @@ function cashPaint() {
   const bar = document.getElementById("cashBar");
   const wrap = document.getElementById("cashBarWrap");
   const ok = document.getElementById("cashOk");
-  const span = job.pool ? Math.max(90 * 1000, (Number(job.timeSec) || 120) * 1000) : (job.bridge ? 8 * 60 * 1000 : WD_MS);
+  const inn = cashIn(job);
+  const span = inn || job.pool ? Math.max(90 * 1000, (Number(job.timeSec) || (inn ? 360 : 120)) * 1000) : (job.bridge ? 8 * 60 * 1000 : WD_MS);
   const left = Math.max(0, span - (Date.now() - Number(job.started || 0)));
-  const where = (job.pool || job.bridge || job.native) ? (job.netName || "выбранной сети") : "Arbitrum One";
+  const passed = Math.max(0, Date.now() - Number(job.started || 0));
+  const where = (inn || job.pool || job.bridge || job.native) ? (job.netName || "выбранной сети") : "Arbitrum One";
   const pct = job.phase === "ok" ? 100 : Math.min(92, 8 + Math.round((1 - left / span) * 84));
   if (bar) bar.style.width = pct + "%";
   if (wrap) wrap.classList.toggle("ok", job.phase === "ok");
-  const step = job.phase === "ok" ? 3 : left < span * 0.55 ? 2 : 1;
-  const labels = job.pool ? ["Подписано", "Пул", "Кошелёк"] : job.bridge ? ["Подписано", "Totum", "Кошелёк"] : ["Подписано", "Сеть", "Кошелёк"];
+  const step = job.phase === "ok" ? 3 : job.status === "PROCESSING" || job.status === "KNOWN_DEPOSIT_TX" || left < span * 0.55 ? 2 : 1;
+  const labels = inn ? ["Отправлено", "Сеть", "Счёт"] : job.pool ? ["Подписано", "Пул", "Кошелёк"] : job.bridge ? ["Подписано", "Totum", "Кошелёк"] : ["Подписано", "Сеть", "Кошелёк"];
   document.querySelectorAll("#cashSteps span").forEach(n => {
     const k = Number(n.dataset.step);
     if (labels[k - 1]) n.textContent = labels[k - 1];
     n.classList.toggle("done", k < step || job.phase === "ok");
     n.classList.toggle("on", k === step && job.phase !== "ok" && job.phase !== "fail");
   });
-  if (title) title.textContent = job.phase === "ok" ? "Успешно" : job.phase === "fail" ? "Вывод не дошёл" : "Вывод в процессе";
+  if (title) title.textContent = cashLabel(job);
   if (addr) {
     addr.textContent = job.phase === "fail"
-      ? (job.step || "Пул вернул USDC на торговый счёт. До выбранной сети перевод не дошёл.")
+      ? (job.step || (inn ? "Пул не довёл пополнение. Монеты вернутся на адрес возврата." : "Пул вернул USDC на торговый счёт. До выбранной сети перевод не дошёл."))
       : job.phase === "ok"
-      ? (job.pool
+      ? (inn
+        ? `На счёт пришло около ${job.net || ""} USDC. Отправлено ${job.amount || ""} ${job.token || ""} из сети ${where}.`.replace(/\s+/g, " ").trim()
+        : job.pool
         ? `${job.net || ""} ${job.token || ""} на ${job.addr} в сети ${where}.`.replace(/\s+/g, " ").trim()
         : `${job.net || ""} USDC на ${job.addr} в сети ${where}.`.replace(/\s+/g, " ").trim())
-      : (job.pool
+      : (inn
+        ? (job.step || `Ждём ${job.amount || ""} ${job.token || ""} в сети ${where}. На счёт придёт около ${job.net || ""} USDC.`)
+        : job.pool
         ? (job.step || `На ${job.addr} в сети ${where} придёт около ${job.net} ${job.token}.`)
         : job.native
         ? `На ${job.addr} в сети Arbitrum One придёт USDC. Списано ${job.amount}. Hyperliquid удерживает комиссию сети сам. Totum — 0.`
@@ -2447,7 +2487,10 @@ function cashPaint() {
   if (eta) {
     eta.hidden = job.phase === "ok" || job.phase === "fail";
     const min = Math.max(1, Math.ceil(left / 60000));
-    eta.textContent = job.pool
+    const gone = Math.max(1, Math.floor(passed / 60000));
+    eta.textContent = inn
+      ? `Обычно ${wdTime(job.timeSec)}. Прошло ${gone} мин. Это срок сети и пула, Totum его не сокращает и перевод не отменяет.`
+      : job.pool
       ? `USDC уже списан одной подписью. ${job.token || "Токен"} в сети ${where}: обычно ${wdTime(job.timeSec)}. Если дольше — Totum вывод не отменяет, ждём пул.`
       : job.native
       ? (left > 0 ? "Перевод в сети Arbitrum One ещё идёт. Обычно 3–5 минут." : "Сеть ещё подтверждает перевод.")
@@ -2459,10 +2502,11 @@ function cashPaint() {
   }
   if (ok) {
     if (job.phase !== "ok") { ok.hidden = true; ok.classList.remove("ok"); ok.textContent = ""; }
-    else if (!ok.classList.contains("ok")) {
+    else if (!ok.classList.contains("ok") || ok.dataset.for !== String(job.started)) {
       ok.hidden = false;
       ok.classList.add("ok");
-      ok.innerHTML = `<span class="fund-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M10 16.5l4 4 8-9"/></svg></span><span>Успешно · ${fundShort(job.addr)} · ${esc(where)}</span>`;
+      ok.dataset.for = String(job.started);
+      ok.innerHTML = `<span class="fund-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M10 16.5l4 4 8-9"/></svg></span><span>${inn ? "Пополнение успешно" : "Вывод успешно"} · ${esc(where)}</span>`;
     }
   }
 }
@@ -2548,9 +2592,9 @@ function cashWatch() {
   clearInterval(cashTimer);
   cashHit = 0;
   cashTimer = setInterval(async () => {
-    const job = wdLoad();
-    if (!job || job.phase === "ok" || job.phase === "fail") { cashPaint(); if (job && job.phase !== "wait") clearInterval(cashTimer); return; }
-    if (++cashHit % 4 === 1 && !cashWatch.busy) {
+    const job = cashPick();
+    if (!job || job.phase !== "wait") { cashPaint(); clearInterval(cashTimer); cashTimer = 0; return; }
+    if (!cashIn(job) && ++cashHit % 4 === 1 && !cashWatch.busy) {
       cashWatch.busy = true;
       try { await cashArrive(job); } finally { cashWatch.busy = false; }
     }
@@ -2694,12 +2738,27 @@ function fundSoundOn() {
   } catch { return true; }
 }
 
-function depLoad() {
+function depRead() {
   try {
-    const raw = JSON.parse(localStorage.getItem(DEPKEY) || "[]");
+    const raw = JSON.parse(localStorage.getItem("totum.dep") || "[]");
     const list = Array.isArray(raw) ? raw : raw && raw.phase ? [raw] : [];
-    return list.filter((j) => j && j.phase === "wait" && !j.chimed);
+    return list.filter((j) => j && j.started);
   } catch { return []; }
+}
+
+function depLast() {
+  try {
+    const j = JSON.parse(localStorage.getItem("totum.dep.last") || "null");
+    return j && j.started ? j : null;
+  } catch { return null; }
+}
+
+function depRemember(job) {
+  try { localStorage.setItem("totum.dep.last", JSON.stringify(job)); } catch { /* плашка останется на прошлом состоянии */ }
+}
+
+function depLoad() {
+  return depRead().filter((j) => j.phase === "wait" && !j.chimed);
 }
 
 function depSave(list) {
@@ -2719,14 +2778,30 @@ function depPush(job) {
 
 function depArmPool(j) {
   const addr = String(j?.depositAddress || "").trim();
+  const track = String(j?.trackAddress || addr).trim();
   if (addr.length < 8 || addr.length > 220 || /[\s<>"'\\]/.test(addr)) return;
+  const leg = fundLeg;
+  const chain = j.chain || leg?.chain || "";
   depPush({
     mode: "pool",
+    side: "in",
     depositAddress: addr,
+    trackAddress: track,
+    chain,
+    token: j.token || leg?.token || "",
+    netName: j.chainName || leg?.chainName || "",
+    amount: j.amountHuman || "",
+    net: j.netUsdc || "",
+    timeSec: Number(j.timeSec) || (chain === "ton" ? 360 : 120),
     started: Date.now(),
     phase: "wait",
+    status: "PENDING_DEPOSIT",
+    step: "Ждём перевод в сети. Пул ещё не увидел отправку.",
     chimed: false,
+    nudged: 0,
   });
+  cashPaint();
+  cashWatch();
 }
 
 function depArmHl(before, entered) {
@@ -2734,12 +2809,22 @@ function depArmHl(before, entered) {
   if (!(need > 0) || !Number.isFinite(before)) return;
   depPush({
     mode: "hl",
+    side: "in",
     before,
     need,
+    token: "USDC",
+    netName: "Arbitrum",
+    amount: String(entered || ""),
+    net: String(entered || ""),
+    timeSec: 60,
     started: Date.now(),
     phase: "wait",
+    status: "PROCESSING",
+    step: "USDC уже в кошельке. Зачисляем на торговый счёт.",
     chimed: false,
   });
+  cashPaint();
+  cashWatch();
 }
 
 function depArrived() {
@@ -2767,30 +2852,45 @@ async function depTick() {
       const cap = job.mode === "hl" ? DEP_HL_MS : DEP_POOL_MS;
       if (now - Number(job.started || 0) > cap) continue;
       if (job.mode === "pool") {
+        const look = job.trackAddress || job.depositAddress;
+        const age = now - Number(job.started || 0);
+        const nudge = job.side === "in" && ((job.nudged || 0) < 1 && age > 20000 || (job.nudged || 0) < 2 && age > 150000);
         let st;
-        try { st = await evmPost({ action: "wd-status", depositAddress: job.depositAddress }); }
+        try { st = await evmPost({ action: "wd-status", depositAddress: look, chain: job.chain, reindex: nudge }); }
         catch { keep.push(job); continue; }
+        if (nudge) job.nudged = (job.nudged || 0) + 1;
+        const status = st.incomplete ? "INCOMPLETE_DEPOSIT" : (st.status || "PENDING_DEPOSIT");
+        const step = status === "KNOWN_DEPOSIT_TX" ? "Сеть увидела перевод. Пул забирает его."
+          : status === "PROCESSING" ? "Пул зачисляет USDC на торговый счёт."
+          : status === "INCOMPLETE_DEPOSIT" ? "Пул получил не всю сумму и ещё ждёт."
+          : "Ждём перевод в сети. Пул ещё не увидел отправку.";
         if (st.done) {
+          depRemember({ ...job, phase: "ok", doneAt: Date.now(), status: "SUCCESS", step: "USDC на торговом счёте.", chimed: true });
           if (fundQuoted?.depositAddress === job.depositAddress) fundPaintWait("SUCCESS");
           depArrived();
           continue;
         }
         if (st.failed) {
+          depRemember({ ...job, phase: "fail", doneAt: Date.now(), status: "FAILED", step: "Пул не довёл пополнение. Монеты вернутся на адрес возврата.", chimed: true });
           if (fundQuoted?.depositAddress === job.depositAddress) {
             fundPaintWait("FAILED");
             say("Пул не довёл перевод. Монеты вернутся на адрес возврата. Totum комиссию не брал.", true);
           }
           continue;
         }
-        if (fundQuoted?.depositAddress === job.depositAddress) fundPaintWait(st.incomplete ? "INCOMPLETE_DEPOSIT" : (st.status || "PENDING_DEPOSIT"));
-        keep.push(job);
+        if (fundQuoted?.depositAddress === job.depositAddress) fundPaintWait(status);
+        keep.push({ ...job, status, step });
       } else {
         try {
           await window.totumWallet?.refresh?.();
           const bal = window.totumWallet?.out?.();
           if (!bal) { keep.push(job); continue; }
           const live = (Number(bal.perp) || 0) + (Number(bal.spot) || 0);
-          if (live - Number(job.before) >= Number(job.need)) { depArrived(); continue; }
+          if (live - Number(job.before) >= Number(job.need)) {
+            depRemember({ ...job, side: "in", phase: "ok", doneAt: Date.now(), status: "SUCCESS", step: "USDC на торговом счёте.", chimed: true, token: "USDC", netName: "Arbitrum" });
+            depArrived();
+            continue;
+          }
           keep.push(job);
         } catch { keep.push(job); }
       }
@@ -2799,6 +2899,7 @@ async function depTick() {
     depSave(keep.concat(fresh).slice(-4));
   } finally {
     depBusy = false;
+    cashPaint();
     if (!depLoad().length && depTimer) { clearInterval(depTimer); depTimer = 0; }
   }
 }
@@ -2833,7 +2934,7 @@ function resumeArbWithdraw(addr) {
     cashPaint();
   }).catch(() => {});
 }
-if (wdLoad()?.phase === "wait") cashWatch();
+if (wdLoad()?.phase === "wait" || depLoad().length) cashWatch();
 else if (wdLoad()?.phase !== "ok") {
   const addr = fundAddr();
   if (addr) {
