@@ -322,7 +322,7 @@ function fundPaint() {
     const name = document.createElement("b");
     name.textContent = leg.token;
     const sub = document.createElement("small");
-    sub.textContent = leg.note ? `${leg.chainName} · ${leg.note}` : leg.chainName;
+    sub.textContent = `${leg.chainName} · ${fundLaneShort(leg)}`;
     text.append(name, sub);
     main.append(fundAvatar(leg), text);
     const net = document.createElement("span");
@@ -426,6 +426,8 @@ function fundDescribe() {
     ? "Пополнение от 5 USDC. На счёт придёт USDC, ордер открывается от 10. Комиссия Totum — 0."
     : "На счёт придёт USDC. Ордер открывается от 10. Комиссия Totum — 0.";
   if (min) min.textContent = minText;
+  fundPaintLive(fundLane(leg));
+  fundSchedulePreview();
   if (label) label.textContent = `Адрес возврата в сети ${leg.chainName}`;
   if (note) note.textContent = `Если пул не доведёт обмен, монеты вернутся сюда. Укажите свой адрес в сети ${leg.chainName} — тот, с которого отправляете. На чужой адрес возврат не вернуть.`;
   if (input) input.placeholder = fundPlaceholder(leg);
@@ -514,12 +516,12 @@ document.getElementById("fundBack")?.addEventListener("click", () => {
 });
 document.getElementById("fundFrom")?.addEventListener("input", () => {
   fundPaintRefund();
-  const now = `${String(document.getElementById("fundAmt")?.value || "").trim()}|${String(document.getElementById("fundFrom")?.value || "").trim()}`;
-  if (now !== fundShownFor) fundHideSend();
+  fundSchedulePreview();
 });
 document.getElementById("fundAmt")?.addEventListener("input", () => {
   const now = `${String(document.getElementById("fundAmt")?.value || "").trim()}|${String(document.getElementById("fundFrom")?.value || "").trim()}`;
   if (now !== fundShownFor) fundHideSend();
+  fundSchedulePreview();
 });
 document.getElementById("fundMode")?.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-mode]");
@@ -1243,8 +1245,8 @@ function fundShowSend(j) {
   }
   const eta = document.getElementById("fundSendEta");
   if (eta) {
-    const when = Number(j.timeSec) > 0 ? wdTime(j.timeSec) : "по оценке пула";
-    eta.textContent = `На торговый счёт придёт около ${j.netUsdc} USDC, обычно ${when}. Отправьте ровно эту сумму. Адрес действует 6 часов: если пул не доведёт обмен, монеты вернутся на адрес возврата.`;
+    const fee = j.fee ? `Комиссия пула ${j.fee}. ` : "Комиссия пула уже в курсе. ";
+    eta.textContent = `${fee}На счёт ≈ ${j.netUsdc} USDC. Срок: ${wdTimePair(j.timeSec, j.timeQuote)}. Комиссия Totum — 0. Отправьте ровно эту сумму. Если пул не доведёт обмен за 6 часов, монеты вернутся на адрес возврата.`;
   }
   const trust = document.getElementById("fundTrust");
   if (trust) trust.hidden = !trustAsset(leg);
@@ -1420,6 +1422,109 @@ function wdTime(sec) {
   if (!(s > 0)) return "по оценке пула";
   if (s < 90) return `около ${Math.max(1, Math.round(s))} сек`;
   return `около ${Math.max(1, Math.round(s / 60))} мин`;
+}
+
+function wdTimePair(practical, quote) {
+  const shown = wdTime(practical);
+  const raw = Number(quote) || 0;
+  const got = Number(practical) || 0;
+  if (!(raw > 0) || Math.abs(raw - got) < 20) return shown;
+  return `${shown}. Оценка пула ${wdTime(raw)}, по замерам этой сети дольше`;
+}
+
+function fundLaneShort(leg) {
+  if (!leg) return "";
+  if (leg.chain === "arb" && leg.token === "USDC") return "по сумме · с кошелька до 1 мин";
+  if (leg.chain === "ton") return "комиссия по сумме · на практике до 6 мин";
+  if (leg.chain === "btc" || leg.chain === "zec") return "комиссия по сумме · обычно от 15 мин";
+  return "комиссия по сумме · обычно около 2 мин";
+}
+
+function fundLane(leg) {
+  if (!leg) return "";
+  if (leg.chain === "arb" && leg.token === "USDC") return "Комиссия пула — по сумме, обычно около 2 мин. С подключённого кошелька Arbitrum обычно до 1 мин. Комиссия Totum — 0.";
+  if (leg.chain === "ton") return "Комиссия пула — по сумме. Оценка пула около 1–2 мин, по замеру вывода GRAM в TON вышло 6 мин. Комиссия Totum — 0.";
+  if (leg.chain === "btc" || leg.chain === "zec") return "Комиссия пула — по сумме. Обычно от 15 мин. Комиссия Totum — 0.";
+  return "Комиссия пула — по сумме. Обычно около 2 мин. Комиссия Totum — 0.";
+}
+
+function fundPaintLive(text) {
+  const n = document.getElementById("fundLive");
+  if (n) n.textContent = text || "";
+}
+
+let fundPrevTimer = 0;
+let fundPrevGen = 0;
+function fundSchedulePreview() {
+  clearTimeout(fundPrevTimer);
+  fundPrevTimer = setTimeout(() => { fundPreview().catch(() => {}); }, 700);
+}
+
+async function fundPreview() {
+  const leg = fundLeg;
+  if (!leg) return;
+  const amount = String(document.getElementById("fundAmt")?.value || "").trim();
+  const refund = fundMode === "exchange" ? fundPaintRefund() : null;
+  const from = fundMode === "exchange" ? (refund?.ok ? refund.addr : "") : fundSource();
+  const to = fundAddr();
+  if (!amount || !from || !to) {
+    fundPaintLive(fundLane(leg));
+    return;
+  }
+  const gen = ++fundPrevGen;
+  fundPaintLive("Считаем комиссию и срок пула…");
+  const r = await fetch("/api/fund-status", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ action: "pool", chain: leg.chain, token: leg.token, id: leg.id, amount, from, to, commit: false }),
+    signal: AbortSignal.timeout(22000),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (gen !== fundPrevGen || fundLeg !== leg) return;
+  if (!r.ok || !j.ok) { fundPaintLive(fundLane(leg)); return; }
+  const fee = j.fee ? `Комиссия пула ${j.fee}. ` : "Комиссия пула уже в курсе. ";
+  fundPaintLive(`${fee}На счёт ≈ ${j.netUsdc} USDC. Срок: ${wdTimePair(j.timeSec, j.timeQuote)}. Комиссия Totum — 0.`);
+}
+
+let wdPrevTimer = 0;
+let wdPrevGen = 0;
+function wdSchedulePreview() {
+  clearTimeout(wdPrevTimer);
+  wdPrevTimer = setTimeout(() => { wdPreview().catch(() => {}); }, 700);
+}
+
+function wdPaintLive(text) {
+  const n = document.getElementById("wdLive");
+  if (n) n.textContent = text || "";
+}
+
+async function wdPreview() {
+  const leg = wdLeg;
+  if (!leg) return;
+  if (wdNative(leg)) {
+    wdPaintLive("Комиссия сети: удерживает Hyperliquid, точную сумму покажет кошелёк. Срок: обычно 3–5 мин. Комиссия Totum — 0.");
+    return;
+  }
+  const { amount } = wdAmount();
+  const picked = wdDestination();
+  const from = fundAddr();
+  if (!amount || !picked.dest || !picked.state?.ok || !from) {
+    wdPaintLive(fundLane(leg));
+    return;
+  }
+  const gen = ++wdPrevGen;
+  wdPaintLive("Считаем комиссию и срок пула…");
+  const r = await fetch("/api/fund-status", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ action: "wd", chain: leg.chain, token: leg.token, id: leg.id, amount, dest: picked.dest, from, commit: false }),
+    signal: AbortSignal.timeout(22000),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (gen !== wdPrevGen || wdLeg !== leg) return;
+  if (!r.ok || !j.ok) { wdPaintLive(fundLane(leg)); return; }
+  const fee = j.fee ? `Комиссия пула ${j.fee}. ` : "Комиссия пула уже в курсе. ";
+  wdPaintLive(`${fee}Придёт ≈ ${j.net} ${leg.token}. Срок: ${wdTimePair(j.timeSec, j.timeQuote)}. Комиссия Totum — 0.`);
 }
 
 const KC_RC = [
@@ -1762,7 +1867,7 @@ function wdPaintList() {
     const name = document.createElement("b");
     name.textContent = leg.token;
     const sub = document.createElement("small");
-    sub.textContent = leg.chainName;
+    sub.textContent = `${leg.chainName} · ${wdNative(leg) ? "комиссия сети в кошельке · обычно 3–5 мин" : fundLaneShort(leg)}`;
     text.append(name, sub);
     main.append(fundAvatar(leg), text);
     const net = document.createElement("span");
@@ -1789,6 +1894,8 @@ function wdOpenLeg(leg) {
   const pay = document.getElementById("wdPay");
   if (pick) pick.hidden = true;
   if (pay) pay.hidden = false;
+  wdPaintLive(wdNative(leg) ? "Комиссия сети: удерживает Hyperliquid, точную сумму покажет кошелёк. Срок: обычно 3–5 мин. Комиссия Totum — 0." : fundLane(leg));
+  wdSchedulePreview();
   const evm = leg.kind === "evm";
   const ownBtn = document.querySelector("#wdDest [data-dest=own]");
   const otherBtn = document.querySelector("#wdDest [data-dest=other]");
@@ -1899,6 +2006,7 @@ function wdOpenReview() {
       wdRow("Куда", `${leg.token} · ${leg.chainName}`),
       wdRow("Адрес", addrShown, "addr"),
       wdRow("Списываем", `${amount} USDC`),
+      wdRow("Комиссия сети", "удерживает Hyperliquid, точное число в кошельке"),
       wdRow("Комиссия Totum", "0"),
       wdRow("Срок", "обычно 3–5 мин"),
     ], "Одна подпись счёта. Кнопка ниже откроет кошелёк — подпись уже будет там. Hyperliquid сам удержит комиссию сети, кошелёк покажет точное число. На чужой адрес в сети Arbitrum деньги не вернуть.");
@@ -1924,7 +2032,8 @@ function wdOpenReview() {
       wdRow("Адрес", addrShown, "addr"),
       wdRow("Списываем", `${amount} USDC`),
       wdRow("Придёт", `≈ ${q.net} ${leg.token}`, "recv"),
-      wdRow("Срок", wdTime(q.timeSec)),
+      wdRow("Комиссия пула", q.fee || "уже в курсе, отдельно Totum не берёт"),
+      wdRow("Срок", wdTimePair(q.timeSec, q.timeQuote)),
       wdRow("Комиссия Totum", "0"),
     ], "Одна подпись: USDC уходит с торгового счёта сразу. Кнопка ниже откроет кошелёк — подпись уже будет там. На адрес в выбранной сети придёт сумма пула, без второй подписи. Чужой адрес не вернуть.");
   }).catch((e) => {
@@ -1998,6 +2107,7 @@ document.getElementById("wdBackNet")?.addEventListener("click", () => {
 });
 document.getElementById("wdAmt")?.addEventListener("input", () => {
   try { wdPaint(window.totumWallet?.out?.() || null); } catch { wdPaint(null); }
+  wdSchedulePreview();
 });
 document.getElementById("wdNets")?.addEventListener("click", (e) => {
   const b = e.target.closest("[data-net]");
@@ -2057,7 +2167,7 @@ document.getElementById("wdArb")?.addEventListener("change", () => {
 });
 document.getElementById("wdMine")?.addEventListener("change", wdGate);
 document.getElementById("wdOwnOk")?.addEventListener("change", wdGate);
-document.getElementById("wdAddr")?.addEventListener("input", wdGate);
+document.getElementById("wdAddr")?.addEventListener("input", () => { wdGate(); wdSchedulePreview(); });
 document.getElementById("wdMax")?.addEventListener("click", () => {
   let info = null;
   try { info = window.totumWallet?.out?.() || null; } catch { info = null; }
@@ -2275,7 +2385,7 @@ function cashPaint() {
   const bar = document.getElementById("cashBar");
   const wrap = document.getElementById("cashBarWrap");
   const ok = document.getElementById("cashOk");
-  const span = job.pool ? Math.max(20 * 60 * 1000, (Number(job.timeSec) || 60) * 1000) : (job.bridge ? 8 * 60 * 1000 : WD_MS);
+  const span = job.pool ? Math.max(90 * 1000, (Number(job.timeSec) || 120) * 1000) : (job.bridge ? 8 * 60 * 1000 : WD_MS);
   const left = Math.max(0, span - (Date.now() - Number(job.started || 0)));
   const where = (job.pool || job.bridge || job.native) ? (job.netName || "выбранной сети") : "Arbitrum One";
   const pct = job.phase === "ok" ? 100 : Math.min(92, 8 + Math.round((1 - left / span) * 84));

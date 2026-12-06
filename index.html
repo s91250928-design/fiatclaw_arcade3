@@ -811,7 +811,7 @@
 <dialog id="fundDialog" class="sheet-dlg" tabindex="-1">
   <div class="dlg-body">
   <h2>Пополнить</h2>
-  <p class="muted small">Все токены, которые пул принимает. На счёт придёт USDC, одна подпись. Комиссия Totum — 0. Ордер открывается от 10 USDC.</p>
+  <p class="muted small">Все токены, которые пул принимает. На счёт придёт USDC, одна подпись. Комиссия Totum — 0. У каждой сети написаны комиссия пула и срок. Быстрее всего — USDC в Arbitrum с подключённого кошелька, обычно до минуты.</p>
   <div id="fundPick">
     <label class="fund-search"><input id="fundSearch" type="text" tabindex="-1" inputmode="search" placeholder="USDT, BNB, TRX, GRAM" autocomplete="off" enterkeyhint="search"></label>
     <p class="muted small" id="fundCount"></p>
@@ -823,6 +823,7 @@
     <p class="muted small fund-lead">Из кошелька — одно подтверждение. С биржи — адрес и QR, кошелёк подключать не нужно.</p>
     <label class="inp"><span>Сумма</span><input id="fundAmt" inputmode="decimal" placeholder="0" autocomplete="off" autocorrect="off" spellcheck="false"></label>
     <p class="muted small fund-min" id="fundMin">Ордер открывается от 10 USDC.</p>
+    <p class="muted small" id="fundLive"></p>
     <div class="seg fund-mode" id="fundMode">
       <button type="button" data-mode="wallet" class="on">Из кошелька</button>
       <button type="button" data-mode="exchange">С биржи</button>
@@ -937,7 +938,7 @@
 <dialog id="withdrawDialog" class="sheet-dlg" tabindex="-1">
   <div class="dlg-body">
   <h2>Вывести</h2>
-  <p class="muted small">USDC с торгового счёта на любую сеть пула. Одна подпись, без второй транзакции. Комиссия Totum — 0.</p>
+  <p class="muted small">USDC с торгового счёта на любую сеть пула. Одна подпись. Комиссия Totum — 0. Комиссия пула и срок — у каждой сети.</p>
   <div id="wdPick">
     <label class="fund-search"><input id="wdSearch" type="text" tabindex="-1" inputmode="search" placeholder="USDT, TRX, SOL, Base" autocomplete="off" enterkeyhint="search"></label>
     <p class="muted small" id="wdCount"></p>
@@ -984,6 +985,7 @@
   </div>
   <label class="inp"><span id="wdAmtLabel">USDC</span><input id="wdAmt" inputmode="decimal" placeholder="больше 1" autocomplete="off" autocorrect="off" spellcheck="false" name="totum-wd-usdc"></label>
   <p class="muted small fund-min" id="wdAvail">Минимум больше 1 USDC</p>
+  <p class="muted small" id="wdLive"></p>
   <p class="muted small" id="wdNet"></p>
   <p class="muted small" id="wdSpot" hidden></p>
   <p class="neg small" id="wdErr" hidden></p>
@@ -1037,7 +1039,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 <script type="module" src="position.js?v=1795618000"></script>
 <script type="module" src="carry.js?v=1794152000"></script>
 <script src="vendor/qrcode.js?v=1796292000"></script>
-<script type="module" src="fund.js?v=1796302000"></script>
+<script type="module" src="fund.js?v=1796312000"></script>
 <script type="module" src="gram-spot.js?v=1796018000"></script>
 <script src="scrub.js?v=1795914000"></script>
 <script src="liq.js?v=1795032614"></script>
