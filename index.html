@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1796292000">
+<link rel="stylesheet" href="style.css?v=1796302000">
 <link rel="modulepreload" href="app.js?v=1796281000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
@@ -813,7 +813,7 @@
   <h2>Пополнить</h2>
   <p class="muted small">Все токены, которые пул принимает. На счёт придёт USDC, одна подпись. Комиссия Totum — 0. Ордер открывается от 10 USDC.</p>
   <div id="fundPick">
-    <label class="fund-search"><span>⌕</span><input id="fundSearch" type="text" tabindex="-1" inputmode="search" placeholder="USDT, BNB, TRX, GRAM" autocomplete="off" enterkeyhint="search"></label>
+    <label class="fund-search"><input id="fundSearch" type="text" tabindex="-1" inputmode="search" placeholder="USDT, BNB, TRX, GRAM" autocomplete="off" enterkeyhint="search"></label>
     <p class="muted small" id="fundCount"></p>
     <div id="fundList" class="fund-list"></div>
   </div>
@@ -830,8 +830,8 @@
     <div id="fundWalletPane">
       <p class="muted small" id="fundFromLine"></p>
       <div id="fundWallets" class="fund-wallets" hidden></div>
-      <button id="fundGo" class="btn wide-btn" type="button">Пополнить</button>
-      <button id="fundOtherWallet" class="btn ghost wide-btn" type="button" hidden>Другой кошелёк</button>
+      <button id="fundGo" class="btn wide-btn" type="button">Подключить кошелёк</button>
+      <button id="fundOtherWallet" class="btn ghost wide-btn" type="button" hidden>Сменить кошелёк</button>
       <p class="muted small" id="fundOtherNote" hidden></p>
     </div>
     <div id="fundExPane" hidden>
@@ -839,7 +839,8 @@
       <p class="muted small fund-note" id="fundRefundNote"></p>
       <p class="fund-refund-state" id="fundRefundState"></p>
       <button id="fundExGo" class="btn wide-btn" type="button">Показать адрес</button>
-      <div id="fundSend" class="fund-send" hidden>
+    </div>
+    <div id="fundSend" class="fund-send" hidden>
         <p class="fund-send-h">Куда перевести</p>
         <div class="fund-qr-wrap" id="fundQr"></div>
         <p class="fund-token" id="fundSendAmt"></p>
@@ -852,8 +853,11 @@
           <button id="fundMemo" class="fund-copy" type="button" data-addr=""></button>
         </div>
         <p class="muted small" id="fundSendEta"></p>
+        <div id="fundProgress" class="fund-progress" hidden>
+          <div class="cash-bar" id="fundBarWrap"><i id="fundBar"></i></div>
+          <p class="muted small" id="fundStep"></p>
+        </div>
         <button id="fundTrust" class="btn ghost wide-btn" type="button" hidden>Открыть в кошельке</button>
-      </div>
     </div>
     <p class="neg small" data-fund-err hidden></p>
     <p class="fund-out" data-fund-ok hidden></p>
@@ -935,7 +939,7 @@
   <h2>Вывести</h2>
   <p class="muted small">USDC с торгового счёта на любую сеть пула. Одна подпись, без второй транзакции. Комиссия Totum — 0.</p>
   <div id="wdPick">
-    <label class="fund-search"><span>⌕</span><input id="wdSearch" type="text" tabindex="-1" inputmode="search" placeholder="USDT, TRX, SOL, Base" autocomplete="off" enterkeyhint="search"></label>
+    <label class="fund-search"><input id="wdSearch" type="text" tabindex="-1" inputmode="search" placeholder="USDT, TRX, SOL, Base" autocomplete="off" enterkeyhint="search"></label>
     <p class="muted small" id="wdCount"></p>
     <div id="wdList" class="fund-list"></div>
   </div>
@@ -1027,13 +1031,13 @@
 try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Array.isArray(tonSaved))tonSaved=[];window.totumTonHold=tonSaved;window.totumTonUsd=tonSaved.reduce(function(s,r){return s+(Number(r.usd)||0)},0)}catch(e){}
 </script>
 <script src="desk.js?v=1796068000"></script>
-<script src="close-sound.js?v=1796281000"></script>
+<script src="close-sound.js?v=1796302000"></script>
 <script type="module" src="app.js?v=1796281000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
 <script type="module" src="carry.js?v=1794152000"></script>
 <script src="vendor/qrcode.js?v=1796292000"></script>
-<script type="module" src="fund.js?v=1796292000"></script>
+<script type="module" src="fund.js?v=1796302000"></script>
 <script type="module" src="gram-spot.js?v=1796018000"></script>
 <script src="scrub.js?v=1795914000"></script>
 <script src="liq.js?v=1795032614"></script>

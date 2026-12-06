@@ -24,10 +24,15 @@
   }
   document.addEventListener("pointerdown", function () {
     try {
-      var a = clip();
-      a.volume = 0;
-      var p = a.play();
-      if (p) p.then(function () { a.pause(); a.currentTime = 0; a.volume = 0.7; }).catch(function () {});
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      var ctx = new Ctx();
+      if (ctx.state === "suspended") ctx.resume();
+      var buf = ctx.createBuffer(1, 1, 22050);
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
     } catch (e) {}
   }, { once: true });
   window.totumOnPositions = function (rows) {

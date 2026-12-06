@@ -2385,7 +2385,8 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
 #fundOtherWallet,#fundTrust,#fundExGo{margin-top:8px}
 .fund-netwarn{margin:10px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:13px;line-height:1.45}
 #fundQr svg{display:block;width:100%;height:auto}
-#fundCopyAmt{display:block;margin:8px auto 0}
+.fund-progress{margin-top:8px}
+.fund-progress .cash-bar{margin:8px 0 6px}
 .fund-wallets{margin-top:8px}
 .fund-wallets button{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;text-align:left}
 .fund-wallets img{width:22px;height:22px;border-radius:6px}
