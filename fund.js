@@ -78,14 +78,18 @@ async function showWallets() {
       b.appendChild(document.createTextNode(w.name));
       b.onclick = async () => {
         try {
+          if (connector.connected) {
+            await connector.disconnect();
+            setTon(null);
+          }
           if (w.jsBridgeKey && (w.injected || w.embedded)) {
             await connector.connect({ jsBridgeKey: w.jsBridgeKey });
             return;
           }
           const link = await connector.connect({ universalLink: w.universalLink, bridgeUrl: w.bridgeUrl });
-          if (typeof link === "string") window.open(link, "_blank", "noopener");
+          if (typeof link === "string") openWallet(link);
         } catch (err) {
-          box.insertAdjacentHTML("beforeend", `<p class="neg small">${err.message || "Кошелёк не открылся"}</p>`);
+          say(human(err) || "Кошелёк не открылся. Нажмите ещё раз.", true);
         }
       };
       box.appendChild(b);
@@ -238,7 +242,7 @@ function fundLegs() {
 
 function fundAlias(chain) {
   return {
-    ton: "тон gram",
+    ton: "тон gram грам toncoin",
     eth: "эфир ethereum",
     bsc: "bnb бнб binance",
     tron: "трон trx trc",
@@ -514,6 +518,7 @@ document.getElementById("fundBack")?.addEventListener("click", () => {
   fundHide("fundErr");
   fundCatalog();
 });
+document.getElementById("fundSearch")?.addEventListener("input", () => { if (!fundLeg) fundPaint(); });
 document.getElementById("fundFrom")?.addEventListener("input", () => {
   fundPaintRefund();
   fundSchedulePreview();
@@ -673,6 +678,14 @@ function erc20Data(to, amount) {
   return "0xa9059cbb" + addr + amt;
 }
 
+function tonFriendly(addr) {
+  const s = String(addr || "").trim();
+  if (/^(EQ|UQ)[A-Za-z0-9_-]{46}$/.test(s)) return s;
+  if (!/^(0|-1):[a-fA-F0-9]{64}$/.test(s)) return "";
+  try { return toUserFriendlyAddress(s.toLowerCase()); }
+  catch { return ""; }
+}
+
 async function poolQuote(fromOverride) {
   const leg = fundLeg;
   const to = fundAddr();
@@ -690,6 +703,11 @@ async function poolQuote(fromOverride) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.ok) throw new Error(j.error || "Пул не посчитал маршрут. Старый обмен не подставляем.");
   if (j.signatures !== 1) throw new Error("Маршрут просит больше одной подписи. Отменено.");
+  if (leg.kind === "ton" && j.depositAddress) {
+    const nice = tonFriendly(j.depositAddress);
+    if (!nice) throw new Error("Пул прислал адрес TON, который кошелёк не примет. Деньги не уходили. Нажмите ещё раз.");
+    j.depositAddress = nice;
+  }
   return j;
 }
 
@@ -855,7 +873,9 @@ function human(e) {
   if (!m) return "";
   if (/abort|timeout|timed out/i.test(m)) return "Пул не ответил. Нажмите ещё раз. Деньги не уходили.";
   if (/does not exist|not available|unsupported method|not supported/i.test(m)) return "Кошелёк не дал подписать разрешение. Отключите его и подключите ещё раз.";
+  if (/already connected/i.test(m)) return "Кошелёк уже подключён. Нажмите «Пополнить». Чтобы выбрать другой — «Сменить кошелёк».";
   if (/user rejected|reject|denied|cancel|отклон/i.test(m)) return "Подпись отменена. Деньги не уходили.";
+  if (/wrong 'address'|address' is required|invalid 'from'/i.test(m)) return "Адрес перевода кошелёк не принял. Нажмите «Пополнить» ещё раз. Деньги не уходили.";
   if (/address is required|TON_CONNECT|SendTransaction/i.test(m)) return "Кошелёк не открыл перевод. Нажмите «Пополнить» ещё раз.";
   return m;
 }
@@ -1258,6 +1278,15 @@ function fundShowSend(j) {
 document.getElementById("fundOtherWallet")?.addEventListener("click", async () => {
   const leg = fundLeg;
   if (!leg) return;
+  if (leg.kind === "ton") {
+    if (connector.connected || tonAddr) {
+      try { await connector.disconnect(); } catch { /* старая сессия всё равно сбрасывается */ }
+      setTon(null);
+    }
+    showWallets();
+    fundDescribe();
+    return;
+  }
   if (leg.kind === "sol") solAddr = "";
   if (leg.kind === "tron") tronAddr = "";
   if (leg.kind !== "ton" && leg.kind !== "evm") delete fundExtra[leg.chain];
