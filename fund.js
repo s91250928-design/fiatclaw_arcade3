@@ -45,6 +45,18 @@ function units(raw) {
   return BigInt(a) * 1000000n + BigInt(b.padEnd(6, "0"));
 }
 
+function paintTon() {
+  const btn = document.getElementById("btnConnect");
+  if (!btn || btn.disabled) return;
+  const evm = document.body.classList.contains("connected");
+  document.body.classList.toggle("ton-linked", !!tonAddr && !evm);
+  if (evm) return;
+  const label = tonAddr ? `TON ${fundShort(tonAddr)}` : "Подключить кошелёк";
+  btn.textContent = label;
+  btn.dataset.label = label;
+}
+window.totumPaintTon = paintTon;
+
 function setTon(wallet) {
   const raw = wallet?.account?.address || "";
   tonAddr = raw ? toUserFriendlyAddress(raw) : "";
@@ -53,6 +65,7 @@ function setTon(wallet) {
   const box = document.getElementById("fundWallets");
   if (box) box.hidden = true;
   if (fundLeg) fundDescribe();
+  paintTon();
 }
 
 tonui.onStatusChange(setTon);

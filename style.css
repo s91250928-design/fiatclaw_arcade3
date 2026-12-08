@@ -53,6 +53,7 @@ a{color:var(--accent)}
 .btn.buy{background:var(--buy);color:#fff} .btn.sell{background:var(--sell);color:#fff}
 .brand{color:var(--accent)}
 body.connected #btnConnect{background:var(--panel2);color:var(--text);border:1px solid var(--line);font-family:var(--mono)}
+body.ton-linked:not(.connected) #btnConnect{background:var(--panel2);color:var(--text);border:1px solid var(--line);font-family:var(--mono)}
 
 /* ---------- Раскладка как на CEX: график | стакан | ордер, снизу позиции ---------- */
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px 320px;grid-template-rows:520px auto;gap:1px;background:var(--line)}
