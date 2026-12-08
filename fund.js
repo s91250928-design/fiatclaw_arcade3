@@ -1,12 +1,15 @@
 /* Пополнение: каталог токена и сети, одна подпись, USDC на торговый счёт.
-   Старый обмен GRAM → USDT и вторая подпись отсюда не вызываются. */
+   Старый обмен GRAM → USDT и вторая подпись отсюда не вызываются.
+   TON — официальное окно TON Connect UI 5: Telegram Wallet первым, остальные кошельки на месте. */
 
-import { TonConnect, toUserFriendlyAddress } from "./vendor/tonconnect.js";
+const { TonConnectUI, toUserFriendlyAddress } = window.TON_CONNECT_UI;
 
 const BRIDGE = "0x2df1c51e09aecf9cacb7bc98cb1742757f163df7";
-const PREFERRED = ["tonkeeper", "mytonwallet", "telegram", "telegram-wallet", "tonhub", "binanceWeb3TonWallet", "okxTonWallet", "bybitTonWallet", "bitgetTonWallet", "hot"];
 const fundDlg = document.getElementById("fundDialog");
-const connector = new TonConnect({ manifestUrl: location.origin + "/api/ton-manifest" });
+const tonui = new TonConnectUI({
+  manifestUrl: location.origin + "/api/ton-manifest",
+  language: "ru",
+});
 let fundAsset = "gram";
 let fundLeg = null;
 let fundMode = "wallet";
@@ -52,56 +55,27 @@ function setTon(wallet) {
   if (fundLeg) fundDescribe();
 }
 
-connector.onStatusChange(setTon);
-connector.restoreConnection().catch(() => {});
+tonui.onStatusChange(setTon);
 
-async function showWallets() {
-  const box = document.getElementById("fundWallets");
-  if (!box.hidden && box.childElementCount) { box.hidden = true; return; }
-  box.hidden = false;
-  box.innerHTML = `<p class="muted small">Открываем список…</p>`;
-  try {
-    const all = await connector.getWallets();
-    const rank = w => { const i = PREFERRED.indexOf(w.appName); return i < 0 ? 99 : i; };
-    const list = all.slice().sort((a, b) => rank(a) - rank(b)).slice(0, 10);
-    box.innerHTML = "";
-    for (const w of list) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn ghost";
-      if (w.imageUrl) {
-        const img = document.createElement("img");
-        img.src = w.imageUrl;
-        img.alt = "";
-        b.appendChild(img);
-      }
-      b.appendChild(document.createTextNode(w.name));
-      b.onclick = async () => {
-        try {
-          if (connector.connected) {
-            await connector.disconnect();
-            setTon(null);
-          }
-          if (w.jsBridgeKey && (w.injected || w.embedded)) {
-            await connector.connect({ jsBridgeKey: w.jsBridgeKey });
-            return;
-          }
-          const link = await connector.connect({ universalLink: w.universalLink, bridgeUrl: w.bridgeUrl });
-          if (typeof link === "string") openWallet(link);
-        } catch (err) {
-          say(human(err) || "Кошелёк не открылся. Нажмите ещё раз.", true);
-        }
-      };
-      box.appendChild(b);
-    }
-  } catch (e) {
-    box.innerHTML = `<p class="neg small">${e.message || "Список кошельков не открылся"}</p>`;
-  }
+let reopenFund = false;
+tonui.onModalStateChange((state) => {
+  if (state.status !== "closed" || !reopenFund) return;
+  reopenFund = false;
+  if (!fundDlg || fundDlg.open) return;
+  fundDlg.showModal();
+  pinDlg(fundDlg);
+  fundDescribe();
+});
+
+function openTonWallets() {
+  reopenFund = !!(fundDlg && fundDlg.open);
+  if (reopenFund) fundDlg.close();
+  tonui.openModal();
 }
 
 document.getElementById("fundTon")?.addEventListener("click", () => {
-  if (tonAddr) { connector.disconnect(); setTon(null); return; }
-  showWallets();
+  if (tonAddr) { tonui.disconnect(); setTon(null); return; }
+  openTonWallets();
 });
 
 document.getElementById("fundAssets")?.addEventListener("click", (e) => {
@@ -776,7 +750,7 @@ async function sendGram(quoted) {
   if (!/^(EQ|UQ)[A-Za-z0-9_-]{46}$/.test(addr) && !/^(0|-1):[a-fA-F0-9]{64}$/.test(addr)) {
     throw new Error("Пул не дал адрес TON. Деньги не уходили.");
   }
-  await connector.sendTransaction({
+  await tonui.sendTransaction({
     validUntil: Math.floor(Date.now() / 1000) + 600,
     messages: [{ address: addr, amount: String(quoted.amountBase) }],
   });
@@ -795,7 +769,7 @@ async function sendTonJetton(quoted) {
   if (quoted.memo) throw new Error("Пул просит комментарий к жетону. Автоотправка отменена, чтобы не списать не тот актив.");
   const amount = String(quoted.amountBase || "");
   if (!/^[1-9][0-9]*$/.test(amount)) throw new Error("Сумма жетона неверная. Деньги не уходили.");
-  await connector.sendTransaction({
+  await tonui.sendTransaction({
     validUntil: Math.floor(Date.now() / 1000) + 300,
     items: [{ type: "jetton", master, destination: dest, amount }],
   });
@@ -1043,7 +1017,7 @@ async function connectExtra(leg) {
 }
 
 async function connectDepositWallet(leg) {
-  if (leg.kind === "ton") { showWallets(); return tonAddr || "wait"; }
+  if (leg.kind === "ton") { openTonWallets(); return tonAddr || "wait"; }
   if (leg.kind === "evm") { document.getElementById("btnConnect")?.click(); return fundAddr() || "wait"; }
   if (leg.kind === "sol") {
     try { solAddr = await connectSol(); } catch (e) { if (rejected(e)) throw e; solAddr = ""; }
@@ -1119,7 +1093,7 @@ document.getElementById("fundGo")?.addEventListener("click", async () => {
     if (!fundLinked(leg)) say(`Кошелёк ${leg.chainName} в этом окне не открылся. Во вкладке «С биржи» будет адрес и QR.`, true);
     return;
   }
-  if (leg.kind === "ton" && !tonAddr) { showWallets(); return; }
+  if (leg.kind === "ton" && !tonAddr) { openTonWallets(); return; }
   if (leg.kind === "evm" && !fundAddr()) {
     document.getElementById("btnConnect")?.click();
     return;
@@ -1280,11 +1254,11 @@ document.getElementById("fundOtherWallet")?.addEventListener("click", async () =
   const leg = fundLeg;
   if (!leg) return;
   if (leg.kind === "ton") {
-    if (connector.connected || tonAddr) {
-      try { await connector.disconnect(); } catch { /* старая сессия всё равно сбрасывается */ }
+    if (tonui.connected || tonAddr) {
+      try { await tonui.disconnect(); } catch { /* старая сессия всё равно сбрасывается */ }
       setTon(null);
     }
-    showWallets();
+    openTonWallets();
     fundDescribe();
     return;
   }
