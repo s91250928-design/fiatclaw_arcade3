@@ -10,16 +10,6 @@ const tonui = new TonConnectUI({
   manifestUrl: location.origin + "/api/ton-manifest",
   language: "ru",
 });
-{
-  const link = tonui.connector;
-  const connect = link.connect.bind(link);
-  link.connect = async (wallet, options) => {
-    if (link.connected) {
-      try { await tonui.disconnect(); } catch { /* старая сессия мешает новой */ }
-    }
-    return connect(wallet, options);
-  };
-}
 let fundAsset = "gram";
 let fundLeg = null;
 let fundMode = "wallet";
