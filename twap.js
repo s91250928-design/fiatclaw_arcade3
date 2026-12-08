@@ -382,6 +382,9 @@ function boot() {
     }, 0);
   });
   paint();
+  const docs = el("ordDocs");
+  el("ordDocsBtn")?.addEventListener("click", (e) => { e.stopPropagation(); docs?.showModal(); });
+  el("ordDocsClose")?.addEventListener("click", () => docs?.close());
 }
 
 if (typeof document !== "undefined") {

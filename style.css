@@ -198,6 +198,13 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 #orderPanel > .ot-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
 #orderPanel > .ot-tabs button{margin:0!important;padding:8px 4px!important;border-radius:8px!important;background:var(--panel2)!important;border:1px solid var(--line)!important;text-align:center;box-shadow:none!important}
 #orderPanel > .ot-tabs button.on{color:var(--accent)!important;border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 14%,var(--panel))!important}
+#orderPanel > .ot-tabs .ord-docs-btn{grid-column:1 / -1;justify-self:end;width:18px;height:18px;min-height:0;margin:0!important;padding:0!important;border-radius:50%!important;background:transparent!important;border:1px solid var(--line)!important;color:var(--muted)!important;box-shadow:none!important;font:700 11px/16px var(--font)}
+#orderPanel > .ot-tabs .ord-docs-btn:hover{color:var(--text)!important;border-color:var(--text)!important}
+#tpslNote{display:none!important}
+.docs-list{display:flex;flex-direction:column;gap:10px;margin:4px 0 14px}
+.docs-list div{display:flex;flex-direction:column;gap:2px}
+.docs-list b{font-size:13px}
+.docs-list span{color:var(--muted);font-size:12px;line-height:1.4}
 #closeTabs button:focus,#closeTabs button:focus-visible{outline:none}
 
 /* Ползунок с шагами 0/25/50/75/100 */

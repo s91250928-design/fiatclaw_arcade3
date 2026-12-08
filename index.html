@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1796768000">
+<link rel="stylesheet" href="style.css?v=1796769000">
 <link rel="modulepreload" href="app.js?v=1796281000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
@@ -470,7 +470,7 @@
       <div id="chartEmpty" class="chart-empty" hidden>Торгов сейчас нет</div><div id="chartLoader" class="chart-loader" aria-label="Загрузка графика"><div class="logo-anim"><div class="spin-logo"></div></div></div>
     </div>
     <div class="cp-pane" id="paneScalp"></div>
-    <div class="cp-pane" id="paneTools"><div class="tl-tabs" id="tlTabs"><button type="button" data-tl="funding" class="on">Сканер фандинга</button><button type="button" data-tl="arb">Арбитраж фьючерсов</button><button type="button" data-exec="twap">TWAP</button><button type="button" data-exec="ice">Айсберг</button></div><div id="execPane" class="exec-pane" hidden><h3 id="execTitle">TWAP</h3><p class="muted small" id="execNote"></p><div class="exec-grid"><label>Сумма, USDC<input id="execSum" type="number" inputmode="decimal" min="20" step="any" value="200"></label><label>Кусок, USDC<input id="execChunk" type="number" inputmode="decimal" min="10" step="any" value="50"></label><label id="execEveryLab">Пауза, сек<input id="execEvery" type="number" inputmode="numeric" min="3" max="120" step="1" value="3"></label><label id="execPxLab" hidden>Лимитная цена<input id="execPx" type="number" inputmode="decimal" step="any" placeholder="цена"></label></div><p class="tpsl-hint" id="execLive"></p><div class="exec-go"><button id="execLong" class="btn buy" type="button">Открыть лонг</button><button id="execShort" class="btn sell" type="button">Открыть шорт</button><button id="execStop" class="btn ghost" type="button" hidden>Остановить</button></div></div><div id="tlBody"></div></div>
+    <div class="cp-pane" id="paneTools"><div class="tl-tabs" id="tlTabs"><button type="button" data-tl="funding" class="on">Сканер фандинга</button><button type="button" data-tl="arb">Арбитраж фьючерсов</button><button type="button" data-exec="twap">TWAP</button><button type="button" data-exec="ice">Айсберг</button></div><div id="execPane" class="exec-pane" hidden><h3 id="execTitle">TWAP</h3><p class="muted small" id="execNote" hidden></p><div class="exec-grid"><label>Сумма, USDC<input id="execSum" type="number" inputmode="decimal" min="20" step="any" value="200"></label><label>Кусок, USDC<input id="execChunk" type="number" inputmode="decimal" min="10" step="any" value="50"></label><label id="execEveryLab">Пауза, сек<input id="execEvery" type="number" inputmode="numeric" min="3" max="120" step="1" value="3"></label><label id="execPxLab" hidden>Лимитная цена<input id="execPx" type="number" inputmode="decimal" step="any" placeholder="цена"></label></div><p class="tpsl-hint" id="execLive"></p><div class="exec-go"><button id="execLong" class="btn buy" type="button">Открыть лонг</button><button id="execShort" class="btn sell" type="button">Открыть шорт</button><button id="execStop" class="btn ghost" type="button" hidden>Остановить</button></div></div><div id="tlBody"></div></div>
     <div class="cp-pane" id="paneInfo"><div class="inf-tabs" id="infTabs"></div><div id="infoBody"></div></div>
     <div class="cp-pane" id="paneFeed">
       <div class="feed-me" id="feedMe"></div>
@@ -523,8 +523,8 @@
       <div class="dd" id="ddMargin">
         <button class="dd-btn" id="marginBtn" type="button"><span id="marginVal">Изолированная</span><i class="chev"></i></button>
         <div class="dd-menu" hidden>
-          <button data-margin="cross" type="button"><b>Кросс</b><span>Общая маржа на все позиции</span></button>
-          <button data-margin="isolated" type="button"><b>Изолированная</b><span>Маржа отдельно для этой позиции</span></button>
+          <button data-margin="cross" type="button"><b>Кросс</b></button>
+          <button data-margin="isolated" type="button"><b>Изолированная</b></button>
         </div>
       </div>
       <div class="dd" id="ddLev">
@@ -551,9 +551,10 @@
       <button data-ot="market" class="on" type="button">Маркет</button>
       <button data-ot="twap" type="button">TWAP</button>
       <button data-ot="ice" type="button">Айсберг</button>
+      <button id="ordDocsBtn" class="ord-docs-btn" type="button" aria-label="Справка по инструментам">i</button>
     </div>
     <div id="twapBox" hidden>
-      <p class="muted small ladder-note" id="twapNote"></p>
+      <p class="muted small ladder-note" id="twapNote" hidden></p>
       <label class="inp" id="twapChunkLab"><span>Кусок</span>
         <input id="twapChunk" type="number" inputmode="decimal" min="10" step="any" value="100">
         <em>USDC</em>
@@ -595,7 +596,6 @@
     </div>
     <label class="chk perp-only" id="carryToggle" hidden><input type="checkbox" id="carryOn"><span class="box"></span> Хедж позиция</label>
     <div id="carryBox" hidden>
-      <p class="muted small ladder-note">Покупается спот и открывается шорт того же размера. Если фандинг положительный, его получает шорт. Это две рыночные сделки, вкладку можно закрыть.</p>
       <p class="tpsl-hint" id="carryLive"></p>
     </div>
     <label class="chk perp-only" id="tpslToggle"><input type="checkbox" id="tpslOn"><span class="box"></span> ТП / СЛ</label>
@@ -616,7 +616,6 @@
       <p class="tpsl-hint" id="slHint"></p>
       <label class="chk" id="ladderToggle" title="Стоп, два тейка и стоп в плюсе"><input type="checkbox" id="ladderOn"><span class="box"></span> Лимит Про</label>
       <div id="ladderBox" hidden>
-        <p class="muted small ladder-note">Стоп на всю позицию и первый тейк на часть встают сразу. Когда цена доходит до первого тейка, Totum включает стоп уже в плюсе и ведёт его за ценой — назад он не опускается. Остаток закрывает второй тейк. Это ордера Hyperliquid, вкладку можно закрыть.</p>
         <div class="rr-chips" id="ladderFrac"><span>Доля первого тейка</span><button data-frac="0.25" type="button">25%</button><button data-frac="0.5" class="on" type="button">50%</button><button data-frac="0.75" type="button">75%</button></div>
         <label class="inp"><span>Стоп в плюсе</span><input id="ladP" type="number" inputmode="decimal" step="any" placeholder="цена"><button class="inp-btn pick" data-pick="ladP" type="button" title="Взять цену с графика">⌖</button><em class="u">USDC</em></label>
         <p class="tpsl-hint" id="ladPHint"></p>
@@ -682,7 +681,7 @@
   <!-- Телефон: инструменты открываются здесь, под позициями -->
   <section class="m-tools" id="mTools" hidden>
     <header class="mt-head"><button type="button" class="mt-back" id="mtBack" hidden><svg viewBox="0 0 256 256" fill="currentColor"><path d="M160,48V208L80,128Z" opacity="0.2"/><path d="M163.06,40.61a8,8,0,0,0-8.72,1.73l-80,80a8,8,0,0,0,0,11.32l80,80A8,8,0,0,0,168,208V48A8,8,0,0,0,163.06,40.61ZM152,188.69,91.31,128,152,67.31Z"/></svg></button><b id="mtTitle">Инструменты</b><button type="button" class="mt-x" id="mtClose" aria-label="Закрыть"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M216,56V200a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40H200A16,16,0,0,1,216,56Z" opacity="0.2"/><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></header>
-    <div class="mt-cat" id="mtCat"><button type="button" class="mt-card" data-mtool="twap"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M216,64V192H40V64Z" opacity="0.2"/><path d="M224,48H32a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H224a8,8,0,0,0,8-8V56A8,8,0,0,0,224,48ZM40,64H216V192H40Zm32,96a8,8,0,0,0,8-8V104a8,8,0,0,0-16,0v48A8,8,0,0,0,72,160Zm40,0a8,8,0,0,0,8-8V88a8,8,0,0,0-16,0v64A8,8,0,0,0,112,160Zm40,0a8,8,0,0,0,8-8V120a8,8,0,0,0-16,0v32A8,8,0,0,0,152,160Zm40,0a8,8,0,0,0,8-8V72a8,8,0,0,0-16,0v80A8,8,0,0,0,192,160Z"/></svg></i><b>TWAP</b><small>сумма кусками, пауза от 3 секунд</small></button><button type="button" class="mt-card" data-mtool="ice"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M208,96v64H48V96Z" opacity="0.2"/><path d="M224,80H32a8,8,0,0,0-8,8v80a8,8,0,0,0,8,8H224a8,8,0,0,0,8-8V88A8,8,0,0,0,224,80Zm-8,80H40V96H216Zm-152-40a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H80A8,8,0,0,1,64,120Z"/></svg></i><b>Айсберг</b><small>в стакане виден только кусок</small></button><button type="button" class="mt-card" data-mtool="scalp"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M96,240l16-80L48,136,160,16,144,96l64,24Z" opacity="0.2"/><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z"/></svg></i><b>Скальпинг-стакан</b><small>лестница цен, клик — заявка</small></button><button type="button" class="mt-card" data-mtool="funding"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M95.8,56.2a28,28,0,1,1-39.6,0A28,28,0,0,1,95.8,56.2Zm104,104a28,28,0,1,0,0,39.6A28,28,0,0,0,199.8,160.2Z" opacity="0.2"/><path d="M205.66,61.64l-144,144a8,8,0,0,1-11.32-11.32l144-144a8,8,0,0,1,11.32,11.31ZM50.54,101.44a36,36,0,0,1,50.92-50.91h0a36,36,0,0,1-50.92,50.91ZM56,76A20,20,0,1,0,90.14,61.84h0A20,20,0,0,0,56,76ZM216,180a36,36,0,1,1-10.54-25.46h0A35.76,35.76,0,0,1,216,180Zm-16,0a20,20,0,1,0-5.86,14.14A19.87,19.87,0,0,0,200,180Z"/></svg></i><b>Сканер фандинга</b><small>16 бирж, лучшие связки</small></button><button type="button" class="mt-card" data-mtool="arb"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M208,80v96H48V80Z" opacity="0.2"/><path d="M213.66,181.66l-32,32a8,8,0,0,1-11.32-11.32L188.69,184H48a8,8,0,0,1,0-16H188.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,213.66,181.66Zm-139.32-64a8,8,0,0,0,11.32-11.32L67.31,88H208a8,8,0,0,0,0-16H67.31L85.66,53.66A8,8,0,0,0,74.34,42.34l-32,32a8,8,0,0,0,0,11.32Z"/></svg></i><b>Арбитраж</b><small>разница цен бирж</small></button><button type="button" class="mt-card" data-mtool="feed"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M231.66,213.73a8,8,0,0,1-9.93,9.93L194,215.5A72.05,72.05,0,0,1,92.06,175.89h0c1.31.07,2.62.11,3.94.11a72,72,0,0,0,67.93-95.88h0A72,72,0,0,1,223.5,186Z" opacity="0.2"/><path d="M232.07,186.76a80,80,0,0,0-62.5-114.17A80,80,0,1,0,23.93,138.76l-7.27,24.71a16,16,0,0,0,19.87,19.87l24.71-7.27a80.39,80.39,0,0,0,25.18,7.35,80,80,0,0,0,108.34,40.65l24.71,7.27a16,16,0,0,0,19.87-19.86ZM62,159.5a8.28,8.28,0,0,0-2.26.32L32,168l8.17-27.76a8,8,0,0,0-.63-6,64,64,0,1,1,26.26,26.26A8,8,0,0,0,62,159.5Zm153.79,28.73L224,216l-27.76-8.17a8,8,0,0,0-6,.63,64.05,64.05,0,0,1-85.87-24.88A79.93,79.93,0,0,0,174.7,89.71a64,64,0,0,1,41.75,92.48A8,8,0,0,0,215.82,188.23Z"/></svg></i><b>Лента трейдеров</b><small>сделки и идеи</small></button><button type="button" class="mt-card" data-mtool="top"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M200,48v63.1c0,39.7-31.75,72.6-71.45,72.9A72,72,0,0,1,56,112V48Z" opacity="0.2"/><path d="M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8Zm144-8.9c0,35.52-29,64.64-64,64.9a64,64,0,0,1-64-64V56H192ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z"/></svg></i><b>Лучшие трейдеры</b><small>рейтинг Totum</small></button><button type="button" class="mt-card" data-mtool="info"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"/><path d="M144,176a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176Zm88-48A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128ZM124,96a12,12,0,1,0-12-12A12,12,0,0,0,124,96Z"/></svg></i><b>Информация</b><small>контракт, фандинг, маржа</small></button></div>
+    <div class="mt-cat" id="mtCat"><button type="button" class="mt-card" data-mtool="twap"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M216,64V192H40V64Z" opacity="0.2"/><path d="M224,48H32a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H224a8,8,0,0,0,8-8V56A8,8,0,0,0,224,48ZM40,64H216V192H40Zm32,96a8,8,0,0,0,8-8V104a8,8,0,0,0-16,0v48A8,8,0,0,0,72,160Zm40,0a8,8,0,0,0,8-8V88a8,8,0,0,0-16,0v64A8,8,0,0,0,112,160Zm40,0a8,8,0,0,0,8-8V120a8,8,0,0,0-16,0v32A8,8,0,0,0,152,160Zm40,0a8,8,0,0,0,8-8V72a8,8,0,0,0-16,0v80A8,8,0,0,0,192,160Z"/></svg></i><b>TWAP</b></button><button type="button" class="mt-card" data-mtool="ice"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M208,96v64H48V96Z" opacity="0.2"/><path d="M224,80H32a8,8,0,0,0-8,8v80a8,8,0,0,0,8,8H224a8,8,0,0,0,8-8V88A8,8,0,0,0,224,80Zm-8,80H40V96H216Zm-152-40a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H80A8,8,0,0,1,64,120Z"/></svg></i><b>Айсберг</b></button><button type="button" class="mt-card" data-mtool="scalp"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M96,240l16-80L48,136,160,16,144,96l64,24Z" opacity="0.2"/><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z"/></svg></i><b>Скальпинг-стакан</b></button><button type="button" class="mt-card" data-mtool="funding"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M95.8,56.2a28,28,0,1,1-39.6,0A28,28,0,0,1,95.8,56.2Zm104,104a28,28,0,1,0,0,39.6A28,28,0,0,0,199.8,160.2Z" opacity="0.2"/><path d="M205.66,61.64l-144,144a8,8,0,0,1-11.32-11.32l144-144a8,8,0,0,1,11.32,11.31ZM50.54,101.44a36,36,0,0,1,50.92-50.91h0a36,36,0,0,1-50.92,50.91ZM56,76A20,20,0,1,0,90.14,61.84h0A20,20,0,0,0,56,76ZM216,180a36,36,0,1,1-10.54-25.46h0A35.76,35.76,0,0,1,216,180Zm-16,0a20,20,0,1,0-5.86,14.14A19.87,19.87,0,0,0,200,180Z"/></svg></i><b>Сканер фандинга</b></button><button type="button" class="mt-card" data-mtool="arb"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M208,80v96H48V80Z" opacity="0.2"/><path d="M213.66,181.66l-32,32a8,8,0,0,1-11.32-11.32L188.69,184H48a8,8,0,0,1,0-16H188.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,213.66,181.66Zm-139.32-64a8,8,0,0,0,11.32-11.32L67.31,88H208a8,8,0,0,0,0-16H67.31L85.66,53.66A8,8,0,0,0,74.34,42.34l-32,32a8,8,0,0,0,0,11.32Z"/></svg></i><b>Арбитраж</b></button><button type="button" class="mt-card" data-mtool="feed"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M231.66,213.73a8,8,0,0,1-9.93,9.93L194,215.5A72.05,72.05,0,0,1,92.06,175.89h0c1.31.07,2.62.11,3.94.11a72,72,0,0,0,67.93-95.88h0A72,72,0,0,1,223.5,186Z" opacity="0.2"/><path d="M232.07,186.76a80,80,0,0,0-62.5-114.17A80,80,0,1,0,23.93,138.76l-7.27,24.71a16,16,0,0,0,19.87,19.87l24.71-7.27a80.39,80.39,0,0,0,25.18,7.35,80,80,0,0,0,108.34,40.65l24.71,7.27a16,16,0,0,0,19.87-19.86ZM62,159.5a8.28,8.28,0,0,0-2.26.32L32,168l8.17-27.76a8,8,0,0,0-.63-6,64,64,0,1,1,26.26,26.26A8,8,0,0,0,62,159.5Zm153.79,28.73L224,216l-27.76-8.17a8,8,0,0,0-6,.63,64.05,64.05,0,0,1-85.87-24.88A79.93,79.93,0,0,0,174.7,89.71a64,64,0,0,1,41.75,92.48A8,8,0,0,0,215.82,188.23Z"/></svg></i><b>Лента трейдеров</b></button><button type="button" class="mt-card" data-mtool="top"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M200,48v63.1c0,39.7-31.75,72.6-71.45,72.9A72,72,0,0,1,56,112V48Z" opacity="0.2"/><path d="M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8Zm144-8.9c0,35.52-29,64.64-64,64.9a64,64,0,0,1-64-64V56H192ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z"/></svg></i><b>Лучшие трейдеры</b></button><button type="button" class="mt-card" data-mtool="info"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"/><path d="M144,176a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176Zm88-48A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128ZM124,96a12,12,0,1,0-12-12A12,12,0,0,0,124,96Z"/></svg></i><b>Информация</b></button></div>
     <div class="mt-host" id="mtHost"></div>
   </section>
 </main>
@@ -751,13 +750,12 @@
   <p class="tpsl-hint" id="pslHint"></p>
   <label class="chk" id="dlgLadderToggle"><input type="checkbox" id="dlgLadder"><span class="box"></span> Лимит Про</label>
   <div id="dlgLadderBox" hidden>
-    <p class="muted small ladder-note">Стоп на всю позицию и часть на первом тейке. На первом тейке Totum включает стоп в плюсе и ведёт его за ценой. Остаток закрывает второй тейк. Вкладку можно закрыть.</p>
     <div class="rr-chips" id="dlgFrac"><span>Доля первого тейка</span><button data-frac="0.25" type="button">25%</button><button data-frac="0.5" class="on" type="button">50%</button><button data-frac="0.75" type="button">75%</button></div>
     <label class="inp"><span>Стоп в плюсе</span><input id="dlgP" type="number" inputmode="decimal" step="any" placeholder="цена"><em class="u">USDC</em></label>
     <label class="inp"><span>Второй тейк</span><input id="dlgTp2" type="number" inputmode="decimal" step="any" placeholder="цена"><em class="u">USDC</em></label>
     <p class="tpsl-hint" id="dlgLadderLive"></p>
   </div>
-  <p class="muted small" id="tpslNote">Сработают по рынку на весь размер позиции. PnL — с учётом комиссии Totum за вход и выход. Линии TP/SL можно перетаскивать прямо на графике.</p>
+  <p class="muted small" id="tpslNote" hidden></p>
   <div class="row"><button id="tpslCancel" class="btn ghost grow" type="button">Отмена</button><button id="tpslGo" class="btn grow" type="button">Сохранить</button></div>
 </dialog>
 <dialog id="confirmDialog" class="sheet-dlg">
@@ -1036,6 +1034,25 @@
   <div class="row"><button id="cashClose" class="btn ghost grow" type="button">Закрыть</button></div>
   </div>
 </dialog>
+<dialog id="ordDocs" class="sheet-dlg">
+  <div class="dlg-body">
+    <h2>Инструменты</h2>
+    <div class="docs-list">
+      <div><b>Маркет</b><span>Сделка сразу по цене стакана. Проскальзывание ограничивает, насколько цена может уйти.</span></div>
+      <div><b>Лимит</b><span>Заявка встаёт в стакан по вашей цене и ждёт. Исполняется, только если цена дойдёт.</span></div>
+      <div><b>Кросс и изолированная</b><span>Кросс — одна маржа на все позиции. Изолированная — маржа только этой позиции.</span></div>
+      <div><b>TWAP</b><span>Сумма уходит кусками по рынку, пауза от 3 секунд. Пока шаг короче 30 секунд, вкладку не закрывать. От 5 минут заявку можно отдать бирже и закрыть вкладку. Тейк и стоп на этот режим не ставятся.</span></div>
+      <div><b>Айсберг</b><span>В стакане виден только один кусок. Съели — встаёт следующий, полный размер туда не попадает. Вкладку не закрывать. Тейк и стоп на этот режим не ставятся.</span></div>
+      <div><b>ТП / СЛ</b><span>Закрывают позицию по рынку. Линии можно перетащить на графике. PnL считается с комиссией Totum за вход и выход.</span></div>
+      <div><b>Лимит Про</b><span>Сразу стоят стоп на всю позицию и первый тейк на часть. На первом тейке стоп переносится в плюс и идёт за ценой, назад не опускается. Остаток закрывает второй тейк. Это ордера биржи, вкладку можно закрыть.</span></div>
+      <div><b>Хедж</b><span>Покупается спот и открывается шорт того же размера. Если фандинг положительный, его получает шорт. Две рыночные сделки.</span></div>
+      <div><b>Скальпинг-стакан</b><span>Лестница цен. Клик по уровню — заявка.</span></div>
+      <div><b>Сканер фандинга</b><span>Ставки фандинга по биржам и связки, где ставка выше.</span></div>
+      <div><b>Арбитраж</b><span>Разница цены одной монеты на разных биржах.</span></div>
+    </div>
+    <button id="ordDocsClose" class="btn ghost wide-btn" type="button">Закрыть</button>
+  </div>
+</dialog>
 <dialog id="walletPicker">
   <h2>Выберите кошелёк</h2>
   <div id="walletList" class="wallet-list"></div>
@@ -1052,7 +1069,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 <script src="close-sound.js?v=1796302000"></script>
 <script type="module" src="app.js?v=1796768000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
-<script type="module" src="twap.js?v=1796323000"></script>
+<script type="module" src="twap.js?v=1796769000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
 <script type="module" src="carry.js?v=1794152000"></script>
 <script src="vendor/qrcode.js?v=1796292000"></script>
