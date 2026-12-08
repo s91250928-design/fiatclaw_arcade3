@@ -72,6 +72,7 @@ function openTonWallets() {
   if (reopenFund) fundDlg.close();
   tonui.openModal();
 }
+window.totumOpenTon = openTonWallets;
 
 document.getElementById("fundTon")?.addEventListener("click", () => {
   if (tonAddr) { tonui.disconnect(); setTon(null); return; }
