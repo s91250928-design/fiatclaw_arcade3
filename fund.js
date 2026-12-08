@@ -10,6 +10,16 @@ const tonui = new TonConnectUI({
   manifestUrl: location.origin + "/api/ton-manifest",
   language: "ru",
 });
+{
+  const link = tonui.connector;
+  const connect = link.connect.bind(link);
+  link.connect = async (wallet, options) => {
+    if (link.connected) {
+      try { await tonui.disconnect(); } catch { /* старая сессия мешает новой */ }
+    }
+    return connect(wallet, options);
+  };
+}
 let fundAsset = "gram";
 let fundLeg = null;
 let fundMode = "wallet";
@@ -67,10 +77,11 @@ tonui.onModalStateChange((state) => {
   fundDescribe();
 });
 
-function openTonWallets() {
+async function openTonWallets() {
   reopenFund = !!(fundDlg && fundDlg.open);
   if (reopenFund) fundDlg.close();
-  tonui.openModal();
+  try { if (tonui.connected) await tonui.disconnect(); } catch { /* нет сессии */ }
+  await tonui.openModal();
 }
 window.totumOpenTon = openTonWallets;
 
