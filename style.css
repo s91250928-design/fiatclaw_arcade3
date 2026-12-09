@@ -657,10 +657,26 @@ dialog.page-dlg{background:var(--bg)}
 .pg-tabs button.on{background:var(--accent);color:#fff}
 .pg-filters{padding:10px 12px 4px}
 .pg-filters button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
-.op-list{padding:4px 12px 16px;display:flex;flex-direction:column;gap:10px}
-.op-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative;overflow:hidden}
-.op-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line)}
-.op-card.win::before{background:var(--buy)} .op-card.loss::before{background:var(--sell)}
+.op-list{padding:4px 12px 16px;display:flex;flex-direction:column;gap:8px}
+.hx{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 12px 10px;display:flex;flex-direction:column;gap:10px}
+.hx header{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.hx .coin-ic{width:22px;height:22px;margin-top:1px;flex:none;font-size:11px}
+.hx-id{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;min-width:0;flex:1}
+.hx-id .pair{font-size:14px;font-weight:700;letter-spacing:-.02em}
+.hx-id .tag{margin:0;font-weight:700}
+.hx .tag.pos{color:var(--buy)}
+.hx .tag.neg{color:var(--sell)}
+.hx-id small{flex-basis:100%;color:var(--muted);font-size:11px;font-weight:500;font-variant-numeric:tabular-nums}
+.hx-pnl{text-align:right;line-height:1.15;flex:none}
+.hx-pnl b{display:block;font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hx-pnl small{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.hx-pnl.pos b,.hx-pnl.pos small{color:var(--buy)}
+.hx-pnl.neg b,.hx-pnl.neg small{color:var(--sell)}
+.hx .op-grid{padding:0}
+.hx-share{display:grid;place-items:center;width:26px;height:26px;margin-top:-2px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted);flex:none}
+.hx-share:hover{color:var(--text);background:var(--panel2)}
+.hx-share svg{width:14px;height:14px}
+.op-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 .op-card header{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;min-width:0}
 .op-card header .coin-ic{width:26px;height:26px;font-size:12px}
 .op-card header b.pair{font-size:14px}
@@ -670,7 +686,7 @@ dialog.page-dlg{background:var(--bg)}
 .op-hero .lbl{color:var(--muted);font-size:11px;margin-bottom:2px}
 .op-hero .val{font-family:"Manrope",var(--font);font-weight:700;font-size:22px;letter-spacing:-.01em;line-height:1.1}
 .op-hero .pctv{font-family:"Manrope",var(--font);font-weight:700;font-size:14px;text-align:right}
-.op-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;padding:10px 0 2px;border-top:1px dashed var(--line)}
+.op-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;padding:2px 0 0}
 .op-grid div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .op-grid span{color:var(--muted);font-size:11px}
 .op-grid b{font-family:var(--mono);font-weight:500;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -686,34 +702,6 @@ dialog.page-dlg{background:var(--bg)}
 .op-sum b{font-family:"Manrope",var(--font);font-weight:700;font-size:16px}
 .op-empty{text-align:center;color:var(--muted);padding:40px 12px}
 .op-empty svg{width:42px;height:42px;opacity:.5;display:block;margin:0 auto 8px}
-.op-list:has(.ph){gap:0;padding-top:2px}
-.ph{display:flex;flex-direction:column;gap:8px;padding:13px 2px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0}
-.ph-top{display:flex;align-items:center;gap:8px;min-width:0}
-.ph-top .coin-ic{width:22px;height:22px;font-size:11px;flex:none}
-.ph-id{display:flex;align-items:baseline;gap:8px;min-width:0}
-.ph-id b{font-size:14px;font-weight:700;letter-spacing:-.02em}
-.ph-side{font-size:11px;font-weight:700;letter-spacing:.01em}
-.ph-side.l{color:var(--buy)}
-.ph-side.s{color:var(--sell)}
-.ph time{margin-left:auto;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ph-share{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);flex:none}
-.ph-share:hover{color:var(--text);background:var(--panel2)}
-.ph-share svg{width:15px;height:15px}
-.ph-main{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
-.ph-route{display:flex;align-items:center;gap:10px;min-width:0}
-.ph-route span{display:flex;flex-direction:column;gap:1px;min-width:0}
-.ph-route i{font-style:normal;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-.ph-route b{font-family:var(--mono);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
-.ph-route em{width:22px;height:1px;background:var(--line);position:relative;flex:none;margin-bottom:6px}
-.ph-route em::after{content:"";position:absolute;right:-1px;top:-3px;border:3px solid transparent;border-left:5px solid var(--muted)}
-.ph-res{text-align:right;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
-.ph-res b{font-family:var(--mono);font-weight:700;font-size:16px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.ph-res small{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
-.ph-res.pos b,.ph-res.pos small{color:var(--buy)}
-.ph-res.neg b,.ph-res.neg small{color:var(--sell)}
-.ph-meta{display:flex;flex-wrap:wrap;gap:3px 14px;color:var(--muted);font-size:11px}
-.ph-meta .pos{color:var(--buy)}
-.ph-meta .neg{color:var(--sell)}
 @media (max-width:600px){.op-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Ожидающие TP/SL лимитного ордера */
