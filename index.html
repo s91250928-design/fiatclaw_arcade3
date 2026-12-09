@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1796769000">
+<link rel="stylesheet" href="style.css?v=1796772000">
 <link rel="modulepreload" href="app.js?v=1796281000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
@@ -1034,25 +1034,16 @@
   <div class="row"><button id="cashClose" class="btn ghost grow" type="button">Закрыть</button></div>
   </div>
 </dialog>
-<dialog id="ordDocs" class="sheet-dlg">
-  <div class="dlg-body">
-    <h2>Инструменты</h2>
-    <div class="docs-list">
-      <div><b>Маркет</b><span>Сделка сразу по цене стакана. Проскальзывание ограничивает, насколько цена может уйти.</span></div>
-      <div><b>Лимит</b><span>Заявка встаёт в стакан по вашей цене и ждёт. Исполняется, только если цена дойдёт.</span></div>
-      <div><b>Кросс и изолированная</b><span>Кросс — одна маржа на все позиции. Изолированная — маржа только этой позиции.</span></div>
-      <div><b>TWAP</b><span>Сумма уходит кусками по рынку, пауза от 3 секунд. Пока шаг короче 30 секунд, вкладку не закрывать. От 5 минут заявку можно отдать бирже и закрыть вкладку. Тейк и стоп на этот режим не ставятся.</span></div>
-      <div><b>Айсберг</b><span>В стакане виден только один кусок. Съели — встаёт следующий, полный размер туда не попадает. Вкладку не закрывать. Тейк и стоп на этот режим не ставятся.</span></div>
-      <div><b>ТП / СЛ</b><span>Закрывают позицию по рынку. Линии можно перетащить на графике. PnL считается с комиссией Totum за вход и выход.</span></div>
-      <div><b>Лимит Про</b><span>Сразу стоят стоп на всю позицию и первый тейк на часть. На первом тейке стоп переносится в плюс и идёт за ценой, назад не опускается. Остаток закрывает второй тейк. Это ордера биржи, вкладку можно закрыть.</span></div>
-      <div><b>Хедж</b><span>Покупается спот и открывается шорт того же размера. Если фандинг положительный, его получает шорт. Две рыночные сделки.</span></div>
-      <div><b>Скальпинг-стакан</b><span>Лестница цен. Клик по уровню — заявка.</span></div>
-      <div><b>Сканер фандинга</b><span>Ставки фандинга по биржам и связки, где ставка выше.</span></div>
-      <div><b>Арбитраж</b><span>Разница цены одной монеты на разных биржах.</span></div>
-    </div>
-    <button id="ordDocsClose" class="btn ghost wide-btn" type="button">Закрыть</button>
+<div id="tipTour" class="tip-tour" hidden>
+  <b id="tipTitle"></b>
+  <p id="tipText"></p>
+  <div class="tip-foot">
+    <span id="tipPage"></span>
+    <button id="tipPrev" type="button" aria-label="Назад">←</button>
+    <button id="tipNext" type="button" aria-label="Дальше">→</button>
+    <button id="tipX" type="button" aria-label="Закрыть">✕</button>
   </div>
-</dialog>
+</div>
 <dialog id="walletPicker">
   <h2>Выберите кошелёк</h2>
   <div id="walletList" class="wallet-list"></div>
@@ -1069,7 +1060,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 <script src="close-sound.js?v=1796302000"></script>
 <script type="module" src="app.js?v=1796768000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
-<script type="module" src="twap.js?v=1796769000"></script>
+<script type="module" src="twap.js?v=1796772000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
 <script type="module" src="carry.js?v=1794152000"></script>
 <script src="vendor/qrcode.js?v=1796292000"></script>

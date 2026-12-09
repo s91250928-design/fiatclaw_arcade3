@@ -201,10 +201,14 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 #orderPanel > .ot-tabs .ord-docs-btn{grid-column:1 / -1;justify-self:end;width:18px;height:18px;min-height:0;margin:0!important;padding:0!important;border-radius:50%!important;background:transparent!important;border:1px solid var(--line)!important;color:var(--muted)!important;box-shadow:none!important;font:700 11px/16px var(--font)}
 #orderPanel > .ot-tabs .ord-docs-btn:hover{color:var(--text)!important;border-color:var(--text)!important}
 #tpslNote{display:none!important}
-.docs-list{display:flex;flex-direction:column;gap:10px;margin:4px 0 14px}
-.docs-list div{display:flex;flex-direction:column;gap:2px}
-.docs-list b{font-size:13px}
-.docs-list span{color:var(--muted);font-size:12px;line-height:1.4}
+.tip-tour{position:fixed;z-index:40;width:min(220px,calc(100vw - 24px));padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.38)}
+.tip-tour[hidden]{display:none!important}
+.tip-tour b{display:block;font-size:13px;margin:0 0 4px}
+.tip-tour p{margin:0;color:var(--muted);font-size:12px;line-height:1.35}
+.tip-foot{display:flex;align-items:center;gap:4px;margin-top:8px}
+.tip-foot span{margin-right:auto;font:600 11px var(--mono);color:var(--muted)}
+.tip-foot button{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--text);padding:0;font-size:13px;line-height:20px}
+.tip-foot button:hover{border-color:var(--text)}
 #closeTabs button:focus,#closeTabs button:focus-visible{outline:none}
 
 /* Ползунок с шагами 0/25/50/75/100 */

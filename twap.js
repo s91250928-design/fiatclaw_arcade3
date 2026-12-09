@@ -382,9 +382,80 @@ function boot() {
     }, 0);
   });
   paint();
-  const docs = el("ordDocs");
-  el("ordDocsBtn")?.addEventListener("click", (e) => { e.stopPropagation(); docs?.showModal(); });
-  el("ordDocsClose")?.addEventListener("click", () => docs?.close());
+  const steps = [
+    { sel: '[data-ot="market"]', title: "Маркет", text: "Сразу покупает или продаёт по текущей цене." },
+    { sel: '[data-ot="limit"]', title: "Лимит", text: "Ждёт вашу цену. Сделка будет, только когда цена дойдёт." },
+    { sel: "#marginBtn", title: "Маржа", text: "Кросс — одна маржа на все сделки. Изолированная — только на эту." },
+    { sel: '[data-ot="twap"]', title: "TWAP", text: "Сумма уходит частями, с паузой. Короткую паузу не закрывайте." },
+    { sel: '[data-ot="ice"]', title: "Айсберг", text: "В стакане виден один кусок. Его съели — появляется следующий." },
+    { sel: "#tpslToggle", title: "Тейк и стоп", text: "Сами закрывают сделку. Линии можно двигать на графике." },
+    { sel: "#ladderToggle", title: "Лимит Про", text: "Часть закрывается в плюс, стоп подтягивается за ценой." },
+    { sel: "#carryToggle", title: "Хедж", text: "Покупка спота и шорт того же размера. Фандинг получает шорт." },
+    { sel: '[data-cp="scalp"]', title: "Скальпинг", text: "Лестница цен. Нажал уровень — ушла заявка." },
+    { sel: '[data-cp="tools"]', title: "Фандинг", text: "Где ставка выше. Сразу по нескольким биржам." },
+    { sel: '[data-cp="tools"]', title: "Арбитраж", text: "Одна монета, разные цены на биржах." },
+  ];
+  let step = 0;
+  const tip = el("tipTour");
+  function boxOf(sel) {
+    const node = document.querySelector(sel);
+    if (!node || node.closest("[hidden]")) return null;
+    const r = node.getBoundingClientRect();
+    return r.width > 4 && r.height > 4 ? r : null;
+  }
+  function hits(a, b) {
+    return b && !(a.r <= b.left + 2 || a.l >= b.right - 2 || a.b <= b.top + 2 || a.t >= b.bottom - 2);
+  }
+  function park(i) {
+    const w = tip.offsetWidth || 220;
+    const h = tip.offsetHeight || 96;
+    const book = boxOf(".side");
+    const chart = document.getElementById("paneChart")?.getBoundingClientRect();
+    const order = document.getElementById("orderPanel")?.getBoundingClientRect();
+    const near = boxOf(steps[i].sel);
+    const spots = [];
+    if (order && order.width > w + 16 && near && near.left >= order.left - 8) {
+      let y = near.bottom + 8 + (i % 3) * 28;
+      if (y + h > window.innerHeight - 8) y = Math.max(8, near.top - h - 8 - (i % 2) * 24);
+      y = Math.max(8, Math.min(y, window.innerHeight - h - 8));
+      let x = order.left + 12 + (i % 2) * 36;
+      if (x + w > order.right - 8) x = Math.max(order.left + 8, order.right - w - 8);
+      spots.push({ l: x, t: y });
+    }
+    if (chart && chart.width > w + 20) {
+      const ys = [chart.top + 46, chart.top + Math.max(46, chart.height * 0.4), Math.max(chart.top + 46, chart.bottom - h - 14)];
+      const xs = [chart.left + 14, Math.max(chart.left + 14, chart.right - w - 14)];
+      spots.push({ l: xs[i % 2], t: ys[i % 3] });
+      spots.push({ l: xs[(i + 1) % 2], t: ys[(i + 2) % 3] });
+    }
+    for (const s of spots) {
+      const box = { l: s.l, t: s.t, r: s.l + w, b: s.t + h };
+      if (hits(box, book)) continue;
+      if (box.l < 8 || box.t < 8 || box.r > window.innerWidth - 8) continue;
+      return s;
+    }
+    return chart ? { l: chart.left + 14, t: chart.top + 46 } : { l: 12, t: 72 };
+  }
+  function showTip(n) {
+    step = (n + steps.length) % steps.length;
+    const s = steps[step];
+    el("tipTitle").textContent = s.title;
+    el("tipText").textContent = s.text;
+    el("tipPage").textContent = `${step + 1} из ${steps.length}`;
+    el("tipPrev").hidden = step === 0;
+    el("tipNext").hidden = step === steps.length - 1;
+    tip.hidden = false;
+    tip.style.visibility = "hidden";
+    const pos = park(step);
+    tip.style.left = `${pos.l}px`;
+    tip.style.top = `${pos.t}px`;
+    tip.style.visibility = "";
+  }
+  el("ordDocsBtn")?.addEventListener("click", (e) => { e.stopPropagation(); showTip(0); });
+  el("tipNext")?.addEventListener("click", () => showTip(step + 1));
+  el("tipPrev")?.addEventListener("click", () => showTip(step - 1));
+  el("tipX")?.addEventListener("click", () => { tip.hidden = true; });
+  window.addEventListener("resize", () => { if (!tip.hidden) showTip(step); });
 }
 
 if (typeof document !== "undefined") {
