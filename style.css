@@ -198,6 +198,10 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 #orderPanel > .ot-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
 #orderPanel > .ot-tabs button{margin:0!important;padding:8px 4px!important;border-radius:8px!important;background:var(--panel2)!important;border:1px solid var(--line)!important;text-align:center;box-shadow:none!important}
 #orderPanel > .ot-tabs button.on{color:var(--accent)!important;border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 14%,var(--panel))!important}
+.hov-tip{position:fixed;z-index:90;max-width:280px;padding:10px 12px;border-radius:8px;background:#2b313c;color:#e6e8ee;font-size:12px;line-height:1.4;box-shadow:0 10px 28px rgba(0,0,0,.4);pointer-events:none}
+.ord-kinds{display:flex;gap:4px;flex-wrap:wrap;padding:8px 10px 2px}
+.ord-kinds button{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:5px 8px;border-radius:6px}
+.ord-kinds button.on{color:var(--text);background:var(--panel2)}
 #tpslNote{display:none!important}
 .tip-tour{position:fixed;z-index:40;width:min(220px,calc(100vw - 24px));padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.38)}
 .tip-tour[hidden]{display:none!important}

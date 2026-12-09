@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1796779000">
+<link rel="stylesheet" href="style.css?v=1796781000">
 <link rel="modulepreload" href="app.js?v=1796281000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
@@ -463,7 +463,7 @@
       <div id="chartEmpty" class="chart-empty" hidden>Торгов сейчас нет</div><div id="chartLoader" class="chart-loader" aria-label="Загрузка графика"><div class="logo-anim"><div class="spin-logo"></div></div></div>
     </div>
     <div class="cp-pane" id="paneScalp"></div>
-    <div class="cp-pane" id="paneTools"><div class="tl-tabs" id="tlTabs"><button type="button" data-tl="funding" class="on">Сканер фандинга</button><button type="button" data-tl="arb">Арбитраж фьючерсов</button><button type="button" data-exec="twap">TWAP</button><button type="button" data-exec="ice">Iceberg</button></div><div id="execPane" class="exec-pane" hidden><h3 id="execTitle">TWAP</h3><p class="muted small" id="execNote" hidden></p><div class="exec-grid"><label>Сумма, USDC<input id="execSum" type="number" inputmode="decimal" min="20" step="any" value="200"></label><label>Кусок, USDC<input id="execChunk" type="number" inputmode="decimal" min="10" step="any" value="50"></label><label id="execEveryLab">Пауза, сек<input id="execEvery" type="number" inputmode="numeric" min="3" max="120" step="1" value="3"></label><label id="execPxLab" hidden>Лимитная цена<input id="execPx" type="number" inputmode="decimal" step="any" placeholder="цена"></label></div><p class="tpsl-hint" id="execLive"></p><div class="exec-go"><button id="execLong" class="btn buy" type="button">Long</button><button id="execShort" class="btn sell" type="button">Short</button><button id="execStop" class="btn ghost" type="button" hidden>Остановить</button></div></div><div id="tlBody"></div></div>
+    <div class="cp-pane" id="paneTools"><div class="tl-tabs" id="tlTabs"><button type="button" data-tl="funding" class="on">Сканер фандинга</button><button type="button" data-tl="arb">Арбитраж фьючерсов</button></div><div id="execPane" class="exec-pane" hidden><h3 id="execTitle">TWAP</h3><p class="muted small" id="execNote" hidden></p><div class="exec-grid"><label>Сумма, USDC<input id="execSum" type="number" inputmode="decimal" min="20" step="any" value="200"></label><label>Кусок, USDC<input id="execChunk" type="number" inputmode="decimal" min="10" step="any" value="50"></label><label id="execEveryLab">Пауза, сек<input id="execEvery" type="number" inputmode="numeric" min="3" max="120" step="1" value="3"></label><label id="execPxLab" hidden>Лимитная цена<input id="execPx" type="number" inputmode="decimal" step="any" placeholder="цена"></label></div><p class="tpsl-hint" id="execLive"></p><div class="exec-go"><button id="execLong" class="btn buy" type="button">Long</button><button id="execShort" class="btn sell" type="button">Short</button><button id="execStop" class="btn ghost" type="button" hidden>Остановить</button></div></div><div id="tlBody"></div></div>
     <div class="cp-pane" id="paneInfo"><div class="inf-tabs" id="infTabs"></div><div id="infoBody"></div></div>
     <div class="cp-pane" id="paneFeed">
       <div class="feed-me" id="feedMe"></div>
@@ -540,8 +540,10 @@
       <button data-sside="sell" class="s" type="button">Продать</button>
     </div>
     <div class="ot-tabs">
-      <button data-ot="limit" type="button">Limit</button>
-      <button data-ot="market" class="on" type="button">Market</button>
+      <button data-ot="limit" type="button" data-tip="Ждёт вашу цену. Сделка будет, только когда цена дойдёт.">Limit</button>
+      <button data-ot="market" class="on" type="button" data-tip="Сразу покупает или продаёт по текущей цене.">Market</button>
+    </div>
+    <div hidden>
       <button data-ot="twap" type="button">TWAP</button>
       <button data-ot="ice" type="button">Iceberg</button>
     </div>
@@ -586,11 +588,13 @@
       <button data-slip="0.001" type="button">0,1%</button><button data-slip="0.005" type="button">0,5%</button><button data-slip="0.01" type="button">1%</button><button data-slip="0.03" type="button">3%</button>
       <label class="inp mini-inp"><input id="slipCustom" type="number" inputmode="decimal" step="0.1" min="0.05" max="10" placeholder="своё"><em>%</em></label>
     </div>
-    <label class="chk perp-only" id="carryToggle" hidden><input type="checkbox" id="carryOn"><span class="box"></span> Хедж позиция</label>
+    <label class="chk perp-only" id="carryToggle" hidden data-tip="Покупка спота и шорт того же размера. Фандинг получает шорт."><input type="checkbox" id="carryOn"><span class="box"></span> Хедж позиция</label>
+    <label class="chk" id="iceToggle" data-tip="В стакане виден только один кусок. Его съели — появляется следующий. Скрытая сумма всё равно платит комиссию тейкера."><input type="checkbox" id="iceOn"><span class="box"></span> Iceberg</label>
+    <label class="chk" id="twapToggle" data-tip="Сумма уходит частями, с паузой. Короткую паузу не закрывайте."><input type="checkbox" id="twapOn"><span class="box"></span> TWAP</label>
     <div id="carryBox" hidden>
       <p class="tpsl-hint" id="carryLive"></p>
     </div>
-    <label class="chk perp-only" id="tpslToggle"><input type="checkbox" id="tpslOn"><span class="box"></span> ТП / СЛ</label>
+    <label class="chk perp-only" id="tpslToggle" data-tip="Сами закрывают сделку. Линии можно двигать на графике."><input type="checkbox" id="tpslOn"><span class="box"></span> ТП / СЛ</label>
     <div id="tpslRow" class="tpsl perp-only" hidden>
       <div class="risk-box">
         <label class="chk" title="Укажите, сколько готовы потерять, и поставьте стоп — размер позиции посчитается сам"><input type="checkbox" id="riskOn"><span class="box"></span> Размер от риска</label>
@@ -606,7 +610,7 @@
       <p class="tpsl-hint" id="tpHint"></p>
       <label class="inp"><span>Стоп-лосс</span><input id="sl" type="number" inputmode="decimal" step="any" placeholder="цена"><button class="inp-btn pick" data-pick="sl" type="button" title="Взять цену с графика">⌖</button><em class="u">USDC</em></label>
       <p class="tpsl-hint" id="slHint"></p>
-      <label class="chk" id="ladderToggle" title="Стоп, два тейка и стоп в плюсе"><input type="checkbox" id="ladderOn"><span class="box"></span> Limit Pro</label>
+      <label class="chk" id="ladderToggle" data-tip="Часть закрывается в плюс, стоп подтягивается за ценой."><input type="checkbox" id="ladderOn"><span class="box"></span> Limit Pro</label>
       <div id="ladderBox" hidden>
         <div class="rr-chips" id="ladderFrac"><span>Доля первого тейка</span><button data-frac="0.25" type="button">25%</button><button data-frac="0.5" class="on" type="button">50%</button><button data-frac="0.75" type="button">75%</button></div>
         <label class="inp"><span>Стоп в плюсе</span><input id="ladP" type="number" inputmode="decimal" step="any" placeholder="цена"><button class="inp-btn pick" data-pick="ladP" type="button" title="Взять цену с графика">⌖</button><em class="u">USDC</em></label>
@@ -649,7 +653,6 @@
       <button id="btnCloseAll" class="btn ghost small" type="button" title="Закрыть все позиции по рынку">Закрыть всё</button>
       <button id="btnCalendar" class="icon-btn2" type="button" title="Календарь PnL" aria-label="Календарь PnL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
       <button id="btnOrdersInfo" class="icon-btn2" type="button" title="Ордера: история позиций, ордеров и фандинга" aria-label="История ордеров"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></button>
-      <button id="ordDocsBtn" class="icon-btn2" type="button" title="Справка" aria-label="Справка по инструментам">i</button>
     </div>
     <div data-b-pane="pos">
       <div class="table-wrap desk-only"><table>
@@ -658,7 +661,15 @@
       </table></div>
       <div id="posCards" class="pos-cards"><p class="muted small pad">Подключите кошелёк</p></div>
     </div>
-    <div class="table-wrap" data-b-pane="ord" hidden><table>
+    <div class="table-wrap" data-b-pane="ord" hidden>
+      <div class="ord-kinds" id="ordKinds">
+        <button type="button" data-ok="all" class="on">Все</button>
+        <button type="button" data-ok="limit">Limit</button>
+        <button type="button" data-ok="cond">Условный</button>
+        <button type="button" data-ok="twap">TWAP</button>
+        <button type="button" data-ok="ice">Iceberg</button>
+      </div>
+      <table>
       <thead><tr><th>Пара</th><th>Тип</th><th>Сторона</th><th>Цена</th><th>Размер</th><th>Исполнено</th><th></th></tr></thead>
       <tbody id="ordBody"><tr><td colspan="7" class="muted">—</td></tr></tbody>
     </table></div>
@@ -674,7 +685,7 @@
   <!-- Телефон: инструменты открываются здесь, под позициями -->
   <section class="m-tools" id="mTools" hidden>
     <header class="mt-head"><button type="button" class="mt-back" id="mtBack" hidden><svg viewBox="0 0 256 256" fill="currentColor"><path d="M160,48V208L80,128Z" opacity="0.2"/><path d="M163.06,40.61a8,8,0,0,0-8.72,1.73l-80,80a8,8,0,0,0,0,11.32l80,80A8,8,0,0,0,168,208V48A8,8,0,0,0,163.06,40.61ZM152,188.69,91.31,128,152,67.31Z"/></svg></button><b id="mtTitle">Инструменты</b><button type="button" class="mt-x" id="mtClose" aria-label="Закрыть"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M216,56V200a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40H200A16,16,0,0,1,216,56Z" opacity="0.2"/><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></header>
-    <div class="mt-cat" id="mtCat"><button type="button" class="mt-card" data-mtool="twap"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M216,64V192H40V64Z" opacity="0.2"/><path d="M224,48H32a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H224a8,8,0,0,0,8-8V56A8,8,0,0,0,224,48ZM40,64H216V192H40Zm32,96a8,8,0,0,0,8-8V104a8,8,0,0,0-16,0v48A8,8,0,0,0,72,160Zm40,0a8,8,0,0,0,8-8V88a8,8,0,0,0-16,0v64A8,8,0,0,0,112,160Zm40,0a8,8,0,0,0,8-8V120a8,8,0,0,0-16,0v32A8,8,0,0,0,152,160Zm40,0a8,8,0,0,0,8-8V72a8,8,0,0,0-16,0v80A8,8,0,0,0,192,160Z"/></svg></i><b>TWAP</b></button><button type="button" class="mt-card" data-mtool="ice"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M208,96v64H48V96Z" opacity="0.2"/><path d="M224,80H32a8,8,0,0,0-8,8v80a8,8,0,0,0,8,8H224a8,8,0,0,0,8-8V88A8,8,0,0,0,224,80Zm-8,80H40V96H216Zm-152-40a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H80A8,8,0,0,1,64,120Z"/></svg></i><b>Iceberg</b></button><button type="button" class="mt-card" data-mtool="scalp"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M96,240l16-80L48,136,160,16,144,96l64,24Z" opacity="0.2"/><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z"/></svg></i><b>Скальпинг-стакан</b></button><button type="button" class="mt-card" data-mtool="funding"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M95.8,56.2a28,28,0,1,1-39.6,0A28,28,0,0,1,95.8,56.2Zm104,104a28,28,0,1,0,0,39.6A28,28,0,0,0,199.8,160.2Z" opacity="0.2"/><path d="M205.66,61.64l-144,144a8,8,0,0,1-11.32-11.32l144-144a8,8,0,0,1,11.32,11.31ZM50.54,101.44a36,36,0,0,1,50.92-50.91h0a36,36,0,0,1-50.92,50.91ZM56,76A20,20,0,1,0,90.14,61.84h0A20,20,0,0,0,56,76ZM216,180a36,36,0,1,1-10.54-25.46h0A35.76,35.76,0,0,1,216,180Zm-16,0a20,20,0,1,0-5.86,14.14A19.87,19.87,0,0,0,200,180Z"/></svg></i><b>Сканер фандинга</b></button><button type="button" class="mt-card" data-mtool="arb"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M208,80v96H48V80Z" opacity="0.2"/><path d="M213.66,181.66l-32,32a8,8,0,0,1-11.32-11.32L188.69,184H48a8,8,0,0,1,0-16H188.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,213.66,181.66Zm-139.32-64a8,8,0,0,0,11.32-11.32L67.31,88H208a8,8,0,0,0,0-16H67.31L85.66,53.66A8,8,0,0,0,74.34,42.34l-32,32a8,8,0,0,0,0,11.32Z"/></svg></i><b>Арбитраж</b></button><button type="button" class="mt-card" data-mtool="feed"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M231.66,213.73a8,8,0,0,1-9.93,9.93L194,215.5A72.05,72.05,0,0,1,92.06,175.89h0c1.31.07,2.62.11,3.94.11a72,72,0,0,0,67.93-95.88h0A72,72,0,0,1,223.5,186Z" opacity="0.2"/><path d="M232.07,186.76a80,80,0,0,0-62.5-114.17A80,80,0,1,0,23.93,138.76l-7.27,24.71a16,16,0,0,0,19.87,19.87l24.71-7.27a80.39,80.39,0,0,0,25.18,7.35,80,80,0,0,0,108.34,40.65l24.71,7.27a16,16,0,0,0,19.87-19.86ZM62,159.5a8.28,8.28,0,0,0-2.26.32L32,168l8.17-27.76a8,8,0,0,0-.63-6,64,64,0,1,1,26.26,26.26A8,8,0,0,0,62,159.5Zm153.79,28.73L224,216l-27.76-8.17a8,8,0,0,0-6,.63,64.05,64.05,0,0,1-85.87-24.88A79.93,79.93,0,0,0,174.7,89.71a64,64,0,0,1,41.75,92.48A8,8,0,0,0,215.82,188.23Z"/></svg></i><b>Лента трейдеров</b></button><button type="button" class="mt-card" data-mtool="top"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M200,48v63.1c0,39.7-31.75,72.6-71.45,72.9A72,72,0,0,1,56,112V48Z" opacity="0.2"/><path d="M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8Zm144-8.9c0,35.52-29,64.64-64,64.9a64,64,0,0,1-64-64V56H192ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z"/></svg></i><b>Лучшие трейдеры</b></button><button type="button" class="mt-card" data-mtool="info"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"/><path d="M144,176a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176Zm88-48A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128ZM124,96a12,12,0,1,0-12-12A12,12,0,0,0,124,96Z"/></svg></i><b>Информация</b></button></div>
+    <div class="mt-cat" id="mtCat"><button type="button" class="mt-card" data-mtool="scalp"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M96,240l16-80L48,136,160,16,144,96l64,24Z" opacity="0.2"/><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z"/></svg></i><b>Скальпинг-стакан</b></button><button type="button" class="mt-card" data-mtool="funding"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M95.8,56.2a28,28,0,1,1-39.6,0A28,28,0,0,1,95.8,56.2Zm104,104a28,28,0,1,0,0,39.6A28,28,0,0,0,199.8,160.2Z" opacity="0.2"/><path d="M205.66,61.64l-144,144a8,8,0,0,1-11.32-11.32l144-144a8,8,0,0,1,11.32,11.31ZM50.54,101.44a36,36,0,0,1,50.92-50.91h0a36,36,0,0,1-50.92,50.91ZM56,76A20,20,0,1,0,90.14,61.84h0A20,20,0,0,0,56,76ZM216,180a36,36,0,1,1-10.54-25.46h0A35.76,35.76,0,0,1,216,180Zm-16,0a20,20,0,1,0-5.86,14.14A19.87,19.87,0,0,0,200,180Z"/></svg></i><b>Сканер фандинга</b></button><button type="button" class="mt-card" data-mtool="arb"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M208,80v96H48V80Z" opacity="0.2"/><path d="M213.66,181.66l-32,32a8,8,0,0,1-11.32-11.32L188.69,184H48a8,8,0,0,1,0-16H188.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,213.66,181.66Zm-139.32-64a8,8,0,0,0,11.32-11.32L67.31,88H208a8,8,0,0,0,0-16H67.31L85.66,53.66A8,8,0,0,0,74.34,42.34l-32,32a8,8,0,0,0,0,11.32Z"/></svg></i><b>Арбитраж</b></button><button type="button" class="mt-card" data-mtool="feed"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M231.66,213.73a8,8,0,0,1-9.93,9.93L194,215.5A72.05,72.05,0,0,1,92.06,175.89h0c1.31.07,2.62.11,3.94.11a72,72,0,0,0,67.93-95.88h0A72,72,0,0,1,223.5,186Z" opacity="0.2"/><path d="M232.07,186.76a80,80,0,0,0-62.5-114.17A80,80,0,1,0,23.93,138.76l-7.27,24.71a16,16,0,0,0,19.87,19.87l24.71-7.27a80.39,80.39,0,0,0,25.18,7.35,80,80,0,0,0,108.34,40.65l24.71,7.27a16,16,0,0,0,19.87-19.86ZM62,159.5a8.28,8.28,0,0,0-2.26.32L32,168l8.17-27.76a8,8,0,0,0-.63-6,64,64,0,1,1,26.26,26.26A8,8,0,0,0,62,159.5Zm153.79,28.73L224,216l-27.76-8.17a8,8,0,0,0-6,.63,64.05,64.05,0,0,1-85.87-24.88A79.93,79.93,0,0,0,174.7,89.71a64,64,0,0,1,41.75,92.48A8,8,0,0,0,215.82,188.23Z"/></svg></i><b>Лента трейдеров</b></button><button type="button" class="mt-card" data-mtool="top"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M200,48v63.1c0,39.7-31.75,72.6-71.45,72.9A72,72,0,0,1,56,112V48Z" opacity="0.2"/><path d="M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8Zm144-8.9c0,35.52-29,64.64-64,64.9a64,64,0,0,1-64-64V56H192ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z"/></svg></i><b>Лучшие трейдеры</b></button><button type="button" class="mt-card" data-mtool="info"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"/><path d="M144,176a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176Zm88-48A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128ZM124,96a12,12,0,1,0-12-12A12,12,0,0,0,124,96Z"/></svg></i><b>Информация</b></button></div>
     <div class="mt-host" id="mtHost"></div>
   </section>
 </main>
@@ -1026,16 +1037,6 @@
   <div class="row"><button id="cashClose" class="btn ghost grow" type="button">Закрыть</button></div>
   </div>
 </dialog>
-<div id="tipTour" class="tip-tour" hidden>
-  <b id="tipTitle"></b>
-  <p id="tipText"></p>
-  <div class="tip-foot">
-    <span id="tipPage"></span>
-    <button id="tipPrev" type="button" aria-label="Назад">←</button>
-    <button id="tipNext" type="button" aria-label="Дальше">→</button>
-    <button id="tipX" type="button" aria-label="Закрыть">✕</button>
-  </div>
-</div>
 <dialog id="walletPicker">
   <h2>Выберите кошелёк</h2>
   <div id="walletList" class="wallet-list"></div>
@@ -1050,9 +1051,9 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 </script>
 <script src="desk.js?v=1796068000"></script>
 <script src="close-sound.js?v=1796302000"></script>
-<script type="module" src="app.js?v=1796779000"></script>
+<script type="module" src="app.js?v=1796781000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
-<script type="module" src="twap.js?v=1796774000"></script>
+<script type="module" src="twap.js?v=1796781000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
 <script type="module" src="carry.js?v=1794152000"></script>
 <script src="vendor/qrcode.js?v=1796292000"></script>
