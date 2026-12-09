@@ -303,7 +303,7 @@ function boot() {
     el("execPane").hidden = false;
     document.querySelectorAll("#tlTabs [data-exec]").forEach(b => b.classList.toggle("on", b.dataset.exec === mode));
     const ice = mode === "ice";
-    el("execTitle").textContent = ice ? "Айсберг" : "TWAP";
+    el("execTitle").textContent = ice ? "Iceberg" : "TWAP";
     el("execNote").textContent = ice
       ? "В стакане виден только один кусок. Съели — встаёт следующий, полный размер туда не попадает. Вкладку не закрывайте."
       : "Сумма уходит кусками по рынку, пауза от 3 секунд. Вкладку не закрывайте: биржа сама так часто не режет.";
@@ -383,13 +383,13 @@ function boot() {
   });
   paint();
   const steps = [
-    { sel: '[data-ot="market"]', title: "Маркет", text: "Сразу покупает или продаёт по текущей цене." },
-    { sel: '[data-ot="limit"]', title: "Лимит", text: "Ждёт вашу цену. Сделка будет, только когда цена дойдёт." },
+    { sel: '[data-ot="market"]', title: "Market", text: "Сразу покупает или продаёт по текущей цене." },
+    { sel: '[data-ot="limit"]', title: "Limit", text: "Ждёт вашу цену. Сделка будет, только когда цена дойдёт." },
     { sel: "#marginBtn", title: "Маржа", text: "Кросс — одна маржа на все сделки. Изолированная — только на эту." },
     { sel: '[data-ot="twap"]', title: "TWAP", text: "Сумма уходит частями, с паузой. Короткую паузу не закрывайте." },
-    { sel: '[data-ot="ice"]', title: "Айсберг", text: "В стакане виден один кусок. Его съели — появляется следующий." },
+    { sel: '[data-ot="ice"]', title: "Iceberg", text: "В стакане виден один кусок. Его съели — появляется следующий." },
     { sel: "#tpslToggle", title: "Тейк и стоп", text: "Сами закрывают сделку. Линии можно двигать на графике." },
-    { sel: "#ladderToggle", title: "Лимит Про", text: "Часть закрывается в плюс, стоп подтягивается за ценой." },
+    { sel: "#ladderToggle", title: "Limit Pro", text: "Часть закрывается в плюс, стоп подтягивается за ценой." },
     { sel: "#carryToggle", title: "Хедж", text: "Покупка спота и шорт того же размера. Фандинг получает шорт." },
     { sel: '[data-cp="scalp"]', title: "Скальпинг", text: "Лестница цен. Нажал уровень — ушла заявка." },
     { sel: '[data-cp="tools"]', title: "Фандинг", text: "Где ставка выше. Сразу по нескольким биржам." },

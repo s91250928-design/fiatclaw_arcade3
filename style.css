@@ -20,8 +20,8 @@
   --toast:#161b22; --shadow:0 8px 28px rgba(0,0,0,.45);
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:500 13px/1.45 var(--font);font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
-button,select,input{font:inherit;color:inherit;touch-action:manipulation}
+html,body{margin:0;background:var(--bg);color:var(--text);font:500 13px/1.4 var(--mono);font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+button,select,input,textarea{font:inherit;color:inherit;touch-action:manipulation}
 button{cursor:pointer}
 a{color:var(--accent)}
 .muted{color:var(--muted)} .small{font-size:12px}
@@ -55,7 +55,7 @@ a{color:var(--accent)}
 body.connected #btnConnect{background:var(--panel2);color:var(--text);border:1px solid var(--line);font-family:var(--mono)}
 
 /* ---------- Раскладка как на CEX: график | стакан | ордер, снизу позиции ---------- */
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px 320px;grid-template-rows:520px auto;gap:1px;background:var(--line)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px 320px;grid-template-rows:minmax(640px,calc(100vh - 200px)) auto;gap:1px;background:var(--line)}
 .panel{background:var(--panel);min-width:0}
 #paneChart{grid-column:1;grid-row:1;display:flex;flex-direction:column}
 .side{grid-column:2;grid-row:1;display:flex;flex-direction:column;overflow:hidden}
@@ -71,8 +71,8 @@ body.connected #btnConnect{background:var(--panel2);color:var(--text);border:1px
 .side-tabs{display:flex;gap:2px;padding:6px 8px;border-bottom:1px solid var(--line)}
 .ob-head{display:grid;grid-template-columns:1fr 1fr 1fr;padding:6px 10px;color:var(--muted);font-size:11px}
 .ob-head span:not(:first-child){text-align:right}
-.ob{font-family:var(--mono);font-size:12px}
-.ob-row{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;padding:1px 10px;cursor:pointer}
+.ob{font-family:var(--mono);font-size:13px}
+.ob-row{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;padding:3px 12px;cursor:pointer}
 .ob-row span:not(:first-child){text-align:right}
 .ob-row:hover{background:var(--panel2)}
 .ob-row i{position:absolute;right:0;top:0;bottom:0;opacity:.14;pointer-events:none}
@@ -198,8 +198,6 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 #orderPanel > .ot-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
 #orderPanel > .ot-tabs button{margin:0!important;padding:8px 4px!important;border-radius:8px!important;background:var(--panel2)!important;border:1px solid var(--line)!important;text-align:center;box-shadow:none!important}
 #orderPanel > .ot-tabs button.on{color:var(--accent)!important;border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 14%,var(--panel))!important}
-#orderPanel > .ot-tabs .ord-docs-btn{grid-column:1 / -1;justify-self:end;width:18px;height:18px;min-height:0;margin:0!important;padding:0!important;border-radius:50%!important;background:transparent!important;border:1px solid var(--line)!important;color:var(--muted)!important;box-shadow:none!important;font:700 11px/16px var(--font)}
-#orderPanel > .ot-tabs .ord-docs-btn:hover{color:var(--text)!important;border-color:var(--text)!important}
 #tpslNote{display:none!important}
 .tip-tour{position:fixed;z-index:40;width:min(220px,calc(100vw - 24px));padding:10px 10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.38)}
 .tip-tour[hidden]{display:none!important}
@@ -524,8 +522,9 @@ dialog.page-dlg[open]{display:flex}
   body.chart-open #paneChart{display:flex}
   .cp-tabs{display:none}
   .side{grid-area:side;align-self:stretch;height:auto;min-height:0;max-height:none;overflow:hidden;contain:layout paint;background:var(--panel)}
-  #paneBook{flex:0 0 auto}
-  #paneBook .ob.asks,#paneBook .ob.bids{flex:0 0 auto;max-height:16em}
+  #paneBook{flex:1 1 auto;min-height:320px;display:flex;flex-direction:column}
+  #paneBook .ob.asks,#paneBook .ob.bids{flex:1 1 auto;max-height:none;min-height:9em;overflow:hidden}
+  #paneBook .ob.asks{justify-content:flex-end}
   .order{grid-area:order;align-self:stretch;padding:8px 6px 10px;gap:8px;background:var(--panel);border-left:1px solid var(--line)}
   .bottom{grid-area:bottom;min-height:0;border-top:1px solid var(--line)}
   .side-tabs{display:none}
@@ -534,7 +533,7 @@ dialog.page-dlg[open]{display:flex}
   .ob-modes{padding:6px 8px 0}
   .ob-head{grid-template-columns:1fr 1fr;padding:4px 8px}
   .ob-head span:nth-child(2),.ob-row span:nth-child(2){display:none}
-  .ob-row{grid-template-columns:1fr 1fr;padding:2px 8px;font-size:11.5px}
+  .ob-row{grid-template-columns:1fr 1fr;padding:4px 8px;font-size:13px}
   .ob-mid{padding:5px 8px;flex-direction:column;align-items:flex-start;gap:0}
   .ob-mid b{font-size:15px}
   .ob-ratio{padding:6px 8px;font-size:10px}
@@ -558,7 +557,7 @@ dialog.page-dlg[open]{display:flex}
   .range{touch-action:pan-x}
   .steps{touch-action:manipulation}
   .layout,.side,.order{overflow-anchor:none}
-  #paneBook .ob.asks{justify-content:flex-start}
+  #paneBook .ob.asks{justify-content:flex-end}
   .help{display:none}
   .setup{padding:8px}
   .consent{font-size:11px}
@@ -630,7 +629,7 @@ dialog.page-dlg[open]{display:flex}
    ============================================================ */
 .brand{gap:9px}
 .brand .logo{width:32px;height:32px;flex:none;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(56,189,248,.25))}
-.wordmark{font-family:"Unbounded",var(--font);font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--text);line-height:1}
+.wordmark{font-family:var(--mono);font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--text);line-height:1}
 @media (max-width:900px){.brand .logo{width:24px;height:24px}.wordmark{font-size:16px}}
 
 /* Загрузка: 3D-лента Мёбиуса вращается (36 кадров рендера), под ней мягкое свечение */
@@ -1598,7 +1597,7 @@ body.bx-on{overflow:hidden}
 .rw-ring .fg{stroke:url(#none);stroke:var(--accent);stroke-linecap:round;stroke-dasharray:var(--C);stroke-dashoffset:var(--C);animation:rw-ring 1.3s .15s cubic-bezier(.2,.8,.2,1) forwards;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 60%,transparent))}
 @keyframes rw-ring{to{stroke-dashoffset:var(--off)}}
 .rw-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.rw-ring>div b{font:800 17px "Manrope",var(--font)}
+.rw-ring>div b{font:700 16px/1 var(--mono)}
 .rw-ring>div small{font-size:10px;color:var(--muted)}
 .rw-nums{flex:1;display:grid;grid-template-columns:1fr;gap:6px}
 .rw-nums div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--panel2) 70%,transparent)}
