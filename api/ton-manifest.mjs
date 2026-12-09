@@ -396,9 +396,9 @@ export default async function handler(req, res) {
     if (body.action === "withdraw") {
       return send(res, 400, { ok: false, error: "Вывод через Symbiosis отключён. Выберите сеть в каталоге вывода, когда он откроется из новой кнопки." });
     }
-    if (body.action === "sell-quote") return send(res, 200, await quoteSell(body.amount));
+    if (body.action === "sell-quote") return send(res, 200, await quoteSell(body.amount, body.token));
     if (body.action === "sell-arm") {
-      return send(res, 200, await armSell({ user: String(body.user || "").toLowerCase(), amount: body.amount }));
+      return send(res, 200, await armSell({ user: String(body.user || "").toLowerCase(), amount: body.amount, token: body.token }));
     }
     if (body.action === "sell-step") return send(res, 200, await stepSell({ user: String(body.user || "").toLowerCase() }));
     if (body.action === "gram-in" || body.action === "gram-in-step") {

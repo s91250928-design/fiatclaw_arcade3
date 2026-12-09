@@ -59,7 +59,11 @@ function accountBook() {
 }
 
 function available() {
-  if (!pay.account) return gramBal;
+  if (!pay.account) {
+    const row = held.find((r) => r.address === pay.address || (pay.symbol === "GRAM" && r.symbol === "GRAM"));
+    if (row) return Number(row.amount) || 0;
+    return pay.symbol === "GRAM" ? gramBal : 0;
+  }
   const book = accountBook();
   if (!book) return null;
   return source === "spot" ? book.spot : book.perp;
@@ -157,8 +161,8 @@ async function sellSwap() {
     document.getElementById("btnConnect")?.click();
     return;
   }
-  if (!(have > 0) || !(Number(raw) > 0) || Number(raw) > have + 1e-8) { say("Нет GRAM в активах", true); return; }
-  let j = await api({ action: "sell-arm", user: addr, amount: raw });
+  if (!(have > 0) || !(Number(raw) > 0) || Number(raw) > have + 1e-8) { say(`Нет ${pay.symbol} в активах`, true); return; }
+  let j = await api({ action: "sell-arm", user: addr, amount: raw, token: pay.address || "" });
   for (let i = 0; i < 80; i++) {
     if (j.done) {
       say(j.step || `Готово: ${j.got} USDC на фьючерсах`);
@@ -276,9 +280,13 @@ function drawChart(points) {
   paintGramPrice(last);
 }
 
+function chartOf() {
+  return (!pay.account ? pay.address : recv.address) || GRAM;
+}
+
 async function loadChart() {
   try {
-    const j = await api({ action: "chart", address: recv.address || GRAM, days: tf });
+    const j = await api({ action: "chart", address: chartOf(), days: tf });
     drawChart(j.points || []);
   } catch {
     drawChart([]);
@@ -301,8 +309,14 @@ async function refresh() {
     return;
   }
   if (!pay.account) {
+    const known = catalog.find((a) => a.address === pay.address);
+    if (known?.price && Number(raw) > 0) {
+      const guess = Number(raw) * Number(known.price);
+      if (out) out.textContent = fmt(guess, 4);
+      if (box) box.textContent = `1 ${pay.symbol} ≈ ${fmt(known.price)} USDC`;
+    }
     try {
-      const j = await api({ action: "sell-quote", amount: raw });
+      const j = await api({ action: "sell-quote", amount: raw, token: pay.address || "" });
       if (out) out.textContent = j.receive;
       if (payUsd) {
         payUsd.dataset.usd = "1";
@@ -316,7 +330,7 @@ async function refresh() {
       if (box) {
         box.replaceChildren();
         for (const text of [
-          `1 GRAM ≈ ${fmt(j.rate)} USDC`,
+          `1 ${j.paySymbol || pay.symbol} ≈ ${fmt(j.rate)} USDC`,
           `минимум ${j.minReceive} USDC`,
           "без второго подтверждения",
         ]) {
@@ -326,7 +340,7 @@ async function refresh() {
         }
       }
     } catch (err) {
-      if (out) out.textContent = "—";
+      if (out && !known?.price) out.textContent = "—";
       if (box) box.textContent = err.message || "Курс не пришёл";
     }
     return;
@@ -381,6 +395,7 @@ function flip() {
   const input = document.getElementById("gramAmt");
   if (input && !(available() > 0)) input.value = "";
   say("");
+  loadChart();
   schedule();
 }
 
@@ -611,7 +626,8 @@ document.getElementById("tsSearch")?.addEventListener("input", (e) => {
 watchHoldings();
 
 api({ action: "assets" }).then((j) => {
-  const g = (j.assets || []).find((a) => a.symbol === "GRAM");
+  if (!catalog.length) catalog = j.assets || [];
+  const g = catalog.find((a) => a.symbol === "GRAM");
   if (g?.price) paintGramPrice(g.price);
 }).catch(() => {});
 paintIcons();
