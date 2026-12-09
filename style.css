@@ -659,17 +659,19 @@ dialog.page-dlg{background:var(--bg)}
 .pg-filters button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .op-list{padding:4px 12px 16px;display:flex;flex-direction:column;gap:8px}
 .hx{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 12px 10px;display:flex;flex-direction:column;gap:10px}
-.hx header{display:flex;align-items:flex-start;gap:8px;min-width:0}
-.hx .coin-ic{width:22px;height:22px;margin-top:1px;flex:none;font-size:11px}
-.hx-id{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;min-width:0;flex:1}
-.hx-id .pair{font-size:14px;font-weight:700;letter-spacing:-.02em}
-.hx-id .tag{margin:0;font-weight:700}
+.hx header{display:flex;align-items:center;gap:10px;min-width:0}
+.hx .coin-ic{width:18px;height:18px;flex:none;font-size:10px}
+.hx-id{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;flex:1}
+.hx-pnl + .hx-id{align-items:flex-end;text-align:right}
+.hx-name{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+.hx-id .pair{font-size:13px;font-weight:700;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hx-id .tag{margin:0;font-weight:700;flex:none}
 .hx .tag.pos{color:var(--buy)}
 .hx .tag.neg{color:var(--sell)}
-.hx-id small{flex-basis:100%;color:var(--muted);font-size:11px;font-weight:500;font-variant-numeric:tabular-nums}
-.hx-pnl{text-align:right;line-height:1.15;flex:none}
-.hx-pnl b{display:block;font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.hx-pnl small{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.hx-id small{color:var(--muted);font-size:11px;font-weight:500;font-variant-numeric:tabular-nums}
+.hx-pnl{text-align:left;line-height:1.05;flex:none}
+.hx-pnl b{display:block;font-family:var(--mono);font-weight:700;font-size:22px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hx-pnl small{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 .hx-pnl.pos b,.hx-pnl.pos small{color:var(--buy)}
 .hx-pnl.neg b,.hx-pnl.neg small{color:var(--sell)}
 .hx .op-grid{padding:0}
