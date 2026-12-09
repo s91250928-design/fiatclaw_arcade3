@@ -662,19 +662,21 @@ dialog.page-dlg{background:var(--bg)}
 .hx header{display:flex;align-items:center;gap:10px;min-width:0}
 .hx .coin-ic{width:18px;height:18px;flex:none;font-size:10px}
 .hx-id{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;flex:1}
-.hx-pnl + .hx-id{align-items:flex-end;text-align:right}
 .hx-name{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
-.hx-id .pair{font-size:13px;font-weight:700;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hx-id .pair{font-size:14px;font-weight:700;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hx-id .tag{margin:0;font-weight:700;flex:none}
 .hx .tag.pos{color:var(--buy)}
 .hx .tag.neg{color:var(--sell)}
 .hx-id small{color:var(--muted);font-size:11px;font-weight:500;font-variant-numeric:tabular-nums}
-.hx-pnl{text-align:left;line-height:1.05;flex:none}
-.hx-pnl b{display:block;font-family:var(--mono);font-weight:700;font-size:22px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.hx-pnl small{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.hx-pnl{text-align:right;line-height:1.1;flex:none;margin-left:auto}
+.hx-pnl b{display:block;font-family:var(--mono);font-weight:700;font-size:16px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hx-pnl small{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
 .hx-pnl.pos b,.hx-pnl.pos small{color:var(--buy)}
 .hx-pnl.neg b,.hx-pnl.neg small{color:var(--sell)}
-.hx .op-grid{padding:0}
+.hx .op-grid{display:flex;flex-direction:column;gap:7px;padding:8px 0 0;border-top:1px solid var(--line)}
+.hx .op-grid div{flex-direction:row;justify-content:space-between;align-items:baseline;gap:16px}
+.hx .op-grid span{font-size:12px}
+.hx .op-grid b{font-size:13px;font-weight:600;text-align:right}
 .hx-share{display:grid;place-items:center;width:26px;height:26px;margin-top:-2px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted);flex:none}
 .hx-share:hover{color:var(--text);background:var(--panel2)}
 .hx-share svg{width:14px;height:14px}
