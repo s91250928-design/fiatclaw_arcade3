@@ -686,6 +686,34 @@ dialog.page-dlg{background:var(--bg)}
 .op-sum b{font-family:"Manrope",var(--font);font-weight:700;font-size:16px}
 .op-empty{text-align:center;color:var(--muted);padding:40px 12px}
 .op-empty svg{width:42px;height:42px;opacity:.5;display:block;margin:0 auto 8px}
+.op-list:has(.ph){gap:0;padding-top:2px}
+.ph{display:flex;flex-direction:column;gap:8px;padding:13px 2px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0}
+.ph-top{display:flex;align-items:center;gap:8px;min-width:0}
+.ph-top .coin-ic{width:22px;height:22px;font-size:11px;flex:none}
+.ph-id{display:flex;align-items:baseline;gap:8px;min-width:0}
+.ph-id b{font-size:14px;font-weight:700;letter-spacing:-.02em}
+.ph-side{font-size:11px;font-weight:700;letter-spacing:.01em}
+.ph-side.l{color:var(--buy)}
+.ph-side.s{color:var(--sell)}
+.ph time{margin-left:auto;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ph-share{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);flex:none}
+.ph-share:hover{color:var(--text);background:var(--panel2)}
+.ph-share svg{width:15px;height:15px}
+.ph-main{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.ph-route{display:flex;align-items:center;gap:10px;min-width:0}
+.ph-route span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ph-route i{font-style:normal;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.ph-route b{font-family:var(--mono);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+.ph-route em{width:22px;height:1px;background:var(--line);position:relative;flex:none;margin-bottom:6px}
+.ph-route em::after{content:"";position:absolute;right:-1px;top:-3px;border:3px solid transparent;border-left:5px solid var(--muted)}
+.ph-res{text-align:right;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.ph-res b{font-family:var(--mono);font-weight:700;font-size:16px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ph-res small{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.ph-res.pos b,.ph-res.pos small{color:var(--buy)}
+.ph-res.neg b,.ph-res.neg small{color:var(--sell)}
+.ph-meta{display:flex;flex-wrap:wrap;gap:3px 14px;color:var(--muted);font-size:11px}
+.ph-meta .pos{color:var(--buy)}
+.ph-meta .neg{color:var(--sell)}
 @media (max-width:600px){.op-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Ожидающие TP/SL лимитного ордера */
