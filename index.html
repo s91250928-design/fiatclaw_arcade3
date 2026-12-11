@@ -9,7 +9,7 @@
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="style.css?v=1796786000">
-<link rel="modulepreload" href="app.js?v=1796786000">
+<link rel="modulepreload" href="app.js?v=1796788000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -132,7 +132,7 @@
       <div class="pu-cell pu-ping"><small>Задержка до Totum — у тебя сейчас</small><b><span id="puPing">—</span> мс</b><svg viewBox="0 0 160 34" preserveAspectRatio="none"><polyline id="puLine" points=""/></svg></div>
       <div class="pu-cell"><small>Сделка без окон кошелька</small><b class="pu-odo" data-odo="1">~1</b><span>секунда от клика до Totum</span></div>
       <div class="pu-cell"><small>Подпись кошельком</small><b class="pu-odo" data-odo="1">1</b><span>раз — и ключ работает 180 дней</span></div>
-      <div class="pu-cell pu-fee"><small>Низкие комиссии</small><b id="lnFee">0,07% / 0,04%</b><span>по рынку / лимитом · за комиссию копятся очки</span></div>
+      <div class="pu-cell pu-fee"><small>Низкие комиссии</small><b id="lnFee">0,065% / 0,035%</b><span>по рынку / лимитом · за комиссию копятся очки</span></div>
     </div>
   </section>
 
@@ -625,7 +625,7 @@
       <input type="checkbox" id="consent" checked hidden>
       <p class="setup-why">Кошелёк подключён. Подтвердите в нём <b>доступ к сделкам</b> — это один раз, дальше сделки без подписей.</p>
       <button id="btnEnable" class="btn wide-btn" disabled>Подтвердить в кошельке</button>
-      <p class="setup-terms">Продолжая, вы принимаете <a href="#" id="termsLink">условия и политику конфиденциальности</a>, включая комиссию Totum <b id="feeLabel"></b> с объёма сделки.</p>
+      <p class="setup-terms">Продолжая, вы принимаете <a href="#" id="termsLink">условия и политику конфиденциальности</a>, включая комиссию <b id="feeLabel"></b> с объёма сделки.</p>
       <p id="setupState" class="muted small"></p>
     </div>
     <button id="btnConnect2" class="btn wide-btn connect-cta">Подключить кошелёк</button>
@@ -725,7 +725,7 @@
   <h2>Условия использования Totum (черновик)</h2>
   <div class="small terms">
     <p>Totum — интерфейс для торговли на Hyperliquid. Мы не храним ваши средства и ключи от кошелька: деньги находятся на вашем счёте Hyperliquid.</p>
-    <p>За каждую сделку через Totum взимается комиссия интерфейса <b id="termsFee"></b> от объёма сделки, сверх комиссии Hyperliquid. Вы можете отозвать разрешение в любой момент.</p>
+    <p>Комиссия с объёма сделки — <b id="termsFee"></b>. Разрешение можно отозвать в любой момент.</p>
     <p>Ключ для сделок (агент) создаётся в вашем браузере, может только торговать и не может выводить средства.</p>
     <p>Торговля с плечом связана с высоким риском потери средств. Сервис доступен только там, где это разрешено законом и правилами Hyperliquid.</p>
     <p>Мы не собираем персональные данные, кроме публичного адреса кошелька, нужного для работы интерфейса.</p>
@@ -1045,13 +1045,13 @@
 
 <script src="vendor/telegram-web-app.js?v=1796068000"></script>
 <script src="tg.js?v=1796787000"></script>
-<script src="config.js"></script>
+<script src="config.js?v=1796788000"></script>
 <script>
 try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Array.isArray(tonSaved))tonSaved=[];window.totumTonHold=tonSaved;window.totumTonUsd=tonSaved.reduce(function(s,r){return s+(Number(r.usd)||0)},0)}catch(e){}
 </script>
 <script src="desk.js?v=1796068000"></script>
 <script src="close-sound.js?v=1796302000"></script>
-<script type="module" src="app.js?v=1796786000"></script>
+<script type="module" src="app.js?v=1796788000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="twap.js?v=1796781000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
