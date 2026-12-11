@@ -31,10 +31,11 @@
     var full = false;
     try { full = !!tg.isFullscreen; } catch (e) {}
     var bottom = (Number(s.bottom) || 0) + (Number(c.bottom) || 0);
-    // Обычное мини-приложение: шапка Telegram (крестик, часы) уже вне webview.
-    // 108px здесь давали пустую чёрную полосу. В fullscreen кнопки поверх страницы.
+    var plat = String(tg.platform || "");
+    var desk = plat === "tdesktop" || plat === "macos" || plat === "unigram" || plat === "web" || plat === "weba" || plat === "webk";
     var top = 0;
-    if (full) {
+    // На ПК шапка Telegram (крестик, название) уже вне страницы. Отступ давал чёрную полосу.
+    if (full && !desk) {
       top = (Number(s.top) || 0) + (Number(c.top) || 0);
       if (top < 96) top = 96;
     }
