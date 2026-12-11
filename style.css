@@ -106,6 +106,7 @@ body.connected #btnConnect{background:var(--panel2);color:var(--text);border:1px
 }
 .inp em{font-style:normal;color:var(--muted)}
 .inp-btn{background:transparent;border:0;color:var(--accent);font-weight:700;padding:0}
+#pxMid{display:none}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .pct-marks{display:flex;justify-content:space-between}
 .pct-marks button{background:transparent;border:0;color:var(--muted);font-size:11px;padding:2px}
@@ -874,6 +875,9 @@ body:not(.connected) #trRow{display:none}
   .pad{padding:8px 2px}
   #pgMarkets .pp-search{margin:10px 0}
   #pgMarkets .pp-tabs{margin-bottom:6px}
+  #pgMarkets{max-width:100%;overflow-x:clip;padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+  #pgMarkets .mk-tabs{flex-wrap:wrap;overflow:visible;row-gap:6px}
+  #pgMarkets .mk-tabs button{flex:0 1 auto;text-align:center;padding:7px 10px;font-size:13px}
   .m-list{overflow:visible}
   .m-list .pp-row{padding:10px 4px}
 }
