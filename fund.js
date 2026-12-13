@@ -2828,6 +2828,29 @@ function depArmHl(before, entered) {
   cashWatch();
 }
 
+const depSeen = new Set();
+async function hlDepositLanded(since) {
+  const user = fundAddr();
+  if (!user || !since) return false;
+  try {
+    const r = await fetch("https://api.hyperliquid.xyz/info", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ type: "userNonFundingLedgerUpdates", user, startTime: Math.max(0, Number(since) - 3000) }),
+    });
+    const rows = await r.json();
+    if (!Array.isArray(rows)) return false;
+    return rows.some((x) => {
+      const d = x && x.delta;
+      return !!(d && d.type === "deposit" && Number(d.usdc) > 0 && x.time >= Number(since) - 1500);
+    });
+  } catch { return false; }
+}
+function depFinish(job, fresh) {
+  depRemember({ ...job, phase: "ok", doneAt: Date.now(), status: "SUCCESS", step: "USDC на торговом счёте.", chimed: true });
+  if (fresh) depArrived();
+}
+
 function depArrived() {
   try { window.totumWallet?.refresh?.(); } catch { /* баланс обновится сам */ }
   if (fundSoundOn()) window.totumOk ? window.totumOk() : fundChime();
@@ -2866,9 +2889,10 @@ async function depTick() {
           : status === "INCOMPLETE_DEPOSIT" ? "Пул получил не всю сумму и ещё ждёт."
           : "Ждём перевод в сети. Пул ещё не увидел отправку.";
         if (st.done) {
-          depRemember({ ...job, phase: "ok", doneAt: Date.now(), status: "SUCCESS", step: "USDC на торговом счёте.", chimed: true });
+          const fresh = depSeen.has(depId(job));
+          depSeen.add(depId(job));
+          depFinish(job, fresh);
           if (fundQuoted?.depositAddress === job.depositAddress) fundPaintWait("SUCCESS");
-          depArrived();
           continue;
         }
         if (st.failed) {
@@ -2880,19 +2904,20 @@ async function depTick() {
           continue;
         }
         if (fundQuoted?.depositAddress === job.depositAddress) fundPaintWait(status);
+        depSeen.add(depId(job));
         keep.push({ ...job, status, step });
       } else {
         try {
-          await window.totumWallet?.refresh?.();
-          const bal = window.totumWallet?.out?.();
-          if (!bal) { keep.push(job); continue; }
-          const live = (Number(bal.perp) || 0) + (Number(bal.spot) || 0);
-          if (live - Number(job.before) >= Number(job.need)) {
-            depRemember({ ...job, side: "in", phase: "ok", doneAt: Date.now(), status: "SUCCESS", step: "USDC на торговом счёте.", chimed: true, token: "USDC", netName: "Arbitrum" });
-            depArrived();
+          const landed = await hlDepositLanded(job.started);
+          const id = depId(job);
+          if (!landed) {
+            depSeen.add(id);
+            keep.push(job);
             continue;
           }
-          keep.push(job);
+          depFinish(job, depSeen.has(id));
+          depSeen.add(id);
+          continue;
         } catch { keep.push(job); }
       }
     }

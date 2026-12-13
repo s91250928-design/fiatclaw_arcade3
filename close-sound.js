@@ -1,9 +1,8 @@
 (function () {
   var prev = null;
   var audio;
-  var SRC = "sounds/ok.mp3?v=1796798000";
+  var SRC = "sounds/ok.mp3?v=1796799000";
   var last = 0;
-  var live = false;
   function on() {
     try {
       var s = JSON.parse(localStorage.getItem("totum.settings") || "{}");
@@ -15,11 +14,15 @@
     return audio;
   }
   function buzz() {
-    var h = window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback;
+    try { if (navigator.vibrate) navigator.vibrate([20, 70, 24]); } catch (e) {}
+    var tg = window.Telegram && window.Telegram.WebApp;
+    var h = tg && tg.HapticFeedback;
     if (!h) return;
-    try { h.impactOccurred("medium"); } catch (e) {}
+    try { h.notificationOccurred("success"); } catch (e) {}
+    try { h.impactOccurred("heavy"); } catch (e) {}
     setTimeout(function () {
-      try { h.impactOccurred("soft"); } catch (e) {}
+      try { h.impactOccurred("medium"); } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
     }, 90);
   }
   function play() {
@@ -27,7 +30,6 @@
     if (now - last < 450) return;
     if (!on()) return;
     last = now;
-    live = true;
     buzz();
     try {
       var a = clip();
@@ -37,17 +39,8 @@
       if (p) p.catch(function () {});
     } catch (e) {}
   }
+  var booted = Date.now();
   window.totumOk = play;
-  document.addEventListener("pointerdown", function () {
-    try {
-      var a = clip();
-      a.volume = 0;
-      var p = a.play();
-      var done = function () { try { if (live) { a.volume = 0.7; return; } a.pause(); a.currentTime = 0; a.volume = 0.7; } catch (e) {} };
-      if (p) p.then(done).catch(function () {});
-      else done();
-    } catch (e) {}
-  }, { once: true });
   window.totumOnPositions = function (rows) {
     var now = Object.create(null);
     (rows || []).forEach(function (r) {
@@ -57,6 +50,10 @@
       now[coin] = sz;
     });
     if (prev) {
+      if (Date.now() - booted < 3000) {
+        prev = now;
+        return;
+      }
       var closed = false;
       for (var c in prev) {
         var was = prev[c], got = now[c] || 0;
