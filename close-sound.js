@@ -13,20 +13,30 @@
     audio = audio || new Audio(SRC);
     return audio;
   }
-  function buzz() {
-    var tg = window.Telegram && window.Telegram.WebApp;
-    var h = tg && tg.HapticFeedback;
-    try { if (h) h.notificationOccurred("success"); } catch (e) {}
+  function rawHaptic(style) {
+    var params = { type: "impact", impact_style: style || "medium" };
+    var data = JSON.stringify(params);
+    var ev = "web_app_trigger_haptic_feedback";
+    try { if (window.TelegramWebviewProxy) TelegramWebviewProxy.postEvent(ev, data); } catch (e) {}
+    try { if (window.TelegramWebviewProxyProto) TelegramWebviewProxyProto.postEvent(ev, data); } catch (e) {}
     try {
-      if (window.Telegram && Telegram.WebView && Telegram.WebView.postEvent) {
-        Telegram.WebView.postEvent("web_app_trigger_haptic_feedback", function () {}, { type: "notification", notification_type: "success" });
+      var hs = window.webkit && window.webkit.messageHandlers;
+      if (hs) {
+        ["performAction", "telegramWebview", "TelegramWebview"].forEach(function (name) {
+          var h = hs[name];
+          if (!h || !h.postMessage) return;
+          try { h.postMessage({ eventType: ev, eventData: params }); } catch (e) {}
+          try { h.postMessage(JSON.stringify({ eventType: ev, eventData: params })); } catch (e2) {}
+        });
       }
     } catch (e) {}
-    try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
-    setTimeout(function () {
-      try { if (h) h.impactOccurred("light"); } catch (e) {}
-    }, 110);
+    try {
+      var api = window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback;
+      if (api) api.impactOccurred(style || "medium");
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(style === "light" ? 12 : [16, 36, 18]); } catch (e) {}
   }
+  function buzz() { rawHaptic("medium"); }
   function play() {
     var now = Date.now();
     if (now - last < 450) return;
@@ -43,6 +53,10 @@
   }
   var booted = Date.now();
   window.totumOk = play;
+  document.addEventListener("pointerdown", function (e) {
+    var b = e.target && e.target.closest && e.target.closest("#btnBuy,#btnSell,#btnEnable,.az-acts button,.az-ico");
+    if (b) rawHaptic("light");
+  }, true);
   window.totumOnPositions = function (rows) {
     var now = Object.create(null);
     (rows || []).forEach(function (r) {

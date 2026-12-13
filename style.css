@@ -541,9 +541,9 @@ dialog.page-dlg[open]{display:flex}
   #paneChart{grid-area:chart;display:none;height:280px}
   body.chart-open #paneChart{display:flex}
   .cp-tabs{display:none}
-  .side{grid-area:side;align-self:stretch;height:auto;min-height:0;max-height:none;overflow:hidden;background:var(--panel)}
-  #paneBook{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-  #paneBook .ob.asks,#paneBook .ob.bids{flex:1 1 0;max-height:none;min-height:0;overflow:hidden}
+  .side{grid-area:side;align-self:start;height:auto;min-height:0;max-height:none;overflow:hidden;background:var(--panel)}
+  #paneBook{flex:0 0 auto;min-height:0;display:flex;flex-direction:column}
+  #paneBook .ob.asks,#paneBook .ob.bids{flex:0 0 auto;max-height:none;min-height:0;overflow:hidden}
   .order{grid-area:order;align-self:stretch;padding:8px 6px 10px;gap:8px;background:var(--panel);border-left:1px solid var(--line)}
   .bottom{grid-area:bottom;min-height:0;border-top:1px solid var(--line)}
   .side-tabs{display:none}
@@ -1295,6 +1295,46 @@ button.adl{border:0;background:none;padding:4px 2px;cursor:pointer}
 .v3-hint{margin:0;text-align:center;color:var(--muted);font:600 12px "Manrope",var(--font)}
 @keyframes v3rise{from{transform:scaleY(.08);opacity:.2}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.v3-col{animation:none}}
+.vb-box{display:flex;align-items:flex-end;gap:3px;height:168px;padding:10px 6px 22px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.vb{flex:1;min-width:0;border:0;padding:0;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#7dd3fc,#2563eb);position:relative;cursor:pointer}
+.vb.z{background:color-mix(in srgb,var(--line) 70%,transparent)}
+.vb em{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);font:700 9px var(--mono);color:var(--muted);pointer-events:none}
+.az-tabs{display:flex;gap:18px;padding:2px 2px 0;margin:0 0 10px}
+.az-tabs button{background:none;border:0;color:var(--muted);font:750 17px "Manrope",var(--font);padding:0 0 8px;cursor:pointer}
+.az-tabs button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+.az-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.az-head span{font:650 13px "Manrope",var(--font);opacity:.8}
+.az-ico{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.az-ico svg{width:18px;height:18px}
+.az-acts{display:flex;justify-content:space-between;gap:6px;margin:4px 0 12px}
+.az-acts button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--text);font:650 11px "Manrope",var(--font);cursor:pointer;padding:0}
+.az-acts i{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line)}
+.az-acts svg{width:20px;height:20px}
+.az-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.az-duo div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.az-duo span{font:600 12px "Manrope",var(--font);color:var(--muted)}
+.az-duo b{font:700 16px var(--mono)}
+.az-sub{display:flex;gap:16px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.az-sub button{background:none;border:0;color:var(--muted);font:700 14px "Manrope",var(--font);padding:8px 0;cursor:pointer}
+.az-sub button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+#pgAssets .hc-vlm,#pgAssets .hc-row{display:none}
+#pgAssets .hc-spark{height:46px;margin:0}
+#pgAssets .rw-card{padding:10px 12px;margin:8px 0 4px}
+#pgAssets .rw-ring{width:54px;height:54px}
+#pgAssets .rw-ring>div b{font-size:12px}
+#pgAssets .rw-sub{display:none}
+#pgAssets .rw-nums{gap:2px}
+#pgAssets .rw-top{margin-bottom:6px}
+#pgAssets .rw-nums div{padding:3px 8px}
+#pgAssets .rw-coin{width:28px;height:28px}
+#pgAssets .rw-ttl b{font-size:14px}
+#pgAssets .hero-card{margin-bottom:10px}
+body.bal-hide #pgAssets .hc-pnl b,body.bal-hide #pgAssets .hc-pnl i{font-size:0}
+body.bal-hide #pgAssets .hc-pnl b::after{content:"••••";font:700 14px var(--mono);color:#fff}
+body.bal-hide #pgAssets .hc-pnl i::after{content:"••••";font:700 12px var(--mono)}
+body.bal-hide #pgAssets .hc-sum,body.bal-hide #pgAssets .as-row>span,body.bal-hide #pgAssets .az-duo b,body.bal-hide #pgAssets .rw-nums b,body.bal-hide #pgAssets .rw-ring>div b{font-size:0!important}
+body.bal-hide #pgAssets .hc-sum::after{content:"••••";font:700 30px/1.15 var(--mono);color:#fff}
+body.bal-hide #pgAssets .as-row>span::after,body.bal-hide #pgAssets .az-duo b::after,body.bal-hide #pgAssets .rw-nums b::after,body.bal-hide #pgAssets .rw-ring>div b::after{content:"••••";font:700 14px var(--mono);color:var(--text)}
 
 /* ═══ История счёта ═══ */
 .ah-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
