@@ -1,7 +1,9 @@
 (function () {
   var prev = null;
   var audio;
-  var SRC = "sounds/close.wav?v=1796281000";
+  var SRC = "sounds/ok.mp3?v=1796798000";
+  var last = 0;
+  var live = false;
   function on() {
     try {
       var s = JSON.parse(localStorage.getItem("totum.settings") || "{}");
@@ -12,8 +14,21 @@
     audio = audio || new Audio(SRC);
     return audio;
   }
+  function buzz() {
+    var h = window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback;
+    if (!h) return;
+    try { h.impactOccurred("medium"); } catch (e) {}
+    setTimeout(function () {
+      try { h.impactOccurred("soft"); } catch (e) {}
+    }, 90);
+  }
   function play() {
+    var now = Date.now();
+    if (now - last < 450) return;
     if (!on()) return;
+    last = now;
+    live = true;
+    buzz();
     try {
       var a = clip();
       a.volume = 0.7;
@@ -22,17 +37,15 @@
       if (p) p.catch(function () {});
     } catch (e) {}
   }
+  window.totumOk = play;
   document.addEventListener("pointerdown", function () {
     try {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      var ctx = new Ctx();
-      if (ctx.state === "suspended") ctx.resume();
-      var buf = ctx.createBuffer(1, 1, 22050);
-      var src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.connect(ctx.destination);
-      src.start(0);
+      var a = clip();
+      a.volume = 0;
+      var p = a.play();
+      var done = function () { try { if (live) { a.volume = 0.7; return; } a.pause(); a.currentTime = 0; a.volume = 0.7; } catch (e) {} };
+      if (p) p.then(done).catch(function () {});
+      else done();
     } catch (e) {}
   }, { once: true });
   window.totumOnPositions = function (rows) {
@@ -45,7 +58,10 @@
     });
     if (prev) {
       var closed = false;
-      for (var c in prev) if (!now[c]) closed = true;
+      for (var c in prev) {
+        var was = prev[c], got = now[c] || 0;
+        if (!got || Math.sign(got) !== Math.sign(was) || Math.abs(got) < Math.abs(was) - 1e-8) closed = true;
+      }
       if (closed) play();
     }
     prev = now;

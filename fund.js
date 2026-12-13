@@ -2830,7 +2830,7 @@ function depArmHl(before, entered) {
 
 function depArrived() {
   try { window.totumWallet?.refresh?.(); } catch { /* баланс обновится сам */ }
-  if (fundSoundOn()) fundChime();
+  if (fundSoundOn()) window.totumOk ? window.totumOk() : fundChime();
   const open = document.getElementById("fundWalletDlg")?.open || document.getElementById("fundDialog")?.open;
   if (open) say("Успешно");
 }
