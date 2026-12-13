@@ -386,6 +386,19 @@
       up.className = upnl == null ? "" : (upnl > 0 ? "pos" : upnl < 0 ? "neg" : "");
     }
     put("dbSpotUsdc", spotUsd == null ? "—" : money(spotUsd));
+    var pnl = metaNum("pnl");
+    var vlm = metaNum("vlm");
+    var pnlLab = document.getElementById("dbPnlLab");
+    var meta = document.getElementById("accMeta");
+    if (pnlLab) pnlLab.textContent = meta && meta.dataset.pnllab ? "PnL " + meta.dataset.pnllab : "PnL";
+    var pnlEl = document.getElementById("dbPnl");
+    if (pnlEl) {
+      pnlEl.textContent = pnl == null ? "—" : money(pnl, true);
+      pnlEl.className = pnl == null ? "" : (pnl > 0 ? "pos" : pnl < 0 ? "neg" : "");
+    }
+    var vlmLab = document.getElementById("dbVlmLab");
+    if (vlmLab) vlmLab.textContent = meta && meta.dataset.pnllab ? "Объём " + meta.dataset.pnllab : "Объём";
+    put("dbVlm", vlm == null ? "—" : money(vlm));
     var note = document.getElementById("dbNote");
     if (note) note.textContent = on
       ? "Деньги на вашем счёте Hyperliquid, не у Totum."

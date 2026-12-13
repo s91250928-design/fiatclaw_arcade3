@@ -8,8 +8,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1796786000">
-<link rel="modulepreload" href="app.js?v=1796788000">
+<link rel="stylesheet" href="style.css?v=1796792000">
+<link rel="modulepreload" href="app.js?v=1796792000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -378,6 +378,8 @@
         <div><span>Нереализованный PnL</span><b id="dbUpnl">—</b></div>
         <div><span>Доступно</span><b id="dbAvail2">—</b></div>
         <div><span>Спот USDC</span><b id="dbSpotUsdc">—</b></div>
+        <div><span id="dbPnlLab">PnL</span><b id="dbPnl">—</b></div>
+        <div><span id="dbVlmLab">Объём</span><b id="dbVlm">—</b></div>
       </div>
       <div class="as-panel">
         <div class="as-tabs">
@@ -792,6 +794,10 @@
   <div class="pg-head"><button id="histBack" class="icon-btn2" type="button" aria-label="Назад">←</button><h2>История счёта</h2></div>
   <div id="accHistBody" class="cal-body"></div>
 </dialog>
+<dialog id="volDialog" class="page-dlg">
+  <div class="pg-head"><button id="volBack" class="icon-btn2" type="button" aria-label="Назад">←</button><h2>Объём</h2></div>
+  <div id="volBody" class="cal-body"></div>
+</dialog>
 <dialog id="pnlDialog">
   <div class="pg-head" style="padding:0 0 10px;background:transparent;border:0"><h2>Поделиться PnL</h2><button id="pnlClose" class="icon-btn2" type="button" aria-label="Закрыть">✕</button></div>
   <div class="pnl-frame"><canvas id="pnlCanvas" width="1200" height="675" aria-label="Карточка PnL"></canvas></div>
@@ -1049,9 +1055,9 @@
 <script>
 try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Array.isArray(tonSaved))tonSaved=[];window.totumTonHold=tonSaved;window.totumTonUsd=tonSaved.reduce(function(s,r){return s+(Number(r.usd)||0)},0)}catch(e){}
 </script>
-<script src="desk.js?v=1796068000"></script>
+<script src="desk.js?v=1796792000"></script>
 <script src="close-sound.js?v=1796302000"></script>
-<script type="module" src="app.js?v=1796788000"></script>
+<script type="module" src="app.js?v=1796792000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="twap.js?v=1796781000"></script>
 <script type="module" src="position.js?v=1795618000"></script>

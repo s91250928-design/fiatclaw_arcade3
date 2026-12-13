@@ -843,7 +843,7 @@ body:not(.connected) #trRow{display:none}
   .hc-lead{font-size:14px;line-height:1.45;margin:10px 0 14px;opacity:.92}
   .hc-actions{display:flex;gap:8px;margin-top:12px}
   .hc-actions .btn{flex:1;border-radius:14px}
-  .hc-links{margin-left:auto;display:flex;gap:6px}
+  .hc-links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
   .hc-hist{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:3px 8px;font:700 11px "Manrope",var(--font);cursor:pointer}
   .hero-card .cash-note{margin:12px 0 0}
   .hero-card .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
@@ -1177,6 +1177,8 @@ button.adl{border:0;background:none;padding:4px 2px;cursor:pointer}
 .hc-pnl b{font:700 14px var(--mono);color:#fff}
 .hc-pnl i{font:700 12px var(--mono);font-style:normal;padding:2px 7px;border-radius:6px;background:rgba(74,222,128,.22);color:#bbf7d0}
 .hc-pnl.down i{background:rgba(251,113,133,.22);color:#fecdd3}
+.hc-vlm{display:flex;align-items:baseline;gap:8px;margin:-2px 0 8px;font:600 13px "Manrope",var(--font);color:rgba(255,255,255,.88)}
+.hc-vlm b{font:700 14px var(--mono);color:#fff}
 .hc-spark{display:block;width:100%;height:64px;margin:2px 0 8px}
 .hc-spark.empty{height:64px;border-bottom:1px dashed rgba(255,255,255,.25);margin:2px 0 8px}
 .hc-scrub{position:relative;width:100%;height:64px;margin:2px 0 8px;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -1236,7 +1238,28 @@ button.adl{border:0;background:none;padding:4px 2px;cursor:pointer}
 .cal-best span{font-size:11.5px;color:var(--muted);font-weight:500}
 .cal-best b{font:700 13px var(--mono)}
 .cal-load{text-align:center;margin:0}
-@media (max-width:600px){.cal-sum-g{grid-template-columns:1fr 1fr}.cal-c{min-height:40px;border-radius:8px}.cal-c b{font-size:9.5px}}
+@media (max-width:600px){
+  .cal-presets{flex-wrap:wrap;overflow:visible}
+  .cal-presets button{padding:7px 10px;font-size:12px}
+  .cal-body{padding:10px 10px calc(24px + env(safe-area-inset-bottom,0px))}
+  .cal-sum{padding:12px}
+  .cal-sum-h{align-items:flex-start}
+  .cal-sum-h b{font-size:18px}
+  .cal-sum-g{grid-template-columns:1fr 1fr}
+  .cal-grid{gap:4px}
+  .cal-c{min-height:46px;aspect-ratio:auto;border-radius:8px;padding:1px}
+  .cal-c span{font-size:11px}
+  .cal-c b{font-size:9px}
+  .cal-nav{gap:6px}
+  .cal-nav b{font-size:14px}
+  .inf-note{font-size:12px;line-height:1.4}
+}
+.vb-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:12px;text-align:left;cursor:pointer}
+.vb-row.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.vb-row span{font:700 13px "Manrope",var(--font)}
+.vb-row i{display:block;height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.vb-row b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#22d3ee);min-width:6px}
+.vb-row em{font:700 13px var(--mono);font-style:normal;white-space:nowrap}
 
 /* ═══ История счёта ═══ */
 .ah-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -2830,7 +2853,7 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
   .as-sub{margin:0;max-width:36em;color:var(--muted);font-size:13.5px}
   .as-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
   .as-acts .btn{height:38px;padding:0 16px;border-radius:999px}
-  .as-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 16px}
+  .as-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin:0 0 16px}
   .as-stats>div{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px}
   .as-stats span{display:block;margin-bottom:6px;color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.04em;text-transform:uppercase}
   .as-stats b{font:750 18px/1.2 "Manrope",var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
