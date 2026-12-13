@@ -8,10 +8,10 @@ export default async function handler(req, res) {
   const body = { type }, dex = q.get("dex");
   dex && /^[a-z0-9]{1,12}$/i.test(dex) && (body.dex = dex);
   try {
-    const r = await fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15e3) });
+    const r = await fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(25e3) });
     const txt = await r.text();
     res.setHeader("content-type", "application/json; charset=utf-8");
-    res.setHeader("cache-control", r.ok ? "public, s-maxage=4, stale-while-revalidate=30" : "no-store");
+    res.setHeader("cache-control", r.ok ? "public, s-maxage=15, stale-while-revalidate=120" : "no-store");
     res.status(r.status).send(txt);
   } catch (e) {
     res.setHeader("cache-control", "no-store");
