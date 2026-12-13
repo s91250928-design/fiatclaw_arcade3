@@ -3035,3 +3035,30 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
 }
 
 @media (max-width:900px){#deskBoard,.db-ov{display:none!important}}
+
+.az-vol{width:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-align:left;cursor:pointer}
+.az-vol-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.az-vol-t span{font:650 12px "Manrope",var(--font);color:var(--muted)}
+.az-vol-t b{font:700 20px var(--mono);letter-spacing:-.02em}
+.az-vol-t small{font:600 11px "Manrope",var(--font);color:var(--muted)}
+.az-vol-bars{display:flex;align-items:flex-end;gap:3px;height:40px;flex:none}
+.az-vol-bars i{width:7px;height:3px;border-radius:2px 2px 1px 1px;background:linear-gradient(180deg,#7dd3fc,#2563eb);display:block}
+body.bal-hide #pgAssets .az-vol b{font-size:0!important}
+body.bal-hide #pgAssets .az-vol b::after{content:"••••";font:700 20px var(--mono);color:var(--text)}
+@media (max-width:900px){
+  #transferDialog[open]{
+    inset:auto 0 0 0;top:auto;height:auto;max-height:min(92lvh,720px);
+    margin:0;border:0;border-radius:20px 20px 0 0;overflow:auto;
+    width:100%;max-width:100%;
+    padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));
+  }
+  html.tg-app #transferDialog[open]{padding-top:14px}
+  #transferDialog .dlg-body{overflow:visible;flex:none;min-height:0;padding:0}
+  #transferDialog .tr-swap{width:100%;max-width:100%;box-sizing:border-box;padding:14px 12px;gap:8px;outline:none}
+  #transferDialog .tr-swap span{min-width:0}
+  #transferDialog .tr-swap b{font-size:16px;line-height:1.2}
+  #transferDialog .inp{width:100%;min-width:0}
+  #transferDialog .inp input{flex:1;min-width:0;width:0}
+  #transferDialog .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #transferDialog .row .btn{width:100%;margin:0}
+}
