@@ -1254,12 +1254,38 @@ button.adl{border:0;background:none;padding:4px 2px;cursor:pointer}
   .cal-nav b{font-size:14px}
   .inf-note{font-size:12px;line-height:1.4}
 }
-.vb-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:12px;text-align:left;cursor:pointer}
-.vb-row.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
-.vb-row span{font:700 13px "Manrope",var(--font)}
-.vb-row i{display:block;height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
-.vb-row b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#22d3ee);min-width:6px}
-.vb-row em{font:700 13px var(--mono);font-style:normal;white-space:nowrap}
+.v3{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 92px)}
+.v3-load{padding:48px 8px;text-align:center;color:var(--muted);font-weight:650}
+.v3-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.v3-num{display:block;font:700 32px/1 var(--mono);letter-spacing:-.03em}
+.v3-sub{display:block;margin-top:4px;color:var(--muted);font:600 13px "Manrope",var(--font)}
+.v3-tip{max-width:46%;text-align:right;color:var(--muted);font:650 12px/1.35 "Manrope",var(--font)}
+.v3-wins{display:flex;gap:6px}
+.v3-wins button{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:8px 0;font:700 13px "Manrope",var(--font);cursor:pointer}
+.v3-wins button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.v3-stage{flex:1;min-height:300px;display:grid;place-items:center;perspective:880px;perspective-origin:50% 42%;touch-action:none;overflow:hidden;border-radius:18px;background:
+  radial-gradient(120% 80% at 50% 100%, rgba(37,99,235,.28), transparent 58%),
+  linear-gradient(180deg, rgba(15,23,42,.2), rgba(14,116,144,.08))}
+.v3-scene{position:relative;height:240px;display:flex;align-items:flex-end;gap:7px;padding:0 18px 18px;transform-style:preserve-3d}
+.v3-floor{position:absolute;left:-8%;right:-8%;bottom:10px;height:150px;transform:rotateX(90deg);transform-origin:center bottom;background:
+  linear-gradient(rgba(125,211,252,.22) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(125,211,252,.22) 1px, transparent 1px);
+  background-size:28px 28px;pointer-events:none;opacity:.55}
+.v3-col{position:relative;width:var(--w);height:var(--h);border:0;padding:0;background:none;transform-style:preserve-3d;transform-origin:center bottom;cursor:pointer;animation:v3rise .7s cubic-bezier(.2,.8,.2,1) both}
+.v3-col .box{position:absolute;inset:0;transform-style:preserve-3d}
+.v3-col i{position:absolute;display:block}
+.v3-col .ft,.v3-col .bk{width:100%;height:100%;background:linear-gradient(180deg,#e0f2fe 0%,#38bdf8 18%,#2563eb 62%,#0e7490 100%)}
+.v3-col .ft{transform:translateZ(calc(var(--w) / 2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.v3-col .bk{transform:rotateY(180deg) translateZ(calc(var(--w) / 2));filter:brightness(.45)}
+.v3-col .lf,.v3-col .rt{width:var(--w);height:100%;left:0;top:0;background:linear-gradient(180deg,#7dd3fc,#1e3a8a)}
+.v3-col .rt{transform:rotateY(90deg) translateZ(calc(var(--w) / 2));filter:brightness(.8)}
+.v3-col .lf{transform:rotateY(-90deg) translateZ(calc(var(--w) / 2));filter:brightness(.62)}
+.v3-col .tp{width:var(--w);height:var(--w);top:0;left:0;background:linear-gradient(135deg,#f8fafc,#67e8f9);transform:translateY(calc(var(--w) / -2)) rotateX(90deg)}
+.v3-col.z .ft,.v3-col.z .bk,.v3-col.z .lf,.v3-col.z .rt,.v3-col.z .tp{opacity:.28}
+.v3-col em{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%) rotateX(-18deg);font:700 9px var(--mono);color:var(--muted);white-space:nowrap;pointer-events:none}
+.v3-hint{margin:0;text-align:center;color:var(--muted);font:600 12px "Manrope",var(--font)}
+@keyframes v3rise{from{transform:scaleY(.08);opacity:.2}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.v3-col{animation:none}}
 
 /* ═══ История счёта ═══ */
 .ah-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
