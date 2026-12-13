@@ -373,6 +373,8 @@ dialog .row{margin-top:12px}
 #paneBook .ob-row{flex:none}
 #paneTrades{flex:1;min-height:0;overflow:hidden}
 .ob-ratio{flex:none}
+.spot-cards{display:none}
+.ord-info{display:none}
 
 /* ===== Проскальзывание и TP/SL как на Gate ===== */
 .chk.dotted{text-decoration:none}
@@ -539,9 +541,9 @@ dialog.page-dlg[open]{display:flex}
   #paneChart{grid-area:chart;display:none;height:280px}
   body.chart-open #paneChart{display:flex}
   .cp-tabs{display:none}
-  .side{grid-area:side;align-self:stretch;height:auto;min-height:0;max-height:none;overflow:hidden;contain:layout paint;background:var(--panel)}
-  #paneBook{flex:0 0 auto}
-  #paneBook .ob.asks,#paneBook .ob.bids{flex:0 0 auto;max-height:16em}
+  .side{grid-area:side;align-self:stretch;height:auto;min-height:0;max-height:none;overflow:hidden;background:var(--panel)}
+  #paneBook{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  #paneBook .ob.asks,#paneBook .ob.bids{flex:1 1 0;max-height:none;min-height:0;overflow:hidden}
   .order{grid-area:order;align-self:stretch;padding:8px 6px 10px;gap:8px;background:var(--panel);border-left:1px solid var(--line)}
   .bottom{grid-area:bottom;min-height:0;border-top:1px solid var(--line)}
   .side-tabs{display:none}
@@ -574,7 +576,14 @@ dialog.page-dlg[open]{display:flex}
   .range{touch-action:pan-x}
   .steps{touch-action:manipulation}
   .layout,.side,.order{overflow-anchor:none}
-  #paneBook .ob.asks{justify-content:flex-start}
+  #paneBook .ob.asks{justify-content:flex-end}
+  .ord-info{display:none}
+  [data-b-pane="spot"] .spot-cards{display:none}
+  [data-b-pane="spot"]{overflow-x:hidden}
+  [data-b-pane="spot"] table{display:none}
+  [data-b-pane="spot"] .spot-cards{display:flex;flex-direction:column;padding:0 8px 8px}
+  .spot-cards .as-row{cursor:default}
+  .spot-cards .as-tot{grid-template-columns:1fr auto;padding-top:10px;font-weight:700}
   .help{display:none}
   .setup{padding:8px}
   .consent{font-size:11px}

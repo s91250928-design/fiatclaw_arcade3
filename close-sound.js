@@ -14,16 +14,18 @@
     return audio;
   }
   function buzz() {
-    try { if (navigator.vibrate) navigator.vibrate([20, 70, 24]); } catch (e) {}
     var tg = window.Telegram && window.Telegram.WebApp;
     var h = tg && tg.HapticFeedback;
-    if (!h) return;
-    try { h.notificationOccurred("success"); } catch (e) {}
-    try { h.impactOccurred("heavy"); } catch (e) {}
+    try { if (h) h.notificationOccurred("success"); } catch (e) {}
+    try {
+      if (window.Telegram && Telegram.WebView && Telegram.WebView.postEvent) {
+        Telegram.WebView.postEvent("web_app_trigger_haptic_feedback", function () {}, { type: "notification", notification_type: "success" });
+      }
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
     setTimeout(function () {
-      try { h.impactOccurred("medium"); } catch (e) {}
-      try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
-    }, 90);
+      try { if (h) h.impactOccurred("light"); } catch (e) {}
+    }, 110);
   }
   function play() {
     var now = Date.now();

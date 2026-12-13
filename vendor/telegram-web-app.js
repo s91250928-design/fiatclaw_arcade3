@@ -137,6 +137,14 @@
       TelegramWebviewProxy.postEvent(eventType, JSON.stringify(eventData));
       callback();
     }
+    else if (window.TelegramWebviewProxyProto !== undefined) {
+      TelegramWebviewProxyProto.postEvent(eventType, JSON.stringify(eventData));
+      callback();
+    }
+    else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.performAction) {
+      window.webkit.messageHandlers.performAction.postMessage({eventType: eventType, eventData: eventData});
+      callback();
+    }
     else if (window.external && 'notify' in window.external) {
       window.external.notify(JSON.stringify({eventType: eventType, eventData: eventData}));
       callback();
