@@ -9,7 +9,7 @@
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="style.css?v=1797223000">
-<link rel="modulepreload" href="app.js?v=1797225100">
+<link rel="modulepreload" href="app.js?v=1797226800">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -763,6 +763,11 @@
   <p class="muted small" id="tpslNote" hidden></p>
   <div class="row"><button id="tpslCancel" class="btn ghost grow" type="button">Отмена</button><button id="tpslGo" class="btn grow" type="button">Сохранить</button></div>
 </dialog>
+<dialog id="refDlg" class="sheet-dlg">
+  <h2>Подпись кода</h2>
+  <p class="muted small">Кошелёк откроется по этой кнопке. Одна подпись, и новые счета станут рефералами Totum.</p>
+  <button id="refOk" class="btn wide-btn" type="button">Подписать</button>
+</dialog>
 <dialog id="confirmDialog" class="sheet-dlg">
   <h2 id="cfTitle">Подтверждение ордера</h2>
   <div class="cf-pair"><b id="cfPair"></b><span id="cfTag" class="tag"></span></div>
@@ -1057,7 +1062,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 </script>
 <script src="desk.js?v=1796810000" defer></script>
 <script src="close-sound.js?v=1796810000" defer></script>
-<script type="module" src="app.js?v=1797225100"></script>
+<script type="module" src="app.js?v=1797226800"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="twap.js?v=1796781000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
