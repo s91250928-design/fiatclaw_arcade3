@@ -484,58 +484,70 @@ function money(n) {
   return `${x.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
 }
 
+function shownHold(row) {
+  return Number(row.amount) >= 0.0001;
+}
+
+function spotCardOf(page) {
+  return [...(page?.querySelectorAll(".card-block") || [])].find((n) => n.querySelector(".cb-head")?.textContent?.includes("Спот"));
+}
+
 function paintHoldings() {
   if (painting) return;
   painting = true;
-  document.querySelectorAll("[data-ton-hold]").forEach((n) => n.remove());
-  const rows = held.filter((row) => Number(row.amount) > 0);
-  const tonUsd = rows.reduce((sum, row) => sum + (Number(row.usd) || 0), 0);
-  window.totumTonUsd = tonUsd;
-  const body = document.getElementById("spotBody");
-  if (body) {
-    const total = [...body.rows].find((tr) => tr.dataset.hl != null || tr.textContent.includes("Итого"));
-    for (const row of rows) {
-      const tr = document.createElement("tr");
-      tr.dataset.tonHold = "1";
-      const img = tonIcon(row);
-      const usd = Number(row.usd) > 0 ? money(row.usd) : "—";
-      tr.innerHTML = `<td><div class="pp-name">${img}<b>${esc(row.symbol)}</b></div></td><td>${qty(row.amount)}</td><td>${qty(row.amount)}</td><td>—</td><td>${usd}</td><td>—</td><td>—</td><td class="muted">TON</td>`;
-      if (total) body.insertBefore(tr, total);
-      else body.appendChild(tr);
+  try {
+    document.querySelectorAll("#spotBody [data-ton-hold]").forEach((n) => n.remove());
+    const rows = held.filter(shownHold);
+    const tonUsd = rows.reduce((sum, row) => sum + (Number(row.usd) || 0), 0);
+    window.totumTonUsd = tonUsd;
+    const body = document.getElementById("spotBody");
+    if (body) {
+      const total = [...body.rows].find((tr) => tr.dataset.hl != null || tr.textContent.includes("Итого"));
+      for (const row of rows) {
+        const tr = document.createElement("tr");
+        tr.dataset.tonHold = "1";
+        const img = tonIcon(row);
+        const usd = Number(row.usd) > 0 ? money(row.usd) : "—";
+        tr.innerHTML = `<td><div class="pp-name">${img}<b>${esc(row.symbol)}</b></div></td><td>${qty(row.amount)}</td><td>${qty(row.amount)}</td><td>—</td><td>${usd}</td><td>—</td><td>—</td><td class="muted">TON</td>`;
+        if (total) body.insertBefore(tr, total);
+        else body.appendChild(tr);
+      }
+      if (total?.dataset.hl != null) {
+        const base = Number(total.dataset.hl) || 0;
+        const cell = total.querySelector("b");
+        if (cell) cell.textContent = money(base + tonUsd);
+      }
     }
-    if (total?.dataset.hl != null) {
-      const base = Number(total.dataset.hl) || 0;
-      const cell = total.querySelector("b");
-      if (cell) cell.textContent = money(base + tonUsd);
+    const page = document.getElementById("pgAssets");
+    const spotCard = spotCardOf(page);
+    spotCard?.querySelectorAll("[data-ton-hold]").forEach((n) => n.remove());
+    if (spotCard) {
+      for (const row of rows) {
+        const div = document.createElement("div");
+        div.className = "as-row";
+        div.dataset.tonHold = "1";
+        const img = tonIcon(row);
+        const usd = Number(row.usd) > 0 ? money(row.usd) : "";
+        div.innerHTML = `${img}<div><b>${esc(row.symbol)}</b><small class="muted">${qty(row.amount)}</small></div><span>${usd}</span>`;
+        spotCard.appendChild(div);
+      }
     }
+    const sum = page?.querySelector(".hc-sum");
+    if (sum) {
+      const included = Number(sum.dataset.ton || 0);
+      if (included !== tonUsd) {
+        const cur = Number(String(sum.textContent).replace(/[^\d,.-]/g, "").replace(/\.(?=.*\.)/g, "").replace(",", ".")) || 0;
+        sum.textContent = money(cur - included + tonUsd);
+        sum.dataset.ton = String(tonUsd);
+      }
+    }
+  } finally {
+    queueMicrotask(() => { painting = false; });
   }
-  const page = document.getElementById("pgAssets");
-  const spotCard = [...(page?.querySelectorAll(".card-block") || [])].find((n) => n.querySelector(".cb-head")?.textContent?.includes("Спот"));
-  if (spotCard) {
-    for (const row of rows) {
-      const div = document.createElement("div");
-      div.className = "as-row";
-      div.dataset.tonHold = "1";
-      const img = tonIcon(row);
-      const usd = Number(row.usd) > 0 ? money(row.usd) : "";
-      div.innerHTML = `${img}<div><b>${esc(row.symbol)}</b><small class="muted">${qty(row.amount)}</small></div><span>${usd}</span>`;
-      spotCard.appendChild(div);
-    }
-  }
-  const sum = page?.querySelector(".hc-sum");
-  if (sum) {
-    const included = Number(sum.dataset.ton || 0);
-    if (included !== tonUsd) {
-      const cur = Number(String(sum.textContent).replace(/[^\d,.-]/g, "").replace(/\.(?=.*\.)/g, "").replace(",", ".")) || 0;
-      sum.textContent = money(cur - included + tonUsd);
-      sum.dataset.ton = String(tonUsd);
-    }
-  }
-  painting = false;
 }
 
 function remember(rows) {
-  held = (rows || []).filter((row) => Number(row.amount) > 0);
+  held = (rows || []).filter(shownHold);
   window.totumTonHold = held;
   window.totumTonUsd = held.reduce((sum, row) => sum + (Number(row.usd) || 0), 0);
   try { localStorage.setItem("totum-ton-hold", JSON.stringify(held)); } catch { /* останется в памяти */ }
@@ -559,7 +571,8 @@ function watchHoldings() {
     const body = document.getElementById("spotBody");
     const page = document.getElementById("pgAssets");
     const spotMissing = body && !body.querySelector("[data-ton-hold]");
-    const pageMissing = page?.querySelector(".cb-head") && !page.querySelector("[data-ton-hold]");
+    const spotCard = spotCardOf(page);
+    const pageMissing = !!(spotCard && !spotCard.querySelector("[data-ton-hold]"));
     if (spotMissing || pageMissing) paintHoldings();
   };
   if (spot) new MutationObserver(kick).observe(spot, { childList: true });
