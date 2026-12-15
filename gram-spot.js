@@ -533,7 +533,7 @@ function paintHoldings() {
       }
     }
     const sum = page?.querySelector(".hc-sum");
-    if (sum) {
+    if (sum && !sum.closest("#pgAssets")) {
       const included = Number(sum.dataset.ton || 0);
       if (included !== tonUsd) {
         const cur = Number(String(sum.textContent).replace(/[^\d,.-]/g, "").replace(/\.(?=.*\.)/g, "").replace(",", ".")) || 0;

@@ -143,8 +143,9 @@ td{font-family:var(--mono)}
 
 /* Уведомления и окна */
 #toasts{pointer-events:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:90;width:min(480px,calc(100% - 24px))}
-.toast{background:var(--toast);border:1px solid var(--line);border-left:4px solid var(--blue);padding:10px 12px;border-radius:6px;font-size:13px;box-shadow:var(--shadow)}
+.toast{background:var(--toast);border:1px solid var(--line);border-left:4px solid var(--blue);padding:10px 12px;border-radius:6px;font-size:13px;box-shadow:var(--shadow);pointer-events:auto;touch-action:pan-y;user-select:none}
 .toast.ok{border-left-color:var(--buy)} .toast.err{border-left-color:var(--sell)}
+.toast.next{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--toast))}
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(380px,calc(100% - 32px))}
 dialog::backdrop{background:rgba(15,23,42,.45)}
 dialog h2{font-size:18px;margin:0 0 10px;font-weight:700;letter-spacing:-.02em}
