@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1797465000">
-<link rel="modulepreload" href="app.js?v=1797465000">
+<link rel="stylesheet" href="style.css?v=1797472000">
+<link rel="modulepreload" href="app.js?v=1797472000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -830,8 +830,9 @@
   <div class="pnl-frame"><canvas id="pnlCanvas" width="2400" height="1350" aria-label="Карточка PnL"></canvas></div>
   <div class="pnl-picks" id="pnlPicks"></div>
   <div class="pnl-opts">
-    <label class="chk"><input type="checkbox" id="pnlShowUsd" checked><span class="box"></span> Показывать сумму в USDC</label>
-    <label class="chk"><input type="checkbox" id="pnlShowPx" checked><span class="box"></span> Показывать цены</label>
+    <label class="chk"><input type="checkbox" id="pnlShowPct" checked><span class="box"></span> Процент</label>
+    <label class="chk"><input type="checkbox" id="pnlShowUsd" checked><span class="box"></span> Сумма в USDC</label>
+    <label class="chk"><input type="checkbox" id="pnlShowPx" checked><span class="box"></span> Цены</label>
   </div>
   <div class="row"><button id="pnlDownload" class="btn grow" type="button">Скачать PNG</button><button id="pnlShare" class="btn ghost grow" type="button">Поделиться</button><button id="pnlCopy" class="btn ghost grow" type="button">Копировать</button></div>
 </dialog>
@@ -1085,7 +1086,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 </script>
 <script src="desk.js?v=1796810000" defer></script>
 <script src="close-sound.js?v=1796810000" defer></script>
-<script type="module" src="app.js?v=1797465000"></script>
+<script type="module" src="app.js?v=1797472000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="twap.js?v=1796781000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
