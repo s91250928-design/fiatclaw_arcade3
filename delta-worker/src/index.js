@@ -4,7 +4,7 @@
    во встроенную базу SQLite (30 дней), раз в минуту — страховочная копия памяти.
    GET /delta?coin=BTC&i=900&from=...&to=...  →  [[начало свечи, куплено $, продано $, сделок], ...] */
 import { DurableObject } from "cloudflare:workers";
-import { addTrades, flushHours, checkpoint, restore, prune, query, setup, stats } from "./core.js";
+import { addTrades, flushHours, checkpoint, restore, prune, query, setup, stats, noteWhales } from "./core.js";
 
 const HL = "https://api.hyperliquid.xyz";
 const ALWAYS = ["BTC", "ETH", "SOL", "HYPE"], TOP = 60, KEEP_DAYS = 30;
@@ -27,6 +27,10 @@ export class Collector extends DurableObject {
     this.bootErr = "";
     this.sqlBlockedUntil = 0;
     this.hours = new Map();
+    this.oi = Object.create(null);
+    this.names = [];
+    this.wbook = new Map();
+    this.ev = [];
   }
   noteSql(e) {
     const m = String(e?.message || e);
@@ -42,7 +46,7 @@ export class Collector extends DurableObject {
     if (!this.booted) this.booted = (async () => {
       const sql = this.ctx.storage.sql;
       setup(sql);
-      this.notBefore = restore(sql, this.buf);
+      this.notBefore = restore(sql, this.buf, this.ev);
       this.sql = sql;
       this.bootErr = "";
     })().catch((e) => { this.booted = null; this.noteSql(e); });
@@ -52,6 +56,11 @@ export class Collector extends DurableObject {
     try {
       const r = await fetch(`${HL}/info`, { method: "POST", headers: { "content-type": "application/json" }, body: '{"type":"metaAndAssetCtxs"}' });
       const [meta, ctx] = await r.json();
+      this.names = meta.universe.map((u) => u.name);
+      for (let k = 0; k < this.names.length; k++) {
+        const oi = Number(ctx[k]?.openInterest || 0);
+        if (oi > 0) this.oi[this.names[k]] = oi;
+      }
       const list = meta.universe.map((u, k) => ({ c: u.name, v: Number(ctx[k]?.dayNtlVlm || 0), d: u.isDelisted })).filter((x) => !x.d).sort((a, b) => b.v - a.v).slice(0, TOP).map((x) => x.c);
       this.coins = [...new Set([...ALWAYS, ...list])];
       this.coinsAt = Date.now();
@@ -72,13 +81,26 @@ export class Collector extends DurableObject {
       this.lastMsg = Date.now();
       try {
         const m = JSON.parse(e.data);
-        m.channel === "trades" && addTrades(this.buf, this.seen, m.data, this.notBefore) && (this.dirty = true);
+        if (m.channel === "assetCtxs") {
+          const ctxs = Array.isArray(m.data) ? m.data : m.data?.ctxs;
+          if (Array.isArray(ctxs)) for (let k = 0; k < ctxs.length && k < this.names.length; k++) {
+            const oi = +ctxs[k]?.openInterest;
+            if (oi > 0) this.oi[this.names[k]] = oi;
+          }
+          return;
+        }
+        if (m.channel === "trades" && Array.isArray(m.data)) {
+          for (const t of m.data) { const oi = this.oi[t.coin]; if (oi > 0) t.oi = oi; }
+          addTrades(this.buf, this.seen, m.data, this.notBefore) && (this.dirty = true);
+          noteWhales(this.wbook, this.ev, m.data);
+        }
       } catch {}
     });
     const drop = () => this.ws === ws && (this.ws = null);
     ws.addEventListener("close", drop);
     ws.addEventListener("error", drop);
     for (const coin of this.coins) ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "trades", coin } }));
+    ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "assetCtxs" } }));
     this.ws = ws;
     this.lastMsg = Date.now();
   }
@@ -87,10 +109,10 @@ export class Collector extends DurableObject {
     const now = Date.now();
     if (this.sql) {
       try {
-        const closed = flushHours(this.sql, this.buf, now / 1e3);
+        const closed = flushHours(this.sql, this.buf, now / 1e3, this.ev);
         if (closed) this.hours.clear();
         if (closed || (this.dirty && now - this.ckAt >= 6e4)) {
-          checkpoint(this.sql, this.buf, now);
+          checkpoint(this.sql, this.buf, now, this.ev);
           this.ckAt = now;
           this.dirty = false;
         }
@@ -123,10 +145,18 @@ export class Collector extends DurableObject {
       if (hit && hit.exp > Date.now()) return Response.json(hit.body);
       try { await this.boot(); } catch (e) { this.noteSql(e); }
       this.connect().catch(() => {});
-      let rows;
-      try { rows = query(this.sql || empty, this.buf, coin, i, from, to, this.sql ? this.hours : null); }
-      catch (e) { this.noteSql(e); rows = query(empty, this.buf, coin, i, from, to); }
-      const body = { coin, i, rows, tracked: this.coins.includes(coin) };
+      let rows, marks = [];
+      try { rows = query(this.sql || empty, this.buf, coin, i, from, to, this.sql ? this.hours : null, marks); }
+      catch (e) { this.noteSql(e); marks = []; rows = query(empty, this.buf, coin, i, from, to, null, marks); }
+      const seen = new Set(marks.map((e) => `${e[0]}|${e[3]}`));
+      for (const e of this.ev) {
+        if (e.coin !== coin || e.t < from || e.t >= to) continue;
+        const k = `${e.t}|${e.side === "A" ? "A" : "B"}`;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        marks.push([e.t, Math.round(e.usd), e.n, e.side === "A" ? "A" : "B"]);
+      }
+      const body = { coin, i, rows, marks, tracked: this.coins.includes(coin) };
       (this.qmem ||= new Map()).set(ck, { exp: Date.now() + 6e4, body });
       if (this.qmem.size > 48) this.qmem.delete(this.qmem.keys().next().value);
       return Response.json(body);

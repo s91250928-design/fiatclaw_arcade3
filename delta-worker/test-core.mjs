@@ -1,6 +1,6 @@
 // Проверка ядра сборщика на настоящей SQLite (node:sqlite) — без Cloudflare.
 import { DatabaseSync } from "node:sqlite";
-import { addTrades, flushHours, checkpoint, restore, prune, query, setup, stats } from "./src/core.js";
+import { addTrades, flushHours, checkpoint, restore, prune, query, setup, stats, noteWhales } from "./src/core.js";
 const mk = () => {
   const db = new DatabaseSync(":memory:");
   let writes = 0;
@@ -76,4 +76,37 @@ const T = Date.UTC(2026, 10, 4, 12, 0, 0);
     s % 3600 === 0 && prune(sql, day0 + s - 30 * 86400);
   }
   ok("записей за сутки < 5 000", writes() < 5000, `= ${writes()}`);
+}
+
+/* 5. открытый интерес на минуте и точка крупного счёта — в той же часовой строке */
+{
+  const { sql } = mk(); setup(sql);
+  const buf = new Map(), seen = new Set();
+  addTrades(buf, seen, [
+    { coin: "BTC", px: "100", sz: "1", side: "B", time: T, tid: "o1", oi: 1000 },
+    { coin: "BTC", px: "100", sz: "1", side: "A", time: T + 1000, tid: "o2", oi: 1004 },
+    { coin: "BTC", px: "99", sz: "1", side: "B", time: T + 60e3, tid: "o3", oi: 990 },
+  ]);
+  const mem = query(sql, buf, "BTC", 60, T / 1e3, T / 1e3 + 180);
+  ok("в памяти у минуты есть OI", mem.length === 2 && mem[0][4] === 1000 && mem[0][5] === 1004 && mem[1][4] === 990, JSON.stringify(mem));
+  const who = "0x" + "ab".repeat(20), other = "0x" + "11".repeat(20);
+  const book = new Map(), ev = [];
+  const tr = [];
+  for (let k = 0; k < 6; k++) tr.push({ coin: "BTC", px: "50000", sz: "0.1", side: "B", time: T + k * 10000, tid: "w" + k, users: [who, other] });
+  noteWhales(book, ev, tr);
+  ok("ровный набор одного размера — одна точка", ev.length === 1 && ev[0].n === 6 && ev[0].usd === 30000 && ev[0].side === "B" && ev[0].t === T / 1e3, JSON.stringify(ev));
+  const sweep = [];
+  for (let k = 0; k < 8; k++) sweep.push({ coin: "ETH", px: "3000", sz: "2", side: "A", time: T + k * 400, tid: "s" + k, users: [other, who] });
+  ok("сливка быстрее 2.5 с не точка", noteWhales(book, ev, sweep) === 0 && ev.length === 1);
+  const messy = [];
+  for (let k = 0, g = [0, 3000, 50000, 3000, 90000, 4000]; k < g.length; k++) messy.push({ coin: "SOL", px: "200", sz: "20", side: "B", time: T + g.slice(0, k + 1).reduce((a, b) => a + b, 0), tid: "m" + k, users: [who, other] });
+  noteWhales(book, ev, messy);
+  ok("рваный ритм не точка", ev.length === 1, JSON.stringify(ev));
+  checkpoint(sql, buf, T + 5e3, ev);
+  const back = [], at = restore(sql, new Map(), back);
+  ok("точка переживает перезапуск", at === T + 5e3 && back.length === 1 && back[0].usd === 30000, JSON.stringify(back));
+  flushHours(sql, buf, T / 1e3 + 3700, ev);
+  const marks = [];
+  const db = query(sql, buf, "BTC", 60, T / 1e3, T / 1e3 + 180, null, marks);
+  ok("час закрыт — OI и точка в той же строке", db[0][4] === 1000 && db[0][5] === 1004 && marks.length === 1 && marks[0][1] === 30000 && ev.length === 0, JSON.stringify(db) + " " + JSON.stringify(marks));
 }
