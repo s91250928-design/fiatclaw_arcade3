@@ -762,6 +762,12 @@ dialog#pnlDialog{width:min(1200px,calc(100vw - 32px),calc((100vh - 210px) * 1.78
 #pnlCanvas{position:absolute;inset:0;width:100% !important;height:100% !important;max-width:none !important;min-width:0 !important;display:block}
 .pnl-opts{display:flex;gap:14px;flex-wrap:wrap;margin:10px 2px}
 .pnl-opts .chk{color:var(--text)}
+.pnl-picks{display:flex;gap:10px;margin:10px 2px 0}
+.pnl-pick{display:flex;flex-direction:column;gap:5px;width:148px;padding:0;border:0;background:none;cursor:pointer;color:var(--muted);font:600 12px Manrope,var(--font)}
+.pnl-pick img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;border:2px solid transparent;box-sizing:border-box}
+.pnl-pick.on{color:var(--text)}
+.pnl-pick.on img{border-color:#fff}
+.pnl-pick span{text-align:center}
 #pnlDialog .row{flex-wrap:wrap}
 dialog#pnlDialog.pnl-saving{position:fixed;inset:0}
 .pnl-save{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:var(--bg);overflow:auto;-webkit-touch-callout:default}
