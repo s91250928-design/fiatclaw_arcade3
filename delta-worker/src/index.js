@@ -116,7 +116,8 @@ export class Collector extends DurableObject {
           this.ckAt = now;
           this.dirty = false;
         }
-        if (now - this.prunedAt > 36e5) {
+        /* раз в сутки: удаление старых часов читает всю таблицу, почаще упирается в лимит чтений */
+        if (now - this.prunedAt > 864e5) {
           prune(this.sql, Math.floor(now / 1e3) - KEEP_DAYS * 86400);
           this.prunedAt = now;
           this.hours.clear();
@@ -163,7 +164,8 @@ export class Collector extends DurableObject {
     }
     try { await this.tick(); } catch (e) { this.noteSql(e); }
     let st = this.stCache;
-    if (this.sql && (!st || Date.now() - st.at >= 6e5)) {
+    /* полный пересчёт строк тоже раз в сутки. Каждые 10 минут это больше бесплатных 5 млн чтений */
+    if (this.sql && (!st || Date.now() - st.at >= 864e5)) {
       try { st = { ...stats(this.sql), at: Date.now() }; this.stCache = st; } catch (e) { this.noteSql(e); }
     }
     st ||= { hourRows: null, since: null };
