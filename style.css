@@ -2366,9 +2366,8 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
 .cvt-o{display:flex;justify-content:space-between;margin-top:7px;padding-top:6px;border-top:1px solid var(--line);font:500 10.5px var(--mono,monospace)}
 .ref-card{position:relative;overflow:hidden;background:radial-gradient(150px 96px at 100% 0%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 70%),var(--panel)}
 .ref-top{display:flex;align-items:center;gap:12px}
-.ref-mark{flex:none;width:46px;height:46px;border-radius:14px;object-fit:cover;background:#05060a;box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 28%,transparent)}
-.ref-top b,.ref-card h2{display:block;margin:0;font-size:15px;font-weight:800;letter-spacing:-.03em}
-.ref-card [data-ref-hint]{margin:2px 0 0;color:var(--muted);font-size:12.5px;line-height:1.35;font-weight:500}
+.ref-top b,.ref-card h2{display:block;margin:0;font-size:17px;font-weight:800;letter-spacing:-.03em}
+.ref-card [data-ref-hint]{margin:3px 0 0;color:var(--muted);font-size:14px;line-height:1.35;font-weight:500}
 .ref-link{display:flex;gap:6px;margin:12px 0 0}
 .ref-link input{flex:1;min-width:0;border:1px solid var(--line);background:color-mix(in srgb,var(--panel2) 88%,transparent);color:var(--text);border-radius:12px;padding:10px 12px;font-size:12.5px}
 .ref-link button{border:0;border-radius:12px;background:var(--text);color:var(--bg);font-weight:700;padding:0 14px;font-size:12px}

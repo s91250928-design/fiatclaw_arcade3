@@ -351,7 +351,7 @@ ${t}`,o=await p.agent.signMessage({message:r}),a=await fetch("/api/feed",{method
     </div>
     <button type="button" class="cash-note" data-cash-note hidden></button>
     <div class="card-block ref-card">
-      <div class="ref-top"><img class="ref-mark" src="brand/mark-128.webp" alt="" width="46" height="46"><div><b>Реферал</b><p data-ref-hint>Рефералу комиссия на 10% ниже, 60% его комиссии — вам.</p></div></div>
+      <div class="ref-top"><div><b>Реферал</b><p data-ref-hint>Рефералу комиссия на 10% ниже, 60% его комиссии — вам.</p></div></div>
       <div class="ref-link"><input data-ref-url readonly placeholder="Ссылка"><button type="button" data-act="refcopy">Копировать</button></div>
       <div class="ref-foot"><button type="button" class="btn small" data-act="refshare">Поделиться</button><p class="ref-meta" data-ref-meta hidden><b data-ref-n>—</b> приглашено · <b data-ref-owed>—</b> вам</p><button type="button" class="btn small ghost" data-act="refclaim" data-ref-claimbtn hidden>Забрать</button><button type="button" class="btn small ghost" data-act="refmake" data-ref-make hidden>Включить код</button></div>
     </div>
