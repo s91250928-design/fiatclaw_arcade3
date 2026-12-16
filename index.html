@@ -8,8 +8,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1797373000">
-<link rel="modulepreload" href="app.js?v=1797373000">
+<link rel="stylesheet" href="style.css?v=1797375000">
+<link rel="modulepreload" href="app.js?v=1797375000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -282,13 +282,13 @@
   </div>
   <div class="ticker">
     <div class="tk-main"><b id="mkPrice">—</b><span id="mkChange" class="small">—</span></div>
-    <div class="tk perp-only"><span>Маркировочная цена</span><b id="mkMark">—</b></div>
+    <div class="tk perp-only"><span class="hide-m">Маркировочная цена</span><span class="show-m">Марк</span><b id="mkMark">—</b></div>
     <div class="tk perp-only"><span>Индекс</span><b id="mkIndex">—</b></div>
-    <div class="tk"><span>Максимум 24ч</span><b id="mkHigh">—</b></div>
-    <div class="tk"><span>Минимум 24ч</span><b id="mkLow">—</b></div>
-    <div class="tk"><span>Объём 24ч</span><b id="mkVol">—</b></div>
-    <div class="tk perp-only"><span>Открытый интерес</span><b id="mkOi">—</b></div>
-    <div class="tk perp-only"><span>Фандинг / до выплаты</span><b><span id="mkFunding">—</span> · <span id="mkCountdown">—</span></b></div>
+    <div class="tk"><span class="hide-m">Максимум 24ч</span><span class="show-m">Макс</span><b id="mkHigh">—</b></div>
+    <div class="tk"><span class="hide-m">Минимум 24ч</span><span class="show-m">Мин</span><b id="mkLow">—</b></div>
+    <div class="tk"><span class="hide-m">Объём 24ч</span><span class="show-m">Объём</span><b id="mkVol">—</b></div>
+    <div class="tk perp-only"><span class="hide-m">Открытый интерес</span><span class="show-m">ОИ</span><b id="mkOi">—</b></div>
+    <div class="tk perp-only"><span class="hide-m">Фандинг / до выплаты</span><span class="show-m">Фандинг</span><b><span id="mkFunding">—</span> · <span id="mkCountdown">—</span></b></div>
   </div>
   </div>
   <div class="wallet">
@@ -1063,7 +1063,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 </script>
 <script src="desk.js?v=1796810000" defer></script>
 <script src="close-sound.js?v=1796810000" defer></script>
-<script type="module" src="app.js?v=1797373000"></script>
+<script type="module" src="app.js?v=1797375000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="twap.js?v=1796781000"></script>
 <script type="module" src="position.js?v=1795618000"></script>

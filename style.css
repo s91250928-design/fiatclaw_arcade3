@@ -610,8 +610,20 @@ dialog.page-dlg[open]{display:flex}
   body[data-mv="full"] .brand{display:none}
   body[data-mv="full"] .m-icons{display:none}
   body[data-mv="full"] .wallet{display:none}
-  body[data-mv="full"] .pair{order:1}
-  body[data-mv="full"] .ticker{display:flex;order:5;flex-basis:100%;gap:16px}
+  body[data-mv="full"] .pair{order:1;flex:1 1 auto;min-width:0}
+  body[data-mv="full"] .top{align-items:flex-start}
+  body[data-mv="full"] .top-market{flex:1 1 0;min-width:0;flex-wrap:wrap;align-items:center;row-gap:1px}
+  body[data-mv="full"] .pair-btn{min-width:0}
+  body[data-mv="full"] .pair-btn b{overflow:hidden;text-overflow:ellipsis}
+  body[data-mv="full"] .pair-type{flex:none}
+  body[data-mv="full"] .ticker{display:flex;order:2;flex:1 1 100%;min-width:0;gap:12px;overflow-x:auto;scrollbar-width:none;padding:1px 0 3px}
+  body[data-mv="full"] .ticker::-webkit-scrollbar{display:none}
+  body[data-mv="full"] .tk,body[data-mv="full"] .tk-main{flex:none}
+  body[data-mv="full"] .tk{display:flex;flex-direction:column;gap:1px}
+  body[data-mv="full"] .tk-main b{font-size:18px;line-height:1.05}
+  body[data-mv="full"] .tk span,body[data-mv="full"] .tk b{white-space:nowrap}
+  body[data-mv="full"] .tk span{font-size:10px}
+  body[data-mv="full"] .tk b{font-size:12px}
   body[data-mv="full"] .layout{grid-template-columns:1fr;grid-template-areas:"chart" "side" "bottom"}
   body[data-mv="full"] #paneChart{display:flex;height:auto}
   body[data-mv="full"] .cp-tabs{display:flex}
@@ -2329,7 +2341,7 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
 
 /* подсказка графика Original */
 .cv-legend{display:none!important}
-.cv-tip{position:absolute;top:8px;z-index:5;width:228px;padding:10px 12px;border-radius:14px;pointer-events:none;
+.cv-tip{position:absolute;top:8px;z-index:7;width:228px;padding:10px 12px;border-radius:14px;pointer-events:none;
   background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);box-shadow:0 12px 30px rgba(2,6,23,.35);font:500 12px var(--font);color:var(--muted)}
 .cv-tip[hidden]{display:none}
 .cv-tip::after{content:"";position:absolute;left:var(--ax);top:100%;width:1px;height:var(--ah);background:linear-gradient(var(--line),transparent)}
