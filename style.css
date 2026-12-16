@@ -894,6 +894,11 @@ body:not(.connected) #trRow{display:none}
   .mv-px{font-family:var(--mono);font-size:13px;text-align:right}
   .mv-ch{font:600 12px var(--mono);text-align:center;padding:5px 0;border-radius:8px;color:#fff}
   .mv-ch.pos{background:var(--buy);color:#fff} .mv-ch.neg{background:var(--sell);color:#fff}
+  .mv-fund{grid-template-columns:32px minmax(0,1fr) auto;gap:12px;padding:12px 0}
+  .mv-fund .coin-ic{width:32px;height:32px;font-size:13px}
+  .mv-fund-n{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .mv-fund-n b{font-size:15px;line-height:1.15}
+  .mv-fund .mv-ch{min-width:108px;font-size:14px;padding:8px 10px;overflow:visible;white-space:nowrap;justify-self:end}
   .as-row{grid-template-columns:24px 1fr auto}
   .as-row > svg,.as-row > img{width:24px;height:24px;border-radius:50%;display:block}
   .as-row small{display:block}
@@ -1363,6 +1368,10 @@ body.bal-hide #pgAssets .az-spark{visibility:hidden}
 #pgAssets .hero-card{margin-bottom:8px;padding:12px 14px}
 #pgAssets .hc-sum{margin:6px 0 2px;font-size:30px}
 #pgAssets .az-fut .hc-sum{font-size:34px}
+#pgAssets .az-spot .az-bal{min-height:78px}
+#pgAssets .az-spot .hc-sum{font-size:46px;line-height:1.05;margin:8px 0}
+#pgAssets .az-fut .hc-scrub{height:72px;margin:8px 0 2px}
+#pgAssets .az-fut .hc-spark{height:100%}
 body.bal-hide #pgAssets .hc-pnl b,body.bal-hide #pgAssets .hc-pnl i{font-size:0}
 body.bal-hide #pgAssets .hc-pnl b::after{content:"••••";font:700 14px var(--mono);color:#fff}
 body.bal-hide #pgAssets .hc-pnl i::after{content:"••••";font:700 12px var(--mono)}
