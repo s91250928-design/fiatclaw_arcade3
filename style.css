@@ -2357,7 +2357,7 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
 .cvt-o{display:flex;justify-content:space-between;margin-top:7px;padding-top:6px;border-top:1px solid var(--line);font:500 10.5px var(--mono,monospace)}
 .ref-card{position:relative;overflow:hidden;background:radial-gradient(150px 96px at 100% 0%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 70%),var(--panel)}
 .ref-top{display:flex;align-items:center;gap:12px}
-.ref-mark{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font:800 14px/1 var(--font);letter-spacing:-.05em;color:#fff;background:linear-gradient(155deg,#7eb0ff 0%,#1d4ed8 72%);box-shadow:0 10px 22px color-mix(in srgb,var(--accent) 34%,transparent)}
+.ref-mark{flex:none;width:46px;height:46px;border-radius:14px;object-fit:cover;background:#05060a;box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 28%,transparent)}
 .ref-top b,.ref-card h2{display:block;margin:0;font-size:15px;font-weight:800;letter-spacing:-.03em}
 .ref-card [data-ref-hint]{margin:2px 0 0;color:var(--muted);font-size:12.5px;line-height:1.35;font-weight:500}
 .ref-link{display:flex;gap:6px;margin:12px 0 0}

@@ -3,13 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
-<title>Totum</title>
+<title>totum.trade</title>
+<meta property="og:site_name" content="totum.trade">
+<meta property="og:title" content="totum">
+<meta property="og:description" content="Рефералу комиссия на 10% ниже, 60% его комиссии — вам.">
+<meta property="og:url" content="https://totum.trade/">
+<meta property="og:image" content="https://totum.trade/icon.png">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1797383000">
-<link rel="modulepreload" href="app.js?v=1797383000">
+<link rel="stylesheet" href="style.css?v=1797447000">
+<link rel="modulepreload" href="app.js?v=1797447000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -776,7 +781,7 @@
 </dialog>
 <dialog id="refPop" class="sheet-dlg ref-card">
   <button type="button" class="ref-x" data-act="refclose" aria-label="Закрыть">×</button>
-  <div class="ref-top"><span class="ref-mark">−10</span><div><h2>Реферал</h2><p data-ref-hint>Рефералу −10% к комиссии, 60% его комиссии — вам.</p></div></div>
+  <div class="ref-top"><img class="ref-mark" src="brand/mark-128.webp" alt="" width="46" height="46"><div><h2>Реферал</h2><p data-ref-hint>Рефералу комиссия на 10% ниже, 60% его комиссии — вам.</p></div></div>
   <div class="ref-link"><input data-ref-url readonly placeholder="Ссылка"><button type="button" data-act="refcopy">Копировать</button></div>
   <div class="ref-foot"><button type="button" class="btn small" data-act="refshare">Поделиться</button><p class="ref-meta" data-ref-meta hidden><b data-ref-n>—</b> приглашено · <b data-ref-owed>—</b> вам</p><button type="button" class="btn small ghost" data-act="refclaim" data-ref-claimbtn hidden>Забрать</button><button type="button" class="btn small ghost" data-act="refmake" data-ref-make hidden>Включить код</button></div>
 </dialog>
@@ -1079,7 +1084,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 </script>
 <script src="desk.js?v=1796810000" defer></script>
 <script src="close-sound.js?v=1796810000" defer></script>
-<script type="module" src="app.js?v=1797383000"></script>
+<script type="module" src="app.js?v=1797447000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="twap.js?v=1796781000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
