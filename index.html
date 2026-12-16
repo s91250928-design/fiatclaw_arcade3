@@ -8,8 +8,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1797362400">
-<link rel="modulepreload" href="app.js?v=1797370000">
+<link rel="stylesheet" href="style.css?v=1797373000">
+<link rel="modulepreload" href="app.js?v=1797373000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -460,6 +460,7 @@
         <button data-tool="clear" type="button" title="Удалить все рисунки" aria-label="Удалить все рисунки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
       </div>
       <div id="chart" class="chart"></div>
+      <div class="flow-key" aria-hidden="true"><span><b class="up">▲</b> лонг</span><span><b class="up">●</b> закрыт шорт</span><span><b class="dn">▼</b> шорт</span><span><b class="dn">●</b> закрыт лонг</span><span><b class="wh">■</b> крупный</span></div>
       <canvas id="depth" class="depth" aria-label="График глубины рынка"></canvas>
       <canvas id="liqmap" class="liqmap" aria-label="Карта ликвидаций"></canvas>
       <div id="chartEmpty" class="chart-empty" hidden>Торгов сейчас нет</div><div id="chartLoader" class="chart-loader" aria-label="Загрузка графика"><div class="logo-anim"><div class="spin-logo"></div></div></div>
@@ -1062,7 +1063,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 </script>
 <script src="desk.js?v=1796810000" defer></script>
 <script src="close-sound.js?v=1796810000" defer></script>
-<script type="module" src="app.js?v=1797370000"></script>
+<script type="module" src="app.js?v=1797373000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="twap.js?v=1796781000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
@@ -1070,7 +1071,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 <script src="vendor/qrcode.js?v=1796292000" defer></script>
 <script src="vendor/tonconnect-ui.min.js?v=501" defer></script>
 <script type="module" src="fund.js?v=1796810000"></script>
-<script type="module" src="gram-spot.js?v=1797362400"></script>
+<script type="module" src="gram-spot.js?v=1797373000"></script>
 <script src="scrub.js?v=1795914000" defer></script>
 <script src="liq.js?v=1795032614" defer></script>
 </body>
