@@ -2355,19 +2355,22 @@ dialog#feedView{width:auto !important;max-width:min(1200px,calc(100vw - 32px)) !
 .cvt-d{margin-top:5px;font-size:11.5px}.cvt-d b{font-weight:700}
 .cvt-na{margin-top:6px;font-size:11px;line-height:1.35}
 .cvt-o{display:flex;justify-content:space-between;margin-top:7px;padding-top:6px;border-top:1px solid var(--line);font:500 10.5px var(--mono,monospace)}
-.ref-card .ref-h{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
-.ref-card .ref-h b,.ref-card h2{font-size:16px}
-.ref-link{display:flex;gap:6px;margin:8px 0}
-.ref-link input{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:8px 10px;font-size:12px}
-.ref-link button{border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;padding:0 12px;white-space:nowrap}
-.ref-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}
-.ref-stats div{background:var(--panel2);border-radius:10px;padding:6px 8px;min-width:0}
-.ref-stats span{display:block;color:var(--muted);font-size:10px}
-.ref-stats b{font-size:13px;font-variant-numeric:tabular-nums}
-.ref-acts{display:flex;gap:6px;flex-wrap:wrap}
-.ref-acts .btn{flex:1 1 auto}
-dialog.ref-card{width:min(420px,calc(100% - 24px))}
-dialog.ref-card .btn.wide-btn{margin-top:8px}
+.ref-card{position:relative;overflow:hidden;background:radial-gradient(150px 96px at 100% 0%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 70%),var(--panel)}
+.ref-top{display:flex;align-items:center;gap:12px}
+.ref-mark{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font:800 14px/1 var(--font);letter-spacing:-.05em;color:#fff;background:linear-gradient(155deg,#7eb0ff 0%,#1d4ed8 72%);box-shadow:0 10px 22px color-mix(in srgb,var(--accent) 34%,transparent)}
+.ref-top b,.ref-card h2{display:block;margin:0;font-size:15px;font-weight:800;letter-spacing:-.03em}
+.ref-card [data-ref-hint]{margin:2px 0 0;color:var(--muted);font-size:12.5px;line-height:1.35;font-weight:500}
+.ref-link{display:flex;gap:6px;margin:12px 0 0}
+.ref-link input{flex:1;min-width:0;border:1px solid var(--line);background:color-mix(in srgb,var(--panel2) 88%,transparent);color:var(--text);border-radius:12px;padding:10px 12px;font-size:12.5px}
+.ref-link button{border:0;border-radius:12px;background:var(--text);color:var(--bg);font-weight:700;padding:0 14px;font-size:12px}
+.ref-foot{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ref-meta{margin:0;flex:1 1 140px;min-width:0;color:var(--muted);font-size:12px}
+.ref-meta b{color:var(--text);font-weight:700}
+.ref-foot .btn{flex:0 0 auto;padding:7px 12px;font-size:12px}
+.ref-x{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:20px;line-height:1}
+dialog.ref-card{width:min(400px,calc(100% - 24px));padding:16px 16px 14px}
+dialog.ref-card .ref-top{padding-right:22px}
+@media (max-width:900px){dialog.ref-card.sheet-dlg{width:100%;max-width:100%}}
 
 .chart-attr a{color:inherit}
 
