@@ -86,7 +86,7 @@ function boot() {
     const tp1 = T.readPx("tp", "tp", plan);
     const profit = T.readPx("ladP", "tp", plan);
     const tp2 = T.readPx("ladTp2", "tp", plan);
-    const notional = Number(el("size")?.value) || 0;
+    const notional = typeof window.__totumNotional==="function"?window.__totumNotional():(Number(el("size")?.value)||0);
     const error = validateLadder({ long, entry: plan.entry, sl, tp1, profit, tp2, notional, frac: frac() });
     return error ? { error, plan } : { plan, sl, tp1, profit, tp2, notional, frac: frac() };
   }

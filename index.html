@@ -14,7 +14,7 @@
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="style.css?v=1797484000">
-<link rel="modulepreload" href="app.js?v=1797498000">
+<link rel="modulepreload" href="app.js?v=1797502000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -591,10 +591,11 @@
       <input id="px" type="number" inputmode="decimal" step="any" placeholder="0">
       <button id="pxMid" class="inp-btn" type="button">Mid</button><button class="inp-btn pick" data-pick="px" type="button" title="Взять цену с графика">⌖</button><em>USDC</em>
     </label>
-    <label class="inp"><span>Сумма</span>
+    <label class="inp"><span id="sizeLab">Сумма</span>
       <input id="size" type="number" inputmode="decimal" min="0" step="any" value="100">
-      <em>USDC</em>
+      <button id="sizeUnit" class="inp-unit" type="button">USDC</button>
     </label>
+    <p class="muted small" id="sizeEcho"></p>
     <p class="muted small ord-min">Ордер от 10 USDC</p>
     <div class="steps" id="pctSteps" role="group" aria-label="Процент от доступного">
       <input id="pct" class="range" type="range" min="0" max="100" value="0" step="1" aria-label="Процент">
@@ -1085,7 +1086,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 </script>
 <script src="desk.js?v=1796810000" defer></script>
 <script src="close-sound.js?v=1796810000" defer></script>
-<script type="module" src="app.js?v=1797498000"></script>
+<script type="module" src="app.js?v=1797502000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="twap.js?v=1796781000"></script>
 <script type="module" src="position.js?v=1795618000"></script>

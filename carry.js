@@ -72,7 +72,7 @@ function boot() {
       if (!(pos && !pos.long && pos.sz > 0 && free > 0)) return "Закрывать нечего: нужен шорт фьючерса и спот на балансе";
       return "";
     }
-    return quote(Number(el("size")?.value) || 0).error || "";
+    return quote(typeof window.__totumNotional==="function"?window.__totumNotional():(Number(el("size")?.value)||0)).error || "";
   };
 
   window.__totumCarryRows = (rows, open) => {
@@ -80,7 +80,7 @@ function boot() {
       rows.push(["Хедж", "Продать спот и закрыть шорт фьючерса", "warn"]);
       return;
     }
-    const q = quote(Number(el("size")?.value) || 0);
+    const q = quote(typeof window.__totumNotional==="function"?window.__totumNotional():(Number(el("size")?.value)||0));
     if (q.error) { rows.push(["Хедж", q.error, "warn"]); return; }
     const fund = T.funding(T.coin());
     rows.push(["Спот", `купить ${q.sz} ${q.spot.base}`, "pos"]);

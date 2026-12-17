@@ -3117,3 +3117,8 @@ body.bal-hide #pgAssets .az-vol b::after{content:"••••";font:700 20px va
 
 .cvt-flow{margin-top:5px;padding-top:5px;border-top:1px solid var(--line);font:600 11px/1.35 Manrope,sans-serif;color:var(--text)}
 .cvt-flow div+div{margin-top:2px;color:var(--muted);font-weight:500}
+
+.inp-unit{background:transparent;border:0;padding:0 0 0 2px;color:var(--text);font:700 13px Manrope,sans-serif;cursor:pointer;white-space:nowrap}
+.inp-unit::after{content:" ";}
+#sizeEcho{margin:-2px 2px 6px;min-height:0}
+#sizeEcho:empty{display:none}

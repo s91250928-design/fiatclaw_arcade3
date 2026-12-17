@@ -68,7 +68,7 @@ function boot() {
   const on = () => kind() === "twap" || kind() === "ice";
 
   function read() {
-    const total = Number(el("size")?.value) || 0;
+    const total = typeof window.__totumNotional==="function"?window.__totumNotional():(Number(el("size")?.value)||0);
     if (kind() === "ice") return { ice: true, ...planIce({ total, show: el("twapChunk").value, price: el("px").value }) };
     const plan = planTwap({ total, chunk: el("twapChunk").value, every: el("twapEvery").value });
     return { ice: false, ...plan };
@@ -320,7 +320,7 @@ function boot() {
   }
   function fireExec(long) {
     if (!execMode) return;
-    el("size").value = el("execSum").value;
+    window.__totumSetUsd?window.__totumSetUsd(Number(el("execSum").value)||0):(el("size").value=el("execSum").value);
     el("twapChunk").value = el("execChunk").value;
     if (execMode !== "ice") el("twapEvery").value = el("execEvery").value;
     if (execMode === "ice") el("px").value = el("execPx").value;
