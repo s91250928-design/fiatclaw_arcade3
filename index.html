@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1797512000">
+<link rel="stylesheet" href="style.css?v=1797514000">
 <style>
 #sizeUnit,button.inp-unit{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--text)!important;padding:0 2px 0 8px!important;margin:0!important;height:auto!important;min-height:0!important;line-height:1.2!important;font:700 13px Manrope,system-ui,sans-serif!important}
 #sizeLab{color:var(--muted)}
@@ -26,7 +26,7 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
 #szOpts b{display:block;color:var(--text);font:700 15px Manrope,system-ui,sans-serif}
 #szOpts span{display:block;color:var(--muted);font:500 13px/1.35 Manrope,system-ui,sans-serif;white-space:normal}
 </style>
-<link rel="modulepreload" href="app.js?v=1797512000">
+<link rel="modulepreload" href="app.js?v=1797514000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -774,10 +774,9 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
   <div class="row"><button id="closeCancel" class="btn ghost grow" type="button">Отмена</button><button id="closeGo" class="btn grow" type="button">Выставить ордер</button></div>
 </dialog>
 <dialog id="tpslDialog">
-  <div class="tpsl-head"><h2 id="tpslTitle">TP / SL позиции</h2><button id="tpslX" class="tpsl-x" type="button" aria-label="Закрыть">×</button></div>
+  <h2 id="tpslTitle">TP / SL позиции</h2>
   <p class="tpsl-now" id="tpslNow">Сейчас <b>—</b></p>
   <p class="muted small" id="tpslInfo"></p>
-  <div class="tpsl-body">
   <div class="unit-seg" data-unit-for="dlg"><button data-unit="px" class="on" type="button">Цена, USDC</button><button data-unit="pct" type="button">Изменение, %</button></div>
   <label class="inp"><span id="ptpLab">Тейк-профит</span><input id="ptp" type="number" inputmode="decimal" step="any" placeholder="не задан"><em class="u">USDC</em></label>
   <p class="tpsl-hint" id="ptpHint"></p>
@@ -791,8 +790,7 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
     <p class="tpsl-hint" id="dlgLadderLive"></p>
   </div>
   <p class="muted small" id="tpslNote" hidden></p>
-  </div>
-  <div class="row tpsl-foot"><button id="tpslCancel" class="btn ghost grow" type="button">Отмена</button><button id="tpslGo" class="btn grow" type="button">Сохранить</button></div>
+  <div class="row"><button id="tpslCancel" class="btn ghost grow" type="button">Отмена</button><button id="tpslGo" class="btn grow" type="button">Сохранить</button></div>
 </dialog>
 <dialog id="szDlg" class="sheet-dlg sz-dlg">
   <h2>Единица ордера</h2>
@@ -1105,7 +1103,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 </script>
 <script src="desk.js?v=1796810000" defer></script>
 <script src="close-sound.js?v=1796810000" defer></script>
-<script type="module" src="app.js?v=1797512000"></script>
+<script type="module" src="app.js?v=1797514000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="twap.js?v=1796781000"></script>
 <script type="module" src="position.js?v=1795618000"></script>

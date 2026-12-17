@@ -406,16 +406,7 @@ dialog .row{margin-top:12px}
 .ladder-note{margin:0 0 2px;line-height:1.45}
 #ladderToggle{margin-top:2px}
 #tpslDialog .unit-seg{margin:6px 0}
-.tpsl-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.tpsl-head h2{margin:0}
-button.tpsl-x{-webkit-appearance:none;appearance:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:20px;line-height:1;padding:0;cursor:pointer}
-.tpsl-now{margin:8px 0 2px;font:700 22px/1.2 "Manrope",var(--font);color:var(--text)}
-.tpsl-now b{font-weight:750}
-@media (max-width:900px){
-  #tpslDialog[open]{position:fixed;inset:0;width:100%;max-width:none;height:100lvh;max-height:100lvh;margin:0;border:0;border-radius:0;padding:14px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:hidden}
-  #tpslDialog .tpsl-body{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
-  #tpslDialog .tpsl-foot{flex:none;margin-top:10px}
-}
+.tpsl-now{margin:0 0 4px;font:700 15px/1.3 "Manrope",var(--font);color:var(--text)}
 .chart.dragging,.chart.drag-hover{cursor:ns-resize}
 
 /* ============================================================
