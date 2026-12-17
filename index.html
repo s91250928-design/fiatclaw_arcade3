@@ -13,8 +13,20 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1797484000">
-<link rel="modulepreload" href="app.js?v=1797506000">
+<link rel="stylesheet" href="style.css?v=1797508000">
+<style>
+#sizeUnit,button.inp-unit{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--text)!important;padding:0 2px 0 8px!important;margin:0!important;height:auto!important;min-height:0!important;line-height:1.2!important;font:700 13px Manrope,system-ui,sans-serif!important}
+#sizeLab{color:var(--muted)}
+label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
+#sizeUnit::after{content:"▾";margin-left:4px;font-size:9px;color:var(--muted)}
+#szDlg{background:var(--panel);color:var(--text)}
+#szOpts{display:flex;flex-direction:column;gap:8px}
+#szOpts button{-webkit-appearance:none!important;appearance:none!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;width:100%!important;white-space:normal!important;text-align:left!important;background:var(--panel2)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;padding:12px 14px!important;height:auto!important}
+#szOpts button.on{border-color:var(--accent)!important}
+#szOpts b{display:block;color:var(--text);font:700 15px Manrope,system-ui,sans-serif}
+#szOpts span{display:block;color:var(--muted);font:500 13px/1.35 Manrope,system-ui,sans-serif;white-space:normal}
+</style>
+<link rel="modulepreload" href="app.js?v=1797509000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -592,7 +604,7 @@
       <button id="pxMid" class="inp-btn" type="button">Mid</button><button class="inp-btn pick" data-pick="px" type="button" title="Взять цену с графика">⌖</button><em>USDC</em>
     </label>
     <label class="inp"><span id="sizeLab">Сумма</span>
-      <input id="size" type="number" inputmode="decimal" min="0" step="any" value="100">
+      <input id="size" type="number" inputmode="decimal" min="0" step="any" value="100" placeholder=" ">
       <button id="sizeUnit" class="inp-unit" type="button">USDC</button>
     </label>
     <p class="muted small" id="sizeEcho"></p>
@@ -1090,7 +1102,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 </script>
 <script src="desk.js?v=1796810000" defer></script>
 <script src="close-sound.js?v=1796810000" defer></script>
-<script type="module" src="app.js?v=1797506000"></script>
+<script type="module" src="app.js?v=1797509000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="twap.js?v=1796781000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
