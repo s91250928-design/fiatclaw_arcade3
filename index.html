@@ -14,7 +14,7 @@
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="style.css?v=1797484000">
-<link rel="modulepreload" href="app.js?v=1797502000">
+<link rel="modulepreload" href="app.js?v=1797506000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -779,6 +779,10 @@
   <p class="muted small" id="tpslNote" hidden></p>
   <div class="row"><button id="tpslCancel" class="btn ghost grow" type="button">Отмена</button><button id="tpslGo" class="btn grow" type="button">Сохранить</button></div>
 </dialog>
+<dialog id="szDlg" class="sheet-dlg sz-dlg">
+  <h2>Единица ордера</h2>
+  <div id="szOpts" class="sz-opts"></div>
+</dialog>
 <dialog id="refPop" class="sheet-dlg ref-card">
   <button type="button" class="ref-x" data-act="refclose" aria-label="Закрыть">×</button>
   <div class="ref-top"><div><h2>Реферальная программа</h2><p data-ref-hint>Рефералу комиссия на 10% ниже, 60% его комиссии — вам.</p></div></div>
@@ -1086,7 +1090,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 </script>
 <script src="desk.js?v=1796810000" defer></script>
 <script src="close-sound.js?v=1796810000" defer></script>
-<script type="module" src="app.js?v=1797502000"></script>
+<script type="module" src="app.js?v=1797506000"></script>
 <script type="module" src="ladder.js?v=1795618000"></script>
 <script type="module" src="twap.js?v=1796781000"></script>
 <script type="module" src="position.js?v=1795618000"></script>
