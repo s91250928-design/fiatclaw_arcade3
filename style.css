@@ -1806,6 +1806,7 @@ body.bx-on{overflow:hidden}
 .rw-dlg{width:min(460px,94vw);border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--text);padding:14px}
 .rw-dlg::backdrop{background:rgba(0,0,0,.45)}
 .rw-dlg .rw-card{margin-bottom:10px}
+#btnRef{display:none!important}
 .desk-share{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))!important}
 .desk-cash{display:none}
 @media (min-width:901px){
