@@ -153,15 +153,21 @@ async function swap() {
 }
 
 async function sellSwap() {
-  const raw = amount();
-  const have = available();
+  const have0 = available();
+  let raw = amount();
+  if (!(have0 > 0)) { say("На споте нет GRAM", true); return; }
+  const n = Number(raw);
+  if (!(n > 0)) { say("Введите сумму GRAM", true); return; }
+  if (n > have0 + 1e-8) {
+    if (n - have0 < 0.0002) raw = String(Math.floor(have0 * 1e9) / 1e9);
+    else { say(`На споте ${fmt(have0, 4)} GRAM. Введено больше, чем есть.`, true); return; }
+  }
   const addr = window.totumWallet?.addr?.();
   if (!addr) {
     say("Сначала подключите счёт Totum", true);
     document.getElementById("btnConnect")?.click();
     return;
   }
-  if (!(have > 0) || !(Number(raw) > 0) || Number(raw) > have + 1e-8) { say(`Нет ${pay.symbol} в активах`, true); return; }
   let j = await api({ action: "sell-arm", user: addr, amount: raw, token: pay.address || "" });
   for (let i = 0; i < 80; i++) {
     if (j.done) {
@@ -431,7 +437,9 @@ document.getElementById("tsMax")?.addEventListener("click", () => {
   const have = maxAmount();
   const input = document.getElementById("gramAmt");
   if (!input || !(have > 0)) return;
-  input.value = have.toFixed(pay.account ? 2 : 4).replace(/\.?0+$/, "");
+  input.value = pay.account
+    ? String(Math.floor(have * 100) / 100)
+    : String(Math.floor(have * 1e4) / 1e4);
   schedule();
 });
 document.getElementById("tsSource")?.addEventListener("click", (e) => {
