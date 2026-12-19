@@ -384,6 +384,12 @@ function fundLinked(leg) {
   return fundExtra[leg.chain] || "";
 }
 
+const WC_NS = {
+  aptos: { ns: "aptos", chains: ["aptos:1"], methods: ["aptos_signAndSubmitTransaction", "aptos_signTransaction"], events: ["accountsChanged"] },
+  sui: { ns: "sui", chains: ["sui:mainnet"], methods: ["sui_signPersonalMessage"], events: [] },
+};
+const wcSessions = {};
+function wcSpec(leg) { return WC_NS[leg?.chain] || null; }
 function fundNoInject(leg) {
   if (!leg) return false;
   if (leg.kind === "ton" || leg.kind === "evm" || leg.kind === "sol" || leg.kind === "tron") return false;
@@ -481,9 +487,9 @@ function fundDescribe() {
     fundGate();
     return;
   }
-  if (fundNoInject(leg) && trustAsset(leg)) {
-    if (line) line.textContent = `Одна отправка из Trust, сеть ${leg.chainName}. Keeper её не подписывает. Адрес возврата — ваш адрес в этой сети.`;
-    if (go) go.textContent = "Открыть Trust";
+  if (fundNoInject(leg) && wcSpec(leg)) {
+    if (line) line.textContent = `WalletConnect: любой кошелёк, в котором есть сеть ${leg.chainName}.`;
+    if (go) go.textContent = "Подключить кошелёк";
     fundGate();
     return;
   }
@@ -1177,46 +1183,45 @@ async function sendAptos(quoted) {
   }
 }
 
-async function fundOpenTrust(btn) {
-  const leg = fundLeg;
-  if (!leg || !trustAsset(leg)) return;
-  const block = fundBlock("fund", "fundAmt", leg);
-  if (block) { say(block, true); return; }
-  const state = fundPaintRefund();
-  if (!state.ok) {
-    fundMode = "exchange";
-    fundApplyMode();
-    say(state.empty ? "Впишите свой адрес в этой сети. С него уйдёт перевод." : "Адрес в этой сети недействителен.", true);
-    return;
+async function fundConnectWc(leg) {
+  const spec = wcSpec(leg);
+  if (!spec) return "";
+  const { connectChain } = await import("./wc-pick.js?v=1797706000");
+  const got = await connectChain(spec);
+  const addr = (leg.chain === "aptos" || leg.chain === "sui") ? normHex(got.address, 32) : String(got.address || "");
+  if (!addr) throw new Error("Кошелёк отдал адрес не этой сети.");
+  fundExtra[leg.chain] = addr;
+  wcSessions[leg.chain] = got;
+  return addr;
+}
+
+function aptosPayload(quoted) {
+  const to = normHex(quoted.depositAddress, 32);
+  const token = String(quoted.tokenAddress || "");
+  const amount = String(quoted.amountBase || "");
+  if (!to || !/^[0-9]+$/.test(amount)) throw new Error("Пул не дал адрес. Деньги не уходили.");
+  if (/^0x[0-9a-fA-F]{1,64}$/.test(token)) {
+    return {
+      type: "entry_function_payload",
+      function: "0x1::primary_fungible_store::transfer",
+      type_arguments: ["0x1::fungible_asset::Metadata"],
+      arguments: [normHex(token, 32), to, amount],
+    };
   }
-  fundUnlock();
-  const mine = ++run;
-  if (btn) { btn.disabled = true; btn.textContent = "Считаем…"; }
-  fundHide("fundErr");
-  try {
-    const j = await poolQuote(state.addr);
-    if (mine !== run) return;
-    const low = fundQuoteBlock(j);
-    if (low) { say(low, true); return; }
-    if (!j.depositAddress) throw new Error("Пул не дал адрес. Деньги не уходили.");
-    fundMode = "exchange";
-    fundApplyMode();
-    fundShowSend(j);
-    depArmPool(j);
-    if (j.memo) {
-      say("Пул просит комментарий. Он уже внизу. Без него перевод не дойдёт, в Trust впишите его вручную.");
-      return;
-    }
-    openTrust(j);
-    say(`Trust открыт. Подтвердите ровно ${j.amountHuman} ${j.token} в сети ${leg.chainName}. Вторая подпись не нужна.`);
-  } catch (e) {
-    if (mine === run && e?.message) say(human(e), true);
-  } finally {
-    if (mine === run && btn) {
-      btn.disabled = false;
-      fundDescribe();
-    }
+  if (token) {
+    return {
+      type: "entry_function_payload",
+      function: "0x1::coin::transfer",
+      type_arguments: [token],
+      arguments: [to, amount],
+    };
   }
+  return {
+    type: "entry_function_payload",
+    function: "0x1::aptos_account::transfer",
+    type_arguments: [],
+    arguments: [to, amount],
+  };
 }
 
 document.getElementById("fundGo")?.addEventListener("click", async () => {
@@ -1224,7 +1229,13 @@ document.getElementById("fundGo")?.addEventListener("click", async () => {
   const leg = fundLeg;
   if (!btn || !leg) { fundCatalog(); return; }
   if (!fundLinked(leg)) {
-    if (fundNoInject(leg) && trustAsset(leg)) { await fundOpenTrust(btn); return; }
+    if (wcSpec(leg)) {
+      btn.disabled = true;
+      btn.textContent = "Список кошельков…";
+      try { await fundConnectWc(leg); fundDescribe(); }
+      catch (e) { say(human(e), true); fundDescribe(); }
+      return;
+    }
     if (fundNoInject(leg)) {
       fundMode = "exchange";
       fundApplyMode();
@@ -1288,9 +1299,32 @@ document.getElementById("fundGo")?.addEventListener("click", async () => {
       btn.textContent = "Ждём кошелёк…";
       sent = await sendTron(j);
     } else if (leg.chain === "aptos" || leg.chain === "movement") {
-      say(`Подтвердите одну подпись в ${leg.chainName}. Придёт около ${j.netUsdc} USDC.${eta}`);
-      btn.textContent = "Ждём кошелёк…";
-      sent = await sendAptos(j);
+      const wc = wcSessions[leg.chain];
+      if (wc?.methods?.includes("aptos_signAndSubmitTransaction")) {
+        say(`Подтвердите одну подпись в ${leg.chainName}. Придёт около ${j.netUsdc} USDC.${eta}`);
+        btn.textContent = "Ждём кошелёк…";
+        try { await wc.request("aptos_signAndSubmitTransaction", [aptosPayload(j)]); }
+        catch (e) {
+          if (rejected(e)) throw e;
+          fundShowSend(j);
+          depArmPool(j);
+          throw new Error("Кошелёк не принял подпись. Адрес и сумма внизу — отправьте ровно их.");
+        }
+      } else if (chainProvider(leg)) {
+        say(`Подтвердите одну подпись в ${leg.chainName}. Придёт около ${j.netUsdc} USDC.${eta}`);
+        btn.textContent = "Ждём кошелёк…";
+        sent = await sendAptos(j);
+      } else {
+        fundShowSend(j);
+        depArmPool(j);
+        say("Кошелёк подключён. Подпись этой сети он не отдал — адрес и сумма внизу. Отправьте ровно их.");
+        return;
+      }
+    } else if (wcSessions[leg.chain]) {
+      fundShowSend(j);
+      depArmPool(j);
+      say("Кошелёк подключён. Адрес и сумма внизу. Подтвердите отправку в нём, Totum сам ничего не списывает.");
+      return;
     } else if (trustAsset(leg)) {
       say(`Подтвердите одну отправку ${j.amountHuman} ${j.token} в кошельке. Придёт около ${j.netUsdc} USDC.${eta}`);
       sent = openTrust(j);
