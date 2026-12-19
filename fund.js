@@ -384,6 +384,11 @@ function fundLinked(leg) {
   return fundExtra[leg.chain] || "";
 }
 
+function fundNoInject(leg) {
+  if (!leg) return false;
+  if (leg.kind === "ton" || leg.kind === "evm" || leg.kind === "sol" || leg.kind === "tron") return false;
+  return !chainProvider(leg);
+}
 function fundSource() {
   return fundLinked(fundLeg);
 }
@@ -476,6 +481,12 @@ function fundDescribe() {
     fundGate();
     return;
   }
+  if (fundNoInject(leg)) {
+    if (line) line.textContent = `В Telegram кошелька ${leg.chainName} нет. Вкладка «С биржи»: сумма от 15 $, обе галочки, свой адрес.`;
+    if (go) go.textContent = "Адрес и QR";
+    fundGate();
+    return;
+  }
   if (line) line.textContent = `Подключите кошелёк сети ${leg.chainName}. Одно подтверждение, адрес возврата вписывать не нужно.`;
   if (go) go.textContent = leg.kind === "ton" ? "TON Connect" : "Подключить кошелёк";
   fundGate();
@@ -483,7 +494,7 @@ function fundDescribe() {
 
 function fundOpenLeg(leg) {
   fundLeg = leg;
-  fundMode = fundModeDefault(leg);
+  fundMode = fundNoInject(leg) ? "exchange" : fundModeDefault(leg);
   fundHide("fundOut");
   fundHide("fundErr");
   fundHideSend();
@@ -1151,6 +1162,12 @@ document.getElementById("fundGo")?.addEventListener("click", async () => {
   const leg = fundLeg;
   if (!btn || !leg) { fundCatalog(); return; }
   if (!fundLinked(leg)) {
+    if (fundNoInject(leg)) {
+      fundMode = "exchange";
+      fundApplyMode();
+      say("В Telegram этого кошелька нет. Сумма от 15 $, обе галочки и свой адрес — появится QR.");
+      return;
+    }
     let got = "";
     try { got = await connectDepositWallet(leg); } catch (e) { say(human(e), true); return; }
     fundDescribe();
