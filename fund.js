@@ -481,8 +481,14 @@ function fundDescribe() {
     fundGate();
     return;
   }
+  if (fundNoInject(leg) && trustAsset(leg)) {
+    if (line) line.textContent = `Одна отправка из Trust, сеть ${leg.chainName}. Keeper её не подписывает. Адрес возврата — ваш адрес в этой сети.`;
+    if (go) go.textContent = "Открыть Trust";
+    fundGate();
+    return;
+  }
   if (fundNoInject(leg)) {
-    if (line) line.textContent = `В Telegram кошелька ${leg.chainName} нет. Вкладка «С биржи»: сумма от 15 $, обе галочки, свой адрес.`;
+    if (line) line.textContent = `В этом окне кошелька ${leg.chainName} нет. Вкладка «С биржи»: сумма от 15 $, обе галочки, свой адрес.`;
     if (go) go.textContent = "Адрес и QR";
     fundGate();
     return;
@@ -494,7 +500,7 @@ function fundDescribe() {
 
 function fundOpenLeg(leg) {
   fundLeg = leg;
-  fundMode = fundNoInject(leg) ? "exchange" : fundModeDefault(leg);
+  fundMode = fundModeDefault(leg);
   fundHide("fundOut");
   fundHide("fundErr");
   fundHideSend();
@@ -694,11 +700,25 @@ const TRUST_NATIVE = {
   btc: "c0", ltc: "c2", doge: "c3", dash: "c5", zec: "c133", xrp: "c144", bch: "c145",
   sol: "c501", tron: "c195",
 };
+const TRUST_COIN = { aptos: 637, sui: 784, near: 397 };
+
+function trustToken(chain, token) {
+  const id = String(token || "").trim();
+  if (!id) return "";
+  if (chain === "near") return /^[a-z0-9][a-z0-9._-]{0,62}[a-z0-9]$/.test(id) ? id : "";
+  return /^0x[0-9a-fA-F]{1,64}$/.test(id) ? id : "";
+}
 
 function trustAsset(leg) {
   if (!leg) return "";
   if (leg.kind === "sol") return leg.tokenAddress ? `c501_t${leg.tokenAddress}` : "c501";
   if (leg.kind === "tron") return leg.tokenAddress ? `c195_t${leg.tokenAddress}` : "c195";
+  const coin = TRUST_COIN[leg.chain];
+  if (coin) {
+    const token = trustToken(leg.chain, leg.tokenAddress);
+    if (leg.tokenAddress && !token) return "";
+    return token ? `c${coin}_t${token}` : `c${coin}`;
+  }
   if (!leg.tokenAddress && TRUST_NATIVE[leg.chain]) return TRUST_NATIVE[leg.chain];
   return "";
 }
@@ -1157,15 +1177,58 @@ async function sendAptos(quoted) {
   }
 }
 
+async function fundOpenTrust(btn) {
+  const leg = fundLeg;
+  if (!leg || !trustAsset(leg)) return;
+  const block = fundBlock("fund", "fundAmt", leg);
+  if (block) { say(block, true); return; }
+  const state = fundPaintRefund();
+  if (!state.ok) {
+    fundMode = "exchange";
+    fundApplyMode();
+    say(state.empty ? "Впишите свой адрес в этой сети. С него уйдёт перевод." : "Адрес в этой сети недействителен.", true);
+    return;
+  }
+  fundUnlock();
+  const mine = ++run;
+  if (btn) { btn.disabled = true; btn.textContent = "Считаем…"; }
+  fundHide("fundErr");
+  try {
+    const j = await poolQuote(state.addr);
+    if (mine !== run) return;
+    const low = fundQuoteBlock(j);
+    if (low) { say(low, true); return; }
+    if (!j.depositAddress) throw new Error("Пул не дал адрес. Деньги не уходили.");
+    fundMode = "exchange";
+    fundApplyMode();
+    fundShowSend(j);
+    depArmPool(j);
+    if (j.memo) {
+      say("Пул просит комментарий. Он уже внизу. Без него перевод не дойдёт, в Trust впишите его вручную.");
+      return;
+    }
+    openTrust(j);
+    say(`Trust открыт. Подтвердите ровно ${j.amountHuman} ${j.token} в сети ${leg.chainName}. Вторая подпись не нужна.`);
+  } catch (e) {
+    if (mine === run && e?.message) say(human(e), true);
+  } finally {
+    if (mine === run && btn) {
+      btn.disabled = false;
+      fundDescribe();
+    }
+  }
+}
+
 document.getElementById("fundGo")?.addEventListener("click", async () => {
   const btn = document.getElementById("fundGo");
   const leg = fundLeg;
   if (!btn || !leg) { fundCatalog(); return; }
   if (!fundLinked(leg)) {
+    if (fundNoInject(leg) && trustAsset(leg)) { await fundOpenTrust(btn); return; }
     if (fundNoInject(leg)) {
       fundMode = "exchange";
       fundApplyMode();
-      say("В Telegram этого кошелька нет. Сумма от 15 $, обе галочки и свой адрес — появится QR.");
+      say("В этом окне кошелька нет. Сумма от 15 $, обе галочки и свой адрес — появится QR.");
       return;
     }
     let got = "";
