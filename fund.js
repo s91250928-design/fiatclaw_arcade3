@@ -90,6 +90,56 @@ document.getElementById("fundAssets")?.addEventListener("click", (e) => {
   if (min) min.textContent = fundAsset === "gram" ? "Минимум 1 GRAM. На бирже ордер открывается от 10 USDC." : "Минимум 10 USDT. На бирже ордер открывается от 10 USDC.";
 });
 
+function fundAck(prefix) {
+  return {
+    addr: !!document.getElementById(prefix + "AddrOk")?.checked,
+    floor: !!document.getElementById(prefix + "MinOk")?.checked,
+  };
+}
+function fundResetAck(prefix) {
+  for (const id of [prefix + "AddrOk", prefix + "MinOk"]) {
+    const box = document.getElementById(id);
+    if (box) box.checked = false;
+  }
+}
+function fundNum(id) {
+  const n = Number(String(document.getElementById(id)?.value || "").replace(",", ".").trim());
+  return Number.isFinite(n) ? n : NaN;
+}
+function fundDollar(leg) {
+  return !leg || /usdc|usdt|dai|usd1/i.test(String(leg.token || ""));
+}
+function fundBlock(prefix, amtId, leg) {
+  const c = fundAck(prefix);
+  if (!c.addr) return "Отметьте, что адрес ваш.";
+  if (!c.floor) return "Отметьте: пополнение от 15 $, вывод от 12 $.";
+  const n = fundNum(amtId);
+  if (!(n > 0)) return "Введите сумму.";
+  if (fundDollar(leg) && n < 15) return "Меньше 15 $ не принимаем. Вывод от 12 $.";
+  return "";
+}
+function fundQuoteBlock(j) {
+  const net = Number(String(j?.netUsdc ?? "").replace(",", "."));
+  if (Number.isFinite(net) && net > 0 && net < 15) return "На счёт придёт меньше 15 $. Вывод от 12 $ — пополните больше.";
+  return "";
+}
+function fundGate() {
+  const ex = document.getElementById("fundExGo");
+  if (ex) ex.disabled = !!fundBlock("fund", "fundAmt", fundLeg);
+  const hl = document.getElementById("fundHl");
+  if (hl) hl.disabled = !!fundBlock("fundHl", "fundHlAmt", { token: "USDC" });
+  const go = document.getElementById("fundGo");
+  if (go && !(fundLeg && fundLinked(fundLeg))) go.disabled = false;
+  if (go && fundLeg && fundLinked(fundLeg)) go.disabled = !!fundBlock("fund", "fundAmt", fundLeg);
+}
+function paintFullAddr(inputId, outId) {
+  const raw = String(document.getElementById(inputId)?.value || "").trim();
+  const out = document.getElementById(outId);
+  if (!out) return;
+  out.hidden = raw.length < 8;
+  out.textContent = raw;
+}
+
 function fundHide(id) {
   if (id === "fundErr" || id === "fundOut") {
     document.querySelectorAll("[data-fund-err],[data-fund-ok]").forEach((n) => { n.hidden = true; });
@@ -403,9 +453,7 @@ function fundDescribe() {
   const input = document.getElementById("fundFrom");
   if (!leg) return;
   if (choice) choice.textContent = `${leg.token} · ${leg.chainName}`;
-  const minText = leg.token === "USDC"
-    ? "Пополнение от 5 USDC. На счёт придёт USDC, ордер открывается от 10. Комиссия Totum — 0."
-    : "На счёт придёт USDC. Ордер открывается от 10. Комиссия Totum — 0.";
+  const minText = "Пополнение от 15 $. Вывод от 12 $.";
   if (min) min.textContent = minText;
   fundPaintLive(fundLane(leg));
   fundSchedulePreview();
@@ -425,10 +473,12 @@ function fundDescribe() {
   if (src) {
     if (line) line.textContent = `С кошелька ${fundShort(src)}. Одно подтверждение — USDC идёт на торговый счёт. Адрес возврата подставим сами.`;
     if (go) go.textContent = "Пополнить";
+    fundGate();
     return;
   }
   if (line) line.textContent = `Подключите кошелёк сети ${leg.chainName}. Одно подтверждение, адрес возврата вписывать не нужно.`;
   if (go) go.textContent = leg.kind === "ton" ? "TON Connect" : "Подключить кошелёк";
+  fundGate();
 }
 
 function fundOpenLeg(leg) {
@@ -439,6 +489,8 @@ function fundOpenLeg(leg) {
   fundHideSend();
   const from = document.getElementById("fundFrom");
   if (from) from.value = "";
+  paintFullAddr("fundFrom", "fundFromFull");
+  fundResetAck("fund");
   const pick = document.getElementById("fundPick");
   const pay = document.getElementById("fundPay");
   if (pick) pick.hidden = true;
@@ -498,13 +550,21 @@ document.getElementById("fundBack")?.addEventListener("click", () => {
 document.getElementById("fundSearch")?.addEventListener("input", () => { if (!fundLeg) fundPaint(); });
 document.getElementById("fundFrom")?.addEventListener("input", () => {
   fundPaintRefund();
+  paintFullAddr("fundFrom", "fundFromFull");
   fundSchedulePreview();
+  fundGate();
 });
 document.getElementById("fundAmt")?.addEventListener("input", () => {
   const now = `${String(document.getElementById("fundAmt")?.value || "").trim()}|${String(document.getElementById("fundFrom")?.value || "").trim()}`;
   if (now !== fundShownFor) fundHideSend();
   fundSchedulePreview();
+  fundGate();
 });
+for (const id of ["fundAddrOk", "fundMinOk", "fundHlAddrOk", "fundHlMinOk"]) {
+  document.getElementById(id)?.addEventListener("change", fundGate);
+}
+document.getElementById("fundHlAmt")?.addEventListener("input", fundGate);
+fundGate();
 document.getElementById("fundMode")?.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-mode]");
   if (!b || b.dataset.mode === fundMode) return;
@@ -555,6 +615,8 @@ function fundWalletShow() {
   const hl = document.getElementById("fundHlBox");
   if (hl) hl.hidden = !addr;
   fundKeeperNote();
+  fundResetAck("fundHl");
+  fundGate();
   const dlg = document.getElementById("fundWalletDlg");
   dlg?.showModal();
   pinDlg(dlg);
@@ -923,7 +985,7 @@ async function hlCredit(want) {
     const live = await usdcNow();
     let amt = want;
     if (live != null && (amt == null || amt > live)) amt = live;
-    if (amt == null || amt < 5000000n) throw new Error("Меньше 5 USDC не отправляем. Ордер открывается от 10.");
+    if (amt == null || amt < 15000000n) throw new Error("Меньше 15 $ не принимаем. Вывод от 12 $.");
     const prep = await fetch("/api/fund-quote", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -1111,6 +1173,8 @@ document.getElementById("fundGo")?.addEventListener("click", async () => {
     fundDescribe();
     if (!tronAddr) { say("Кошелька TRON в браузере нет. Откройте «С биржи» — там адрес и QR.", true); return; }
   }
+  const block = fundBlock("fund", "fundAmt", leg);
+  if (block) { say(block, true); return; }
   fundUnlock();
   const mine = ++run;
   btn.disabled = true;
@@ -1119,6 +1183,8 @@ document.getElementById("fundGo")?.addEventListener("click", async () => {
   try {
     const j = await poolQuote();
     if (mine !== run) return;
+    const low = fundQuoteBlock(j);
+    if (low) { say(low, true); return; }
     const eta = j.timeSec ? ` Срок: ${wdTimePair(j.timeSec, j.timeQuote)}.` : "";
     let sent;
     if (leg.kind === "evm") {
@@ -1283,6 +1349,8 @@ document.getElementById("fundExGo")?.addEventListener("click", async () => {
   const state = fundPaintRefund();
   if (!amount) { say("Введите сумму.", true); return; }
   if (!state.ok) { say(state.empty ? "Впишите адрес возврата в этой сети." : "Адрес возврата недействителен.", true); return; }
+  const block = fundBlock("fund", "fundAmt", leg);
+  if (block) { say(block, true); return; }
   fundUnlock();
   fundQuoting = true;
   btn.disabled = true;
@@ -1304,6 +1372,8 @@ document.getElementById("fundExGo")?.addEventListener("click", async () => {
       }
     }
     if (!j) throw last || new Error("Пул не дал адрес. Деньги не уходили.");
+    const low = fundQuoteBlock(j);
+    if (low) throw new Error(low);
     if (!j.depositAddress) throw new Error("Пул не дал адрес. Деньги не уходили. Нажмите ещё раз.");
     if (!fundDlg?.open || fundLeg !== leg) return;
     fundHide("fundOut");
@@ -1332,6 +1402,8 @@ document.getElementById("fundTrust")?.addEventListener("click", () => {
 document.getElementById("fundHl")?.addEventListener("click", async () => {
   const btn = document.getElementById("fundHl");
   if (!btn || crediting) return;
+  const block = fundBlock("fundHl", "fundHlAmt", { token: "USDC" });
+  if (block) { say(block, true); return; }
   fundUnlock();
   const mine = ++run;
   btn.disabled = true;
@@ -2195,7 +2267,7 @@ document.getElementById("wdArb")?.addEventListener("change", () => {
 });
 document.getElementById("wdMine")?.addEventListener("change", wdGate);
 document.getElementById("wdOwnOk")?.addEventListener("change", wdGate);
-document.getElementById("wdAddr")?.addEventListener("input", () => { wdGate(); wdSchedulePreview(); });
+document.getElementById("wdAddr")?.addEventListener("input", () => { paintFullAddr("wdAddr", "wdAddrFull"); wdGate(); wdSchedulePreview(); });
 document.getElementById("wdMax")?.addEventListener("click", () => {
   let info = null;
   try { info = window.totumWallet?.out?.() || null; } catch { info = null; }

@@ -2562,7 +2562,7 @@ dialog.ref-card .ref-top{padding-right:22px}
 #wdAddrState{margin:8px 2px 0;font-size:14px;font-weight:700}
 #wdAddrState.pos{color:var(--buy)}
 #wdAddrState.neg{color:var(--sell)}
-#wdGo:disabled{opacity:.45}
+#fundExGo:disabled,#fundGo:disabled,#fundHl:disabled{opacity:.45}
 #wdFinal{width:min(480px,calc(100% - 24px));max-height:min(92vh,860px);padding:0}
 #wdFinal:not([open]){display:none!important}
 #wdFinal[open]{display:flex;flex-direction:column}
@@ -2576,7 +2576,9 @@ dialog.ref-card .ref-top{padding-right:22px}
 .wd-sheet .wd-row:last-child{border-bottom:0}
 .wd-row span{display:block;flex:none;color:var(--muted);font-size:13px;font-weight:600}
 .wd-row b{display:block;margin:0;max-width:68%;text-align:right;font-size:14px;font-weight:800;line-height:1.35}
-.wd-row.addr b{font-family:var(--mono);font-size:12px;font-weight:700;word-break:break-all}
+.wd-row.addr{flex-direction:column;align-items:stretch;gap:6px}
+.wd-row.addr b{max-width:none;text-align:left;font-family:var(--mono);font-size:13px;font-weight:700;white-space:normal;word-break:break-all;overflow-wrap:anywhere;line-height:1.45}
+.wd-addr input{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);font:600 16px/1.4 var(--mono);white-space:normal}
 .wd-row.recv{background:color-mix(in srgb,var(--buy) 12%,transparent)}
 .wd-row.recv b{color:var(--buy);font-size:16px}
 .wd-warn{margin:0;padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.16);color:#f59e0b;font-size:13px;line-height:1.4}
@@ -2592,7 +2594,10 @@ dialog.ref-card .ref-top{padding-right:22px}
 .fund-qr-wrap{width:196px;margin:10px auto 0;padding:8px;border-radius:16px;background:#fff}
 .fund-qr{display:block;width:100%;height:auto}
 .fund-token{margin:10px 0 0;text-align:center;font:800 14px "Manrope",var(--font)}
-.fund-copy{display:block;width:100%;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font:700 12px var(--mono,ui-monospace,monospace);word-break:break-all;cursor:pointer;text-align:center}
+.fund-copy{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font:700 13px/1.45 var(--mono,ui-monospace,monospace);white-space:normal;word-break:break-all;overflow-wrap:anywhere;height:auto;cursor:pointer;text-align:left}
+.addr-full{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font:600 13px/1.45 var(--mono,ui-monospace,monospace);white-space:normal;word-break:break-all;overflow-wrap:anywhere;text-align:left}
+.fund-ack{font-size:14.5px;line-height:1.35;font-weight:650;color:var(--text)}
+#fundDialog .fund-ack,#fundWalletDlg .fund-ack{font-size:14.5px}
 .fund-send .muted{margin:8px 0 0}
 #fundOther,#fundWalletOpen{margin-top:12px}
 #fundOtherBox{margin-top:4px}

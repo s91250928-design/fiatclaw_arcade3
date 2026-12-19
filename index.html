@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1797690500">
+<link rel="stylesheet" href="style.css?v=1797702000">
 <style>
 #sizeUnit,button.inp-unit{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--text)!important;padding:0 2px 0 8px!important;margin:0!important;height:auto!important;min-height:0!important;line-height:1.2!important;font:700 13px Manrope,system-ui,sans-serif!important}
 #sizeLab{color:var(--muted)}
@@ -892,7 +892,9 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
     <p class="arb-one" id="fundChoice">Токен</p>
     <p class="muted small fund-lead">Из кошелька — одно подтверждение. С биржи — адрес и QR, кошелёк подключать не нужно.</p>
     <label class="inp"><span>Сумма</span><input id="fundAmt" inputmode="decimal" placeholder="0" autocomplete="off" autocorrect="off" spellcheck="false"></label>
-    <p class="muted small fund-min" id="fundMin">Ордер открывается от 10 USDC.</p>
+    <p class="muted small fund-min" id="fundMin">Пополнение от 15 $. Вывод от 12 $.</p>
+    <label class="consent wd-check fund-ack"><input type="checkbox" id="fundAddrOk"><i class="box"></i><span>Адрес проверил, он мой.</span></label>
+    <label class="consent wd-check fund-ack"><input type="checkbox" id="fundMinOk"><i class="box"></i><span>Пополняю от 15 $, вывод от 12 $.</span></label>
     <p class="muted small" id="fundLive"></p>
     <div class="seg fund-mode" id="fundMode">
       <button type="button" data-mode="wallet" class="on">Из кошелька</button>
@@ -909,6 +911,7 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
       <label class="inp" id="fundFromBox"><span id="fundFromLabel">Адрес возврата</span><input id="fundFrom" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Адрес в этой сети"></label>
       <p class="muted small fund-note" id="fundRefundNote"></p>
       <p class="fund-refund-state" id="fundRefundState"></p>
+      <p class="addr-full" id="fundFromFull" hidden></p>
       <button id="fundExGo" class="btn wide-btn" type="button">Показать адрес</button>
     </div>
     <div id="fundSend" class="fund-send" hidden>
@@ -945,8 +948,10 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
     <button id="fundKeeperGo" class="btn ghost wide-btn" type="button">Подключить кошелёк</button>
   </div>
   <div class="fund-hl" id="fundHlBox">
-    <label class="inp"><span>Сумма</span><input id="fundHlAmt" inputmode="decimal" placeholder="от 5" autocomplete="off" autocorrect="off" spellcheck="false" name="totum-hl-usdc"></label>
-    <p class="muted small fund-min">Минимум 5 USDC. Ордер открывается от 10. Спишется только эта сумма.</p>
+    <label class="inp"><span>Сумма</span><input id="fundHlAmt" inputmode="decimal" placeholder="от 15" autocomplete="off" autocorrect="off" spellcheck="false" name="totum-hl-usdc"></label>
+    <p class="muted small fund-min">Пополнение от 15 $. Вывод от 12 $.</p>
+    <label class="consent wd-check fund-ack"><input type="checkbox" id="fundHlAddrOk"><i class="box"></i><span>Адрес проверил, он мой.</span></label>
+    <label class="consent wd-check fund-ack"><input type="checkbox" id="fundHlMinOk"><i class="box"></i><span>Пополняю от 15 $, вывод от 12 $.</span></label>
     <button id="fundHl" class="btn wide-btn" type="button">Подтвердить в кошельке</button>
   </div>
   <p class="neg small" id="fundErr" data-fund-err hidden></p>
@@ -1042,6 +1047,7 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
   <div id="wdOther" hidden>
     <label class="wd-addr"><span id="wdAddrLabel">Адрес сети</span><input id="wdAddr" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="0x…"></label>
     <p id="wdAddrState">Вставьте адрес</p>
+    <p class="addr-full" id="wdAddrFull" hidden></p>
     <label class="consent wd-check">
       <input type="checkbox" id="wdArb">
       <i class="box"></i>
@@ -1111,7 +1117,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 <script type="module" src="carry.js?v=1794152000"></script>
 <script src="vendor/qrcode.js?v=1796292000" defer></script>
 <script src="vendor/tonconnect-ui.min.js?v=501" defer></script>
-<script type="module" src="fund.js?v=1796810000"></script>
+<script type="module" src="fund.js?v=1797702000"></script>
 <script type="module" src="gram-spot.js?v=1797694000"></script>
 <script src="scrub.js?v=1795914000" defer></script>
 <script src="liq.js?v=1795032614" defer></script>
