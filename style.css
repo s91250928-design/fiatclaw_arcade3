@@ -927,8 +927,8 @@ body:not(.connected) #trRow{display:none}
 .pos-share svg{width:13px;height:13px}
 .pos-card header .pos-share{margin-left:auto;padding:5px 10px}
 /* Своя иконка настроек */
-.set-btn{display:inline-grid;place-items:center}
-.set-btn svg{width:18px;height:18px;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.set-btn{display:inline-grid;place-items:center;position:relative;min-width:36px;min-height:34px}
+.set-btn svg{width:18px;height:18px;pointer-events:none;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
 .set-btn:hover svg,.set-btn[aria-expanded="true"] svg{transform:rotate(60deg)}
 @media (max-width:900px){.set-btn svg{width:17px;height:17px}}
 /* Карточка «Ваши активы»: фон медленно переливается в фирменном градиенте (синий → бирюзовый) */
@@ -2030,6 +2030,7 @@ body.is-scrolling .rw-glow,body.is-scrolling .rw-coin img,body.is-scrolling .net
 @media (max-width:900px){.rw-glow{filter:none}}
 
 /* тема — внутри настроек (одна кнопка в шапке вместо двух) */
+#settingsPop[open]{z-index:80}
 .set-dlg{width:min(460px,calc(100% - 32px));max-height:min(88vh,760px);overflow:auto}
 .set-list{display:flex;flex-direction:column;gap:0;padding:4px 2px 12px}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 2px;border-bottom:1px solid var(--line);position:relative}
