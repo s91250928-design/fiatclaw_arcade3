@@ -657,10 +657,10 @@ dialog.page-dlg[open]{display:flex}
   #fundDialog,#fundWalletDlg,#withdrawDialog,#wdFinal,#cashDlg,#histDialog,#transferDialog{overflow-anchor:none}
   @media (max-width:900px){
     html.dlg-lock,html.dlg-lock body{position:fixed;width:100%;height:100lvh;overflow:hidden}
-    #fundDialog[open],#fundWalletDlg[open],#withdrawDialog[open],#wdFinal[open],#cashDlg[open],#histDialog[open],#transferDialog[open]{
+    #fundDialog[open],#fundWalletDlg[open],#withdrawDialog[open],#wdFinal[open],#cashDlg[open],#histDialog[open],#transferDialog[open],#settingsPop[open]{
       position:fixed;inset:0;width:100%;max-width:none;height:100lvh;max-height:100lvh;margin:0;border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column
     }
-    #fundDialog .dlg-body,#fundWalletDlg .dlg-body,#withdrawDialog .dlg-body,#wdFinal .dlg-body,#cashDlg .dlg-body,#transferDialog .dlg-body{
+    #fundDialog .dlg-body,#fundWalletDlg .dlg-body,#withdrawDialog .dlg-body,#wdFinal .dlg-body,#cashDlg .dlg-body,#transferDialog .dlg-body,#settingsPop .dlg-body{
       flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-anchor:none
     }
   }
@@ -2030,10 +2030,20 @@ body.is-scrolling .rw-glow,body.is-scrolling .rw-coin img,body.is-scrolling .net
 @media (max-width:900px){.rw-glow{filter:none}}
 
 /* тема — внутри настроек (одна кнопка в шапке вместо двух) */
-.set-theme{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0}
-.set-theme>span{font-size:13px;color:var(--muted)}
-.set-theme .seg{min-width:190px}
-.set-theme .seg button{padding:6px 10px;font-size:12.5px}
+.set-dlg{width:min(460px,calc(100% - 32px));max-height:min(88vh,760px);overflow:auto}
+.set-list{display:flex;flex-direction:column;gap:0;padding:4px 2px 12px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 2px;border-bottom:1px solid var(--line);position:relative}
+.set-row>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.set-row b{font-size:15px;font-weight:700}
+.set-row small{color:var(--muted);font-size:12.5px;line-height:1.4;font-weight:500}
+.set-row input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px}
+.set-row i{width:46px;height:28px;border-radius:99px;background:#3a4250;position:relative;flex:none;display:block}
+.set-row i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .16s ease}
+.set-row input[type=checkbox]:checked+i{background:var(--accent)}
+.set-row input[type=checkbox]:checked+i::after{transform:translateX(18px)}
+.set-list #setForget{margin-top:16px;width:100%}
+.set-theme{border-bottom:0}
+.set-theme .seg{min-width:168px;flex:none}
 
 /* аватарка монеты без иконки: тёмный диск, тонкое кольцо, читаемые буквы */
 .coin-ic{--h:220;

@@ -322,16 +322,6 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
     <button id="btnFund" class="btn ghost small desk-fund" type="button" data-act="deposit">Пополнить</button>
     <button id="btnWithdraw" class="btn ghost small desk-fund" type="button">Вывести</button>
     <button id="btnSettings" class="btn ghost icon set-btn" title="Настройки" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 2.9a3.4 3.4 0 0 1 3.4 0l5.3 3.1a3.4 3.4 0 0 1 1.7 2.9v6.2a3.4 3.4 0 0 1-1.7 2.9l-5.3 3.1a3.4 3.4 0 0 1-3.4 0L5 18a3.4 3.4 0 0 1-1.7-2.9V8.9A3.4 3.4 0 0 1 5 6z"/><circle cx="12" cy="12" r="3"/><path d="M12 9V6.5"/></svg></button>
-    <div id="settingsPop" class="settings-pop" hidden>
-      <b>Настройки</b>
-      <label class="chk"><input type="checkbox" id="setRemember"> Оставаться в сети на этом устройстве (ключ для сделок хранится зашифрованным 7 дней)</label>
-      <label class="chk"><input type="checkbox" id="setConfirm"> Показывать окно подтверждения перед сделкой</label>
-      <label class="chk"><input type="checkbox" id="setSound"> Звук сделок</label>
-      <label class="chk"><input type="checkbox" id="setAdl"> Предупреждать о риске ADL (уведомление и звук)</label>
-      <div class="set-theme"><span>Тема</span><div class="seg" id="setThemeSeg"><button type="button" data-theme-set="dark">Тёмная</button><button type="button" data-theme-set="light">Светлая</button></div></div>
-      <button id="setForget" class="btn ghost small">Удалить ключ для сделок с устройства</button>
-      <p class="chart-attr">Графики: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></p>
-    </div>
     <button id="btnConnect" class="btn" title="Нажмите ещё раз, чтобы отключить">Подключить кошелёк</button>
   </div>
 </header>
@@ -806,6 +796,17 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
   <h2>Подпись кода</h2>
   <p class="muted small">Кошелёк откроется по этой кнопке. Одна подпись, и новые счета станут рефералами Totum.</p>
   <button id="refOk" class="btn wide-btn" type="button">Подписать</button>
+</dialog>
+<dialog id="settingsPop" class="page-dlg set-dlg">
+  <div class="pg-head"><button id="setClose" class="icon-btn2" type="button" aria-label="Закрыть">←</button><h2>Настройки</h2></div>
+  <div class="dlg-body set-list">
+    <label class="set-row"><span><b>Подтверждение сделки</b><small>Спрашивать перед ордером. Если нажали «Больше не спрашивать» — верните здесь.</small></span><input type="checkbox" id="setConfirm"><i></i></label>
+    <label class="set-row"><span><b>Ключ на этом устройстве</b><small>Хранить зашифрованный ключ для сделок 7 дней. Выключите — и после закрытия вкладки вход придётся подписать заново.</small></span><input type="checkbox" id="setRemember"><i></i></label>
+    <label class="set-row"><span><b>Звук сделок</b><small>Короткий сигнал, когда ордер исполнился.</small></span><input type="checkbox" id="setSound"><i></i></label>
+    <label class="set-row"><span><b>Риск ADL</b><small>Предупреждение, если позицию могут закрыть по автоделевериджу.</small></span><input type="checkbox" id="setAdl"><i></i></label>
+    <div class="set-row set-theme"><span><b>Тема</b></span><div class="seg" id="setThemeSeg"><button type="button" data-theme-set="dark">Тёмная</button><button type="button" data-theme-set="light">Светлая</button></div></div>
+    <button id="setForget" class="btn ghost" type="button">Удалить ключ для сделок с устройства</button>
+  </div>
 </dialog>
 <dialog id="confirmDialog" class="sheet-dlg">
   <h2 id="cfTitle">Подтверждение ордера</h2>
