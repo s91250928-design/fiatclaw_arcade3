@@ -2613,7 +2613,8 @@ dialog.ref-card .ref-top{padding-right:22px}
 .fund-letter{display:grid;place-items:center;font-weight:750;font-size:13px}
 .fund-list b{display:block;font-weight:650}
 .fund-list small{display:block;color:var(--muted);font-weight:500;margin-top:2px}
-.fund-list .fund-net{color:var(--muted);font-size:12px;white-space:nowrap}
+.fund-list button.fund-back{color:var(--muted)}
+.fund-list button.fund-back b{color:var(--text)}
 .fund-mode{margin:12px 0 4px}
 .fund-lead{margin:6px 0 10px;line-height:1.45}
 .fund-note{margin:6px 0 0;line-height:1.45}

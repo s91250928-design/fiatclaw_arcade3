@@ -11,7 +11,7 @@ async function client() {
   const projectId = PROJECT();
   if (!projectId) throw new Error("WalletConnect не настроен.");
   if (!clientP) {
-    clientP = import("https://esm.sh/@walletconnect/sign-client@2.21.1").then((m) => {
+    clientP = import("./vendor/wc-connect.js?v=1797707000").then((m) => {
       const SignClient = m.SignClient || m.default;
       return SignClient.init({
         projectId,
@@ -39,7 +39,7 @@ function accountOf(session, ns, chain) {
 
 export async function connectChain(spec) {
   const Sign = await client();
-  const { WalletConnectModal } = await import("https://esm.sh/@walletconnect/modal@2.7.0");
+  const { WalletConnectModal } = await import("./vendor/wc-connect.js?v=1797707000");
   if (!modal) {
     modal = new WalletConnectModal({
       projectId: PROJECT(),

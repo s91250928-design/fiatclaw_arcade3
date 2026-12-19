@@ -283,17 +283,97 @@ function fundAlias(chain) {
   }[chain] || "";
 }
 
-function fundCount(shown, total, query) {
+const TOKEN_PIN = ["USDT", "USDC", "ETH", "WETH", "BNB", "WBNB", "SOL", "TRX", "GRAM", "TON", "BTC", "WBTC"];
+let fundView = "tokens";
+let fundSym = "";
+let wdView = "tokens";
+let wdSym = "";
+
+function tokenKey(leg) {
+  return String(leg?.token || "").toUpperCase();
+}
+function ruCount(k, one, few, many) {
+  const a = k % 10;
+  const b = k % 100;
+  if (a === 1 && b !== 11) return one;
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few;
+  return many;
+}
+function groupTokens(legs) {
+  const map = new Map();
+  for (const leg of legs) {
+    const key = tokenKey(leg);
+    if (!key) continue;
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(leg);
+  }
+  const groups = [...map.values()];
+  groups.sort((a, b) => {
+    const pa = TOKEN_PIN.indexOf(tokenKey(a[0]));
+    const pb = TOKEN_PIN.indexOf(tokenKey(b[0]));
+    const da = pa < 0 ? 99 : pa;
+    const db = pb < 0 ? 99 : pb;
+    if (da !== db) return da - db;
+    return tokenKey(a[0]).localeCompare(tokenKey(b[0]));
+  });
+  for (const group of groups) group.sort((a, b) => String(a.chainName).localeCompare(String(b.chainName), "ru"));
+  return groups;
+}
+function fundChainAvatar(leg) {
+  const tw = TW[leg.chain];
+  const urls = tw ? [`https://assets-cdn.trustwallet.com/blockchains/${tw}/info/logo.png`] : [];
+  if (!urls.length) {
+    const letter = document.createElement("span");
+    letter.className = "fund-letter";
+    letter.textContent = String(leg.chainName || "?").slice(0, 1).toUpperCase();
+    return letter;
+  }
+  const img = document.createElement("img");
+  img.className = "fund-ico";
+  img.alt = "";
+  img.referrerPolicy = "no-referrer";
+  img.addEventListener("error", () => {
+    const letter = document.createElement("span");
+    letter.className = "fund-letter";
+    letter.textContent = String(leg.chainName || "?").slice(0, 1).toUpperCase();
+    img.replaceWith(letter);
+  });
+  img.src = urls[0];
+  return img;
+}
+function fundRow(opts) {
+  const b = document.createElement("button");
+  b.type = "button";
+  if (opts.id) b.dataset.id = opts.id;
+  if (opts.token) b.dataset.token = opts.token;
+  if (opts.back) b.dataset.back = opts.back;
+  if (opts.back) b.className = "fund-back";
+  const main = document.createElement("span");
+  main.className = "fund-main";
+  const text = document.createElement("span");
+  const name = document.createElement("b");
+  name.textContent = opts.title;
+  const sub = document.createElement("small");
+  sub.textContent = opts.sub || "";
+  text.append(name, sub);
+  main.append(opts.avatar, text);
+  b.append(main);
+  if (opts.side) {
+    const net = document.createElement("span");
+    net.className = "fund-net";
+    net.textContent = opts.side;
+    b.append(net);
+  }
+  return b;
+}
+function fundCount(shown, total, query, kind) {
   const n = document.getElementById("fundCount");
   if (!n) return;
-  const word = (k) => {
-    const a = k % 10;
-    const b = k % 100;
-    if (a === 1 && b !== 11) return "токен";
-    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return "токена";
-    return "токенов";
-  };
-  n.textContent = query ? `Найдено ${shown}` : `${total} ${word(total)} пула`;
+  if (kind === "net") {
+    n.textContent = query ? `Найдено ${shown}` : `${total} ${ruCount(total, "сеть", "сети", "сетей")}`;
+    return;
+  }
+  n.textContent = query ? `Найдено ${shown}` : `${total} ${ruCount(total, "токен", "токена", "токенов")}`;
 }
 
 function fundAvatar(leg) {
@@ -331,10 +411,36 @@ function fundPaint() {
   const box = document.getElementById("fundList");
   if (!box) return;
   const q = String(document.getElementById("fundSearch")?.value || "").trim().toLowerCase();
-  const rows = fundLegs().filter((leg) => !q || `${leg.token} ${leg.chainName} ${leg.chain} ${fundAlias(leg.chain)}`.toLowerCase().includes(q));
-  fundCount(rows.length, fundLegs().length, q);
+  const all = fundLegs();
   box.replaceChildren();
-  if (!rows.length) {
+  if (fundView === "nets" && fundSym) {
+    const nets = all.filter((leg) => tokenKey(leg) === fundSym);
+    const rows = nets.filter((leg) => !q || `${leg.chainName} ${leg.chain} ${fundAlias(leg.chain)}`.toLowerCase().includes(q));
+    fundCount(rows.length, nets.length, q, "net");
+    const frag = document.createDocumentFragment();
+    frag.appendChild(fundRow({ back: "tokens", title: "Все токены", sub: fundSym, avatar: fundAvatar(nets[0] || { token: fundSym }) }));
+    if (!rows.length) {
+      const p = document.createElement("p");
+      p.className = "muted small";
+      p.style.padding = "12px";
+      p.textContent = "Такой сети нет";
+      frag.appendChild(p);
+    } else {
+      for (const leg of rows) {
+        frag.appendChild(fundRow({
+          id: leg.id,
+          title: leg.chainName,
+          sub: fundLaneShort(leg),
+          avatar: fundChainAvatar(leg),
+        }));
+      }
+    }
+    box.appendChild(frag);
+    return;
+  }
+  const groups = groupTokens(all).filter((group) => !q || group.some((leg) => `${leg.token} ${leg.chainName} ${leg.chain} ${fundAlias(leg.chain)}`.toLowerCase().includes(q)));
+  fundCount(groups.length, groupTokens(all).length, q, "token");
+  if (!groups.length) {
     const p = document.createElement("p");
     p.className = "muted small";
     p.style.padding = "12px";
@@ -343,30 +449,22 @@ function fundPaint() {
     return;
   }
   const frag = document.createDocumentFragment();
-  for (const leg of rows) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.dataset.id = leg.id;
-    const main = document.createElement("span");
-    main.className = "fund-main";
-    const text = document.createElement("span");
-    const name = document.createElement("b");
-    name.textContent = leg.token;
-    const sub = document.createElement("small");
-    sub.textContent = `${leg.chainName} · ${fundLaneShort(leg)}`;
-    text.append(name, sub);
-    main.append(fundAvatar(leg), text);
-    const net = document.createElement("span");
-    net.className = "fund-net";
-    net.textContent = leg.chainName;
-    b.append(main, net);
-    frag.appendChild(b);
+  for (const group of groups) {
+    const leg = group[0];
+    frag.appendChild(fundRow({
+      token: tokenKey(leg),
+      title: leg.token,
+      sub: `${group.length} ${ruCount(group.length, "сеть", "сети", "сетей")}`,
+      avatar: fundAvatar(leg),
+    }));
   }
   box.appendChild(frag);
 }
 
 function fundCatalog() {
   fundLeg = null;
+  fundView = "tokens";
+  fundSym = "";
   const pick = document.getElementById("fundPick");
   const pay = document.getElementById("fundPay");
   if (pick) pick.hidden = false;
@@ -559,6 +657,24 @@ function fundShow() {
 
 window.addEventListener("focus", () => { if (fundLeg && fundDlg?.open) fundDescribe(); });
 document.getElementById("fundList")?.addEventListener("click", (e) => {
+  const back = e.target.closest("button[data-back]");
+  if (back) {
+    fundView = "tokens";
+    fundSym = "";
+    const search = document.getElementById("fundSearch");
+    if (search) search.value = "";
+    fundPaint();
+    return;
+  }
+  const tok = e.target.closest("button[data-token]");
+  if (tok) {
+    fundSym = tok.dataset.token || "";
+    fundView = "nets";
+    const search = document.getElementById("fundSearch");
+    if (search) search.value = "";
+    fundPaint();
+    return;
+  }
   const b = e.target.closest("button[data-id]");
   if (!b) return;
   const leg = fundLegs().find((item) => item.id === b.dataset.id);
@@ -568,7 +684,14 @@ document.getElementById("fundList")?.addEventListener("click", (e) => {
 document.getElementById("fundBack")?.addEventListener("click", () => {
   fundHide("fundOut");
   fundHide("fundErr");
-  fundCatalog();
+  fundLeg = null;
+  fundView = fundSym ? "nets" : "tokens";
+  const pick = document.getElementById("fundPick");
+  const pay = document.getElementById("fundPay");
+  if (pick) pick.hidden = false;
+  if (pay) pay.hidden = true;
+  fundHideSend();
+  fundPaint();
 });
 document.getElementById("fundSearch")?.addEventListener("input", () => { if (!fundLeg) fundPaint(); });
 document.getElementById("fundFrom")?.addEventListener("input", () => {
@@ -1186,7 +1309,7 @@ async function sendAptos(quoted) {
 async function fundConnectWc(leg) {
   const spec = wcSpec(leg);
   if (!spec) return "";
-  const { connectChain } = await import("./wc-pick.js?v=1797706000");
+  const { connectChain } = await import("./wc-pick.js?v=1797707000");
   const got = await connectChain(spec);
   const addr = (leg.chain === "aptos" || leg.chain === "sui") ? normHex(got.address, 32) : String(got.address || "");
   if (!addr) throw new Error("Кошелёк отдал адрес не этой сети.");
@@ -1233,7 +1356,11 @@ document.getElementById("fundGo")?.addEventListener("click", async () => {
       btn.disabled = true;
       btn.textContent = "Список кошельков…";
       try { await fundConnectWc(leg); fundDescribe(); }
-      catch (e) { say(human(e), true); fundDescribe(); }
+      catch (e) {
+        const raw = String(e?.message || "");
+        say(/module script|failed to fetch|import/i.test(raw) ? "Список кошельков не открылся. Обновите приложение и нажмите ещё раз." : human(e), true);
+        fundDescribe();
+      }
       return;
     }
     if (fundNoInject(leg)) {
@@ -2040,27 +2167,49 @@ function wdLegs() {
   rows.sort((a, b) => rank(a) - rank(b) || String(a.token).localeCompare(String(b.token)) || String(a.chainName).localeCompare(String(b.chainName)));
   return rows;
 }
-function wdCount(shown, total, query) {
+function wdCount(shown, total, query, kind) {
   const n = document.getElementById("wdCount");
   if (!n) return;
-  const word = (k) => {
-    const a = k % 10;
-    const b = k % 100;
-    if (a === 1 && b !== 11) return "токен";
-    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return "токена";
-    return "токенов";
-  };
-  n.textContent = query ? `Найдено ${shown}` : `${total} ${word(total)} пула`;
+  if (kind === "net") {
+    n.textContent = query ? `Найдено ${shown}` : `${total} ${ruCount(total, "сеть", "сети", "сетей")}`;
+    return;
+  }
+  n.textContent = query ? `Найдено ${shown}` : `${total} ${ruCount(total, "токен", "токена", "токенов")}`;
 }
 function wdPaintList() {
   const box = document.getElementById("wdList");
   if (!box) return;
   const q = String(document.getElementById("wdSearch")?.value || "").trim().toLowerCase();
   const all = wdLegs();
-  const rows = all.filter((leg) => !q || `${leg.token} ${leg.chainName} ${leg.chain} ${fundAlias(leg.chain)}`.toLowerCase().includes(q));
-  wdCount(rows.length, all.length, q);
   box.replaceChildren();
-  if (!rows.length) {
+  if (wdView === "nets" && wdSym) {
+    const nets = all.filter((leg) => tokenKey(leg) === wdSym);
+    const rows = nets.filter((leg) => !q || `${leg.chainName} ${leg.chain} ${fundAlias(leg.chain)}`.toLowerCase().includes(q));
+    wdCount(rows.length, nets.length, q, "net");
+    const frag = document.createDocumentFragment();
+    frag.appendChild(fundRow({ back: "tokens", title: "Все токены", sub: wdSym, avatar: fundAvatar(nets[0] || { token: wdSym }) }));
+    if (!rows.length) {
+      const p = document.createElement("p");
+      p.className = "muted small";
+      p.style.padding = "12px";
+      p.textContent = "Такой сети нет";
+      frag.appendChild(p);
+    } else {
+      for (const leg of rows) {
+        frag.appendChild(fundRow({
+          id: leg.id,
+          title: leg.chainName,
+          sub: wdNative(leg) ? "комиссия сети в кошельке · обычно 3–5 мин" : fundLaneShort(leg),
+          avatar: fundChainAvatar(leg),
+        }));
+      }
+    }
+    box.appendChild(frag);
+    return;
+  }
+  const groups = groupTokens(all).filter((group) => !q || group.some((leg) => `${leg.token} ${leg.chainName} ${leg.chain} ${fundAlias(leg.chain)}`.toLowerCase().includes(q)));
+  wdCount(groups.length, groupTokens(all).length, q, "token");
+  if (!groups.length) {
     const p = document.createElement("p");
     p.className = "muted small";
     p.style.padding = "12px";
@@ -2069,29 +2218,21 @@ function wdPaintList() {
     return;
   }
   const frag = document.createDocumentFragment();
-  for (const leg of rows) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.dataset.id = leg.id;
-    const main = document.createElement("span");
-    main.className = "fund-main";
-    const text = document.createElement("span");
-    const name = document.createElement("b");
-    name.textContent = leg.token;
-    const sub = document.createElement("small");
-    sub.textContent = `${leg.chainName} · ${wdNative(leg) ? "комиссия сети в кошельке · обычно 3–5 мин" : fundLaneShort(leg)}`;
-    text.append(name, sub);
-    main.append(fundAvatar(leg), text);
-    const net = document.createElement("span");
-    net.className = "fund-net";
-    net.textContent = wdNative(leg) ? "со счёта" : leg.chainName;
-    b.append(main, net);
-    frag.appendChild(b);
+  for (const group of groups) {
+    const leg = group[0];
+    frag.appendChild(fundRow({
+      token: tokenKey(leg),
+      title: leg.token,
+      sub: `${group.length} ${ruCount(group.length, "сеть", "сети", "сетей")}`,
+      avatar: fundAvatar(leg),
+    }));
   }
   box.appendChild(frag);
 }
 function wdCatalog() {
   wdLeg = null;
+  wdView = "tokens";
+  wdSym = "";
   const pick = document.getElementById("wdPick");
   const pay = document.getElementById("wdPay");
   if (pick) pick.hidden = false;
@@ -2306,6 +2447,24 @@ document.getElementById("btnWithdraw")?.addEventListener("click", wdOpen);
 document.getElementById("wdClose")?.addEventListener("click", () => wdDlg.close());
 document.getElementById("wdSearch")?.addEventListener("input", () => { if (!wdLeg) wdPaintList(); });
 document.getElementById("wdList")?.addEventListener("click", (e) => {
+  const back = e.target.closest("button[data-back]");
+  if (back) {
+    wdView = "tokens";
+    wdSym = "";
+    const search = document.getElementById("wdSearch");
+    if (search) search.value = "";
+    wdPaintList();
+    return;
+  }
+  const tok = e.target.closest("button[data-token]");
+  if (tok) {
+    wdSym = tok.dataset.token || "";
+    wdView = "nets";
+    const search = document.getElementById("wdSearch");
+    if (search) search.value = "";
+    wdPaintList();
+    return;
+  }
   const b = e.target.closest("button[data-id]");
   if (!b) return;
   const leg = wdLegs().find((item) => item.id === b.dataset.id);
@@ -2315,8 +2474,14 @@ document.getElementById("wdList")?.addEventListener("click", (e) => {
 document.getElementById("wdBackNet")?.addEventListener("click", () => {
   wdHide("wdErr");
   wdHide("wdOut");
+  wdLeg = null;
+  wdView = wdSym ? "nets" : "tokens";
+  const pick = document.getElementById("wdPick");
+  const pay = document.getElementById("wdPay");
+  if (pick) pick.hidden = false;
+  if (pay) pay.hidden = true;
+  wdPaintList();
   const search = document.getElementById("wdSearch");
-  wdCatalog();
   if (document.activeElement === search) search.blur();
 });
 document.getElementById("wdAmt")?.addEventListener("input", () => {
