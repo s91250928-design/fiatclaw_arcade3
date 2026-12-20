@@ -1437,16 +1437,19 @@ async function openTradingWallet(switchWallet) {
   if (switchWallet && !confirm("Отключить кошелёк?")) return;
   const snap = viewSnap();
   viewHold = snap;
-  const fundWas = !!(fundDlg && fundDlg.open);
   const wdDlg = document.getElementById("withdrawDialog");
+  const fundWas = !!(fundDlg && fundDlg.open);
   const wdWas = !!wdDlg?.open;
   if (fundWas && fundLeg) saveResume(fundLeg, snap);
   else saveResume(null, snap);
   fundBusy += 1;
+  document.body.classList.add("fund-wc");
   try {
     await pageShield();
-    if (fundWas && fundDlg?.open) fundDlg.close();
-    if (wdWas && wdDlg.open) wdDlg.close();
+    // showModal() is a top layer and hides the account WalletConnect.
+    // Drop that layer without leaving the sheet, so the same window opens over this deposit.
+    if (fundWas && fundDlg?.open) { fundDlg.close(); fundDlg.show(); }
+    if (wdWas && wdDlg?.open) { wdDlg.close(); wdDlg.show(); }
     if (switchWallet) {
       if (typeof window.totumLoginDrop !== "function") throw new Error("Смена кошелька не загрузилась. Обновите приложение.");
       await window.totumLoginDrop();
@@ -1454,18 +1457,15 @@ async function openTradingWallet(switchWallet) {
     if (typeof window.totumLoginConnect !== "function") throw new Error("Подключение кошелька не загрузилось. Обновите приложение.");
     await window.totumLoginConnect();
   } finally {
+    document.body.classList.remove("fund-wc");
     armClickLock(700);
     fundBusy = Math.max(0, fundBusy - 1);
     clearResume();
     viewRestore(snap);
-    if (fundWas && fundDlg && !fundDlg.open) {
-      fundDlg.showModal();
-      pinDlg(fundDlg);
-    }
-    if (wdWas && wdDlg && !wdDlg.open) {
-      wdDlg.showModal();
-      pinDlg(wdDlg);
-    }
+    if (fundWas && fundDlg?.open) { fundDlg.close(); fundDlg.showModal(); pinDlg(fundDlg); }
+    else if (fundWas && fundDlg && !fundDlg.open) { fundDlg.showModal(); pinDlg(fundDlg); }
+    if (wdWas && wdDlg?.open) { wdDlg.close(); wdDlg.showModal(); pinDlg(wdDlg); }
+    else if (wdWas && wdDlg && !wdDlg.open) { wdDlg.showModal(); pinDlg(wdDlg); }
   }
 }
 
