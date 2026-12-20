@@ -59,20 +59,43 @@ function setTon(wallet) {
 tonui.onStatusChange(setTon);
 
 let reopenFund = false;
+let reopenWd = false;
+function restoreSheets() {
+  if (reopenFund) {
+    reopenFund = false;
+    if (fundDlg && !fundDlg.open) {
+      fundDlg.showModal();
+      pinDlg(fundDlg);
+      fundDescribe();
+    }
+  }
+  if (reopenWd) {
+    reopenWd = false;
+    const dlg = document.getElementById("withdrawDialog");
+    if (dlg && !dlg.open) {
+      dlg.showModal();
+      pinDlg(dlg);
+      try { wdOwnText(); wdGate(); } catch { /* окно вывода ещё не собрано */ }
+    }
+  }
+}
 tonui.onModalStateChange((state) => {
-  if (state.status !== "closed" || !reopenFund) return;
-  reopenFund = false;
-  if (!fundDlg || fundDlg.open) return;
-  fundDlg.showModal();
-  pinDlg(fundDlg);
-  fundDescribe();
+  if (state.status !== "closed") return;
+  restoreSheets();
 });
 
 async function openTonWallets() {
   reopenFund = !!(fundDlg && fundDlg.open);
+  reopenWd = !!document.getElementById("withdrawDialog")?.open;
   if (reopenFund) fundDlg.close();
+  if (reopenWd) document.getElementById("withdrawDialog").close();
   try { if (tonui.connected) await tonui.disconnect(); } catch { /* нет сессии */ }
-  await tonui.openModal();
+  try {
+    await tonui.openModal();
+  } catch (e) {
+    restoreSheets();
+    throw e;
+  }
 }
 window.totumOpenTon = openTonWallets;
 
@@ -2101,13 +2124,16 @@ function wdDestination() {
 let wdPending = null;
 function wdOwnText() {
   const n = document.getElementById("wdOwn");
+  const sw = document.getElementById("wdSwitch");
   if (!n) return;
-  if (wdTonLeg()) {
-    n.textContent = tonAddr ? `Кошелёк ${fundShort(tonAddr)}` : "Подключите TON Connect";
-    return;
-  }
-  const addr = fundAddr();
-  n.textContent = addr ? `Кошелёк ${fundShort(addr)}` : "Сначала подключите кошелёк";
+  const ownOn = wdOwnPicked() && !n.hidden;
+  let linked = "";
+  if (wdTonLeg()) linked = tonAddr;
+  else if (!wdLeg || wdLeg.kind === "evm") linked = fundAddr();
+  else linked = fundExtra[wdLeg.chain] || "";
+  if (wdTonLeg()) n.textContent = linked ? `Кошелёк ${fundShort(linked)}` : "Подключите TON Connect";
+  else n.textContent = linked ? `Кошелёк ${fundShort(linked)}` : "Сначала подключите кошелёк";
+  if (sw) sw.hidden = !(ownOn && linked);
 }
 function wdChecks() {
   return {
@@ -2326,8 +2352,8 @@ function wdOpenReview() {
     wdSay(picked.own ? "Сначала подключите кошелёк." : "Адрес недействителен.", true);
     return;
   }
-  if (leg.kind !== "evm" && picked.own) {
-    wdSay("Адрес Hyperliquid — не адрес этой сети. Вставьте адрес получателя.", true);
+  if (picked.own && leg.kind !== "evm" && !wdTonLeg()) {
+    wdSay("Адрес торгового счёта — не адрес этой сети. Нажмите «Сменить кошелёк» или вставьте адрес получателя.", true);
     return;
   }
   const c = wdChecks();
@@ -2549,6 +2575,7 @@ document.getElementById("wdDest")?.addEventListener("click", (e) => {
   if (own) own.hidden = other;
   const ownOk = document.getElementById("wdOwnOkWrap");
   if (ownOk) ownOk.hidden = other;
+  wdOwnText();
   wdHide("wdErr");
   wdGate();
 });
@@ -2560,6 +2587,39 @@ document.getElementById("wdArb")?.addEventListener("change", () => {
 });
 document.getElementById("wdMine")?.addEventListener("change", wdGate);
 document.getElementById("wdOwnOk")?.addEventListener("change", wdGate);
+document.getElementById("wdSwitch")?.addEventListener("click", async () => {
+  wdHide("wdErr");
+  const leg = wdLeg;
+  if (wdTonLeg()) { await openTonWallets(); return; }
+  if (leg && wcSpec(leg)) {
+    delete fundExtra[leg.chain];
+    delete wcSessions[leg.chain];
+    if (wdDlg?.open) wdDlg.close();
+    try { await fundConnectWc(leg); }
+    catch (e) { wdSay(human(e), true); }
+    finally {
+      if (wdDlg && !wdDlg.open) { wdDlg.showModal(); pinDlg(wdDlg); }
+      wdOwnText();
+      wdGate();
+    }
+    return;
+  }
+  if (wdDlg?.open) wdDlg.close();
+  document.getElementById("btnConnect")?.click();
+  setTimeout(() => {
+    const pick = document.getElementById("walletPick");
+    const back = () => {
+      if (wdDlg && !wdDlg.open) { wdDlg.showModal(); pinDlg(wdDlg); }
+      wdOwnText();
+      wdGate();
+    };
+    if (pick?.open) {
+      pick.addEventListener("close", back, { once: true });
+      return;
+    }
+    back();
+  }, 80);
+});
 document.getElementById("wdAddr")?.addEventListener("input", () => { paintFullAddr("wdAddr", "wdAddrFull"); wdGate(); wdSchedulePreview(); });
 document.getElementById("wdMax")?.addEventListener("click", () => {
   let info = null;
