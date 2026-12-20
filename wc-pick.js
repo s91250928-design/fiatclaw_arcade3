@@ -18,7 +18,7 @@ async function client() {
   const projectId = PROJECT();
   if (!projectId) throw new Error("WalletConnect не настроен.");
   if (!clientP) {
-    clientP = import("./vendor/wc-connect.js?v=1797709100").then((m) => {
+    clientP = import("./vendor/wc-connect.js?v=1797709500").then((m) => {
       const SignClient = m.SignClient || m.default;
       return SignClient.init({
         projectId,
@@ -48,15 +48,24 @@ function accountOf(session, ns, chain) {
   return parts.length >= 3 ? parts.slice(2).join(":") : "";
 }
 
+let modalWanted = false;
 function hostEvents(on) {
+  modalWanted = !!on;
   const host = document.querySelector("wcm-modal");
-  if (host) host.style.pointerEvents = on ? "auto" : "none";
+  if (!host) return;
+  const sheet = document.querySelector("#fundDialog[open], #withdrawDialog[open]");
+  if (on && sheet && host.parentElement !== sheet) sheet.appendChild(host);
+  host.style.pointerEvents = on ? "auto" : "none";
+}
+if (typeof MutationObserver === "function") {
+  new MutationObserver(() => { if (modalWanted) hostEvents(true); })
+    .observe(document.documentElement, { childList: true, subtree: true });
 }
 
 export async function connectChain(spec) {
   bridgeOpen();
   const Sign = await client();
-  const { WalletConnectModal } = await import("./vendor/wc-connect.js?v=1797709100");
+  const { WalletConnectModal } = await import("./vendor/wc-connect.js?v=1797709500");
   if (!modal) {
     modal = new WalletConnectModal({
       projectId: PROJECT(),
@@ -93,6 +102,7 @@ export async function connectChain(spec) {
   });
   const opening = modal.openModal({ uri });
   hostEvents(true);
+  requestAnimationFrame(() => hostEvents(true));
   let session;
   try {
     session = await Promise.race([approval(), opening.then(() => new Promise(() => {})), closed]);

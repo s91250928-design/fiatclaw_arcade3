@@ -5271,6 +5271,11 @@ var init_dist = __esm({
         if (CoreUtil.isHttpUrl(appUrl)) {
           return this.formatUniversalUrl(appUrl, wcUri, name2);
         }
+        if (/^ok(?:ex|x|xwallet):/i.test(String(appUrl || "")) || /okx/i.test(String(name2 || ""))) {
+          const href = `okx://web3/wallet/walletConnect?uri=${encodeURIComponent(wcUri)}`;
+          this.setWalletConnectDeepLink(href, name2);
+          return href;
+        }
         let safeAppUrl = appUrl;
         if (!safeAppUrl.includes("://")) {
           safeAppUrl = appUrl.replaceAll("/", "").replaceAll(":", "");
@@ -5299,12 +5304,28 @@ var init_dist = __esm({
           const link = url.toString();
           return link;
         }
-        if (!safeAppUrl.endsWith("/")) {
-          safeAppUrl = `${safeAppUrl}/`;
+        const url = new URL(safeAppUrl);
+        if (url.searchParams.get("appendQuery") === "true" && url.searchParams.get("deeplink")) {
+          url.searchParams.set("uri", wcUri);
+          const link = url.toString();
+          this.setWalletConnectDeepLink(link, name2);
+          return link;
         }
-        this.setWalletConnectDeepLink(safeAppUrl, name2);
-        const encodedWcUrl = encodeURIComponent(wcUri);
-        return `${safeAppUrl}wc?uri=${encodedWcUrl}`;
+        if (/okx\.com$/i.test(url.hostname) || /(?:^|\.)okx\.com$/i.test(url.hostname) || /okx/i.test(String(name2 || ""))) {
+          const out = new URL("https://www.okx.com/download");
+          out.searchParams.set("appendQuery", "true");
+          out.searchParams.set("deeplink", "okx://web3/wallet/walletConnect");
+          out.searchParams.set("uri", wcUri);
+          const link = out.toString();
+          this.setWalletConnectDeepLink(link, name2);
+          return link;
+        }
+        const path = url.pathname.replace(/\/+$/, "");
+        url.pathname = /\/wc$/i.test(path) ? path : `${path}/wc`;
+        url.searchParams.set("uri", wcUri);
+        const link = url.toString();
+        this.setWalletConnectDeepLink(link, name2);
+        return link;
       },
       async wait(miliseconds) {
         return new Promise((resolve) => {
@@ -11084,7 +11105,7 @@ var init_dist2 = __esm({
     WcmMobileWalletSelection = __decorateClass$c([
       e6("wcm-mobile-wallet-selection")
     ], WcmMobileWalletSelection);
-    styles$9 = i4`:host{all:initial}.wcm-overlay{top:0;bottom:0;left:0;right:0;position:fixed;z-index:var(--wcm-z-index);overflow:hidden;display:flex;justify-content:center;align-items:center;opacity:0;pointer-events:none;background-color:var(--wcm-overlay-background-color);backdrop-filter:var(--wcm-overlay-backdrop-filter)}@media(max-height:720px) and (orientation:landscape){.wcm-overlay{overflow:scroll;align-items:flex-start;padding:20px 0}}.wcm-active{pointer-events:auto}.wcm-container{position:relative;max-width:360px;width:100%;outline:0;border-radius:var(--wcm-background-border-radius) var(--wcm-background-border-radius) var(--wcm-container-border-radius) var(--wcm-container-border-radius);border:1px solid var(--wcm-color-overlay);overflow:hidden}.wcm-card{width:100%;position:relative;border-radius:var(--wcm-container-border-radius);overflow:hidden;box-shadow:0 6px 14px -6px rgba(10,16,31,.12),0 10px 32px -4px rgba(10,16,31,.1),0 0 0 1px var(--wcm-color-overlay);background-color:var(--wcm-color-bg-1);color:var(--wcm-color-fg-1)}@media(max-width:600px){.wcm-container{max-width:440px;border-radius:var(--wcm-background-border-radius) var(--wcm-background-border-radius) 0 0}.wcm-card{border-radius:var(--wcm-container-border-radius) var(--wcm-container-border-radius) 0 0}.wcm-overlay{align-items:flex-end}}@media(max-width:440px){.wcm-container{border:0}}`;
+    styles$9 = i4`:host{all:initial}.wcm-overlay{top:0;bottom:0;left:0;right:0;position:fixed;z-index:var(--wcm-z-index);overflow:hidden;display:flex;justify-content:center;align-items:center;opacity:0;pointer-events:none;background-color:var(--wcm-overlay-background-color);backdrop-filter:var(--wcm-overlay-backdrop-filter)}@media(max-height:720px) and (orientation:landscape){.wcm-overlay{overflow:scroll;align-items:flex-start;padding:20px 0}}.wcm-active{pointer-events:auto;opacity:1}.wcm-container{position:relative;max-width:360px;width:100%;outline:0;border-radius:var(--wcm-background-border-radius) var(--wcm-background-border-radius) var(--wcm-container-border-radius) var(--wcm-container-border-radius);border:1px solid var(--wcm-color-overlay);overflow:hidden}.wcm-card{width:100%;position:relative;border-radius:var(--wcm-container-border-radius);overflow:hidden;box-shadow:0 6px 14px -6px rgba(10,16,31,.12),0 10px 32px -4px rgba(10,16,31,.1),0 0 0 1px var(--wcm-color-overlay);background-color:var(--wcm-color-bg-1);color:var(--wcm-color-fg-1)}@media(max-width:600px){.wcm-container{max-width:440px;border-radius:var(--wcm-background-border-radius) var(--wcm-background-border-radius) 0 0}.wcm-card{border-radius:var(--wcm-container-border-radius) var(--wcm-container-border-radius) 0 0}.wcm-overlay{align-items:flex-end}}@media(max-width:440px){.wcm-container{border:0}}`;
     __defProp$b = Object.defineProperty;
     __getOwnPropDesc$b = Object.getOwnPropertyDescriptor;
     __decorateClass$b = (decorators, target, key, kind) => {
@@ -11113,8 +11134,13 @@ var init_dist2 = __esm({
         });
       }
       disconnectedCallback() {
-        var _a;
-        (_a = this.unsubscribeModal) == null ? void 0 : _a.call(this);
+        const drop = this.unsubscribeModal;
+        this._totumDrop = setTimeout(() => { try { drop == null ? void 0 : drop.call(this); } catch (e10) { /* подписка уже снята */ } }, 0);
+        try { super.disconnectedCallback(); } catch (e10) { /* базовый класс без отключения */ }
+      }
+      connectedCallback() {
+        clearTimeout(this._totumDrop);
+        try { super.connectedCallback(); } catch (e10) { /* уже подключён */ }
       }
       get overlayEl() {
         return UiUtil.getShadowRootElement(this, ".wcm-overlay");

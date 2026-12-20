@@ -719,7 +719,7 @@ function fundDescribe() {
   if (fundUseWc(leg)) {
     if (!fundWcWarm) {
       fundWcWarm = 1;
-      import("./wc-pick.js?v=1797709300").then((m) => m.warmup()).catch(() => {});
+      import("./wc-pick.js?v=1797709500").then((m) => m.warmup()).catch(() => {});
     }
     if (line) line.textContent = crediting
       ? `Сначала подключите торговый счёт: ${fundSpot.name} зачисляется только с него.`
@@ -1551,8 +1551,8 @@ function fundSyncCredit() {
   const dest = on && fundSpot ? systemAddress(fundSpot.index) : "";
   if (note && on) {
     note.textContent = fundAs === "token"
-      ? `${fundSpot.name} сядет на спот без обмена в USDC. Перевод только в HyperEVM: контракт токена на его системный адрес. Зачислится тому кошельку, который отправил${addr ? " — торговый счёт " + fundShort(addr) : ""}. С TON, Solana или Arbitrum этот адрес не использовать, перевод сгорит.`
-      : `${fundSpot.name} есть на споте. С HyperEVM можно зачислить сам токен и продать его лимиткой — или обменять в USDC через пул. Оба сразу нельзя.`;
+      ? `${fundSpot.name} сядет на спот, без обмена. Только сеть HyperEVM и торговый кошелёк${addr ? " " + fundShort(addr) : ""}.`
+      : `${fundSpot.name} есть на споте. Можно зачислить сам токен или USDC. Вместе нельзя.`;
   }
   if (hint) hint.hidden = !(on && fundAs === "token" && dest);
   if (copy) {
@@ -1565,12 +1565,12 @@ function fundSyncCredit() {
   }
   if (intro) {
     intro.textContent = on && fundAs === "token"
-      ? `${fundSpot.name} зачислим на спот. Обмена в USDC нет, комиссия Totum — 0. Одна отправка с торгового кошелька.`
+      ? `${fundSpot.name} на спот, без обмена. Комиссия Totum — 0.`
       : FUND_INTRO;
   }
   if (lead) {
     lead.textContent = on && fundAs === "token"
-      ? "Лимитку поставите на споте, когда токен дойдёт. Пул ликвидности в этом режиме не используется."
+      ? "Токен сядет на спот. Пул не используется."
       : FUND_LEAD;
   }
 }
@@ -1594,13 +1594,13 @@ async function paintCredit() {
       miss.textContent = "";
     } else if (failed) {
       miss.hidden = false;
-      miss.textContent = "Книгу Hyperliquid сейчас не прочитали. Зачислим USDC через пул, деньги сами никуда не уходят.";
+      miss.textContent = "Книгу спота не прочитали. Зачислим USDC.";
     } else {
       const named = book?.byName?.get(String(leg?.token || "").toUpperCase()) || null;
       miss.hidden = false;
       miss.textContent = named
-        ? `${named.name} торгуется на споте Hyperliquid, но сам токен зачисляется только переводом его контракта в сети HyperEVM. Из сети ${leg.chainName} напрямую он не сядет — монеты сгорят. Здесь зачислим USDC через пул.`
-        : `${leg?.token || "Этот токен"} на споте Hyperliquid нет — зачислим USDC. Лимитку по самому токену здесь не поставить.`;
+        ? `${named.name} на споте есть. С сети ${leg.chainName} зачислим USDC.`
+        : `${leg?.token || "Этот токен"} на споте Hyperliquid нет — зачислим USDC.`;
     }
   }
   if (!fundSpot) fundAs = "usdc";
@@ -1656,10 +1656,7 @@ async function fundConnectWc(leg, sheet) {
   else saveResume(null, snap);
   fundBusy += 1;
   try {
-    await pageShield();
-    if (reopenFundNow && fundDlg?.open) fundDlg.close();
-    if (reopenWdNow && wdDlg?.open) wdDlg.close();
-    const { connectChain } = await import("./wc-pick.js?v=1797709300");
+    const { connectChain } = await import("./wc-pick.js?v=1797709500");
     const got = await connectChain(spec);
     const addr = wcAddr(leg, got.address);
     if (!addr) throw new Error("Кошелёк отдал адрес не этой сети.");
@@ -3478,7 +3475,7 @@ function resumeDeposit() {
     const spec = wcSpec(leg);
     if (!spec || fundLinked(leg)) return;
     try {
-      const { adoptChain } = await import("./wc-pick.js?v=1797709300");
+      const { adoptChain } = await import("./wc-pick.js?v=1797709500");
       const got = await adoptChain(spec);
       if (!got || fundLeg !== leg) return;
       const addr = wcAddr(leg, got.address);
