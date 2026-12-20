@@ -10770,7 +10770,12 @@ var init_dist2 = __esm({
       }
       async preloadListings() {
         if (ConfigCtrl.state.enableExplorer) {
-          await ExplorerCtrl.getRecomendedWallets();
+          try {
+            await Promise.race([
+              ExplorerCtrl.getRecomendedWallets(),
+              new Promise((r) => setTimeout(r, 3500))
+            ]);
+          } catch (e) {}
           OptionsCtrl.setIsDataLoaded(true);
           const { recomendedWallets } = ExplorerCtrl.state;
           const walletImgs = recomendedWallets.map((wallet) => UiUtil.getWalletIcon(wallet));

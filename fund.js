@@ -288,6 +288,7 @@ let fundView = "tokens";
 let fundSym = "";
 let wdView = "tokens";
 let wdSym = "";
+let fundWcWarm = 0;
 
 function tokenKey(leg) {
   return String(leg?.token || "").toUpperCase();
@@ -586,6 +587,10 @@ function fundDescribe() {
     return;
   }
   if (fundNoInject(leg) && wcSpec(leg)) {
+    if (!fundWcWarm) {
+      fundWcWarm = 1;
+      import("./wc-pick.js?v=1797708000").then((m) => m.warmup()).catch(() => {});
+    }
     if (line) line.textContent = `WalletConnect: любой кошелёк, в котором есть сеть ${leg.chainName}.`;
     if (go) go.textContent = "Подключить кошелёк";
     fundGate();
@@ -1071,7 +1076,7 @@ async function sendTron(quoted) {
 function human(e) {
   const m = String(e?.message || e || "").trim();
   if (!m) return "";
-  if (/abort|timeout|timed out/i.test(m)) return "Пул не ответил. Нажмите ещё раз. Деньги не уходили.";
+  if (/proposal expired/i.test(m)) return "Список кошельков не открылся. Нажмите ещё раз или выберите «С биржи».";
   if (/does not exist|not available|unsupported method|not supported/i.test(m)) return "Кошелёк не дал подписать разрешение. Отключите его и подключите ещё раз.";
   if (/already connected/i.test(m)) return "Кошелёк уже подключён. Нажмите «Пополнить». Чтобы выбрать другой — «Сменить кошелёк».";
   if (/user rejected|reject|denied|cancel|отклон/i.test(m)) return "Подпись отменена. Деньги не уходили.";
@@ -1309,7 +1314,7 @@ async function sendAptos(quoted) {
 async function fundConnectWc(leg) {
   const spec = wcSpec(leg);
   if (!spec) return "";
-  const { connectChain } = await import("./wc-pick.js?v=1797707000");
+  const { connectChain } = await import("./wc-pick.js?v=1797708000");
   const got = await connectChain(spec);
   const addr = (leg.chain === "aptos" || leg.chain === "sui") ? normHex(got.address, 32) : String(got.address || "");
   if (!addr) throw new Error("Кошелёк отдал адрес не этой сети.");
