@@ -10147,7 +10147,10 @@ var init_dist2 = __esm({
         const universalUrl = mobile == null ? void 0 : mobile.universal;
         UiUtil.setRecentWallet(wallet);
         function onRedirect(uri) {
-          if (nativeUrl) {
+          if (CoreUtil.isTelegram() && universalUrl) {
+            const href = CoreUtil.formatUniversalUrl(universalUrl, uri, name2);
+            CoreUtil.openHref(href, "_blank");
+          } else if (nativeUrl) {
             const href = CoreUtil.formatNativeUrl(nativeUrl, uri, name2);
             CoreUtil.openHref(href, target);
           } else if (universalUrl) {
@@ -11140,17 +11143,12 @@ var init_dist2 = __esm({
       }
       onOpenModalEvent() {
         this.toggleBodyScroll(false);
-        this.addKeyboardEvents();
         this.open = true;
-        setTimeout(async () => {
-          const animation = UiUtil.isMobileAnimation() ? { y: ["50vh", "0vh"] } : { scale: [0.98, 1] };
-          const delay = 0.1;
-          const duration = 0.2;
-          await Promise.all([
-            animate2(this.overlayEl, { opacity: [0, 1] }, { delay, duration }).finished,
-            animate2(this.containerEl, animation, { delay, duration }).finished
-          ]);
-          this.active = true;
+        this.active = true;
+        try { this.addKeyboardEvents(); } catch (e10) { /* фокус не обязателен */ }
+        setTimeout(() => {
+          const overlay = this.overlayEl;
+          if (overlay) overlay.style.opacity = "1";
         }, 0);
       }
       async onCloseModalEvent() {
@@ -11485,8 +11483,8 @@ var init_dist2 = __esm({
         const nativeUrl = mobile == null ? void 0 : mobile.native;
         const universalUrl = mobile == null ? void 0 : mobile.universal;
         const target = CoreUtil.isTelegram() ? "_blank" : "_self";
-        uri = CoreUtil.isTelegram() && CoreUtil.isAndroid() ? encodeURIComponent(uri) : uri;
-        if (nativeUrl && !forceUniversalUrl) {
+        const preferUniversal = forceUniversalUrl || (CoreUtil.isTelegram() && universalUrl);
+        if (nativeUrl && !preferUniversal) {
           const href = CoreUtil.formatNativeUrl(nativeUrl, uri, name2);
           CoreUtil.openHref(href, target);
         } else if (universalUrl) {

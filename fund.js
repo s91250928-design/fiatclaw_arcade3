@@ -589,7 +589,7 @@ function fundDescribe() {
   if (fundNoInject(leg) && wcSpec(leg)) {
     if (!fundWcWarm) {
       fundWcWarm = 1;
-      import("./wc-pick.js?v=1797709000").then((m) => m.warmup()).catch(() => {});
+      import("./wc-pick.js?v=1797709100").then((m) => m.warmup()).catch(() => {});
     }
     if (line) line.textContent = `WalletConnect: любой кошелёк, в котором есть сеть ${leg.chainName}.`;
     if (go) go.textContent = "Подключить кошелёк";
@@ -1314,13 +1314,22 @@ async function sendAptos(quoted) {
 async function fundConnectWc(leg) {
   const spec = wcSpec(leg);
   if (!spec) return "";
-  const { connectChain } = await import("./wc-pick.js?v=1797709000");
-  const got = await connectChain(spec);
-  const addr = (leg.chain === "aptos" || leg.chain === "sui") ? normHex(got.address, 32) : String(got.address || "");
-  if (!addr) throw new Error("Кошелёк отдал адрес не этой сети.");
-  fundExtra[leg.chain] = addr;
-  wcSessions[leg.chain] = got;
-  return addr;
+  const reopen = !!(fundDlg && fundDlg.open);
+  if (reopen) fundDlg.close();
+  try {
+    const { connectChain } = await import("./wc-pick.js?v=1797709100");
+    const got = await connectChain(spec);
+    const addr = (leg.chain === "aptos" || leg.chain === "sui") ? normHex(got.address, 32) : String(got.address || "");
+    if (!addr) throw new Error("Кошелёк отдал адрес не этой сети.");
+    fundExtra[leg.chain] = addr;
+    wcSessions[leg.chain] = got;
+    return addr;
+  } finally {
+    if (reopen && fundDlg && !fundDlg.open) {
+      fundDlg.showModal();
+      pinDlg(fundDlg);
+    }
+  }
 }
 
 function aptosPayload(quoted) {

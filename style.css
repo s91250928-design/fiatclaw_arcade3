@@ -955,7 +955,8 @@ body:not(.connected) #trRow{display:none}
    ============================================================ */
 .landing{display:none}
 body[data-view="landing"]{padding:0;background:#070c1d}
-body[data-view="landing"] > :not(#landing):not(dialog):not(#toasts):not(.boot-splash):not(.sign-wait){display:none!important}
+body[data-view="landing"] > :not(#landing):not(dialog):not(#toasts):not(.boot-splash):not(.sign-wait):not(wcm-modal){display:none!important}
+wcm-modal{position:fixed;inset:0;z-index:100000}
 body[data-view="landing"] #landing{display:block}
 @media (min-width:901px){.top .brand{cursor:pointer}}
 .landing{
