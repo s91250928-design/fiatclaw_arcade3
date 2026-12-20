@@ -48,6 +48,11 @@ function accountOf(session, ns, chain) {
   return parts.length >= 3 ? parts.slice(2).join(":") : "";
 }
 
+function hostEvents(on) {
+  const host = document.querySelector("wcm-modal");
+  if (host) host.style.pointerEvents = on ? "auto" : "none";
+}
+
 export async function connectChain(spec) {
   bridgeOpen();
   const Sign = await client();
@@ -80,17 +85,21 @@ export async function connectChain(spec) {
   const unsub = modal.subscribeModal((state) => {
     if (state?.open) {
       sawOpen = true;
+      hostEvents(true);
       return;
     }
+    hostEvents(false);
     if (sawOpen && rejectClosed) rejectClosed(new Error("Подпись отменена. Деньги не уходили."));
   });
   const opening = modal.openModal({ uri });
+  hostEvents(true);
   let session;
   try {
     session = await Promise.race([approval(), opening.then(() => new Promise(() => {})), closed]);
   } finally {
     try { unsub(); } catch { /* подписка уже снята */ }
     try { modal.closeModal(); } catch { /* модалка уже закрыта */ }
+    hostEvents(false);
   }
   const address = accountOf(session, spec.ns, spec.chains[0]);
   const methods = session?.namespaces?.[spec.ns]?.methods || [];
@@ -98,6 +107,25 @@ export async function connectChain(spec) {
     try { await Sign.disconnect({ topic: session.topic, reason: { code: 6000, message: "no account" } }); } catch { /* нет счёта этой сети */ }
     throw new Error("Этот кошелёк не отдал счёт этой сети. В списке выберите другой.");
   }
+  return {
+    address,
+    methods,
+    request: (method, params) => Sign.request({
+      topic: session.topic,
+      chainId: spec.chains[0],
+      request: { method, params },
+    }),
+  };
+}
+
+export async function adoptChain(spec) {
+  const Sign = await client();
+  const sessions = Sign.session.getAll().filter((s) => s.namespaces?.[spec.ns]);
+  const session = sessions[sessions.length - 1];
+  if (!session) return null;
+  const address = accountOf(session, spec.ns, spec.chains[0]);
+  if (!address) return null;
+  const methods = session.namespaces[spec.ns].methods || [];
   return {
     address,
     methods,

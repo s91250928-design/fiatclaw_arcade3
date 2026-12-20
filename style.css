@@ -956,7 +956,7 @@ body:not(.connected) #trRow{display:none}
 .landing{display:none}
 body[data-view="landing"]{padding:0;background:#070c1d}
 body[data-view="landing"] > :not(#landing):not(dialog):not(#toasts):not(.boot-splash):not(.sign-wait):not(wcm-modal){display:none!important}
-wcm-modal{position:fixed;inset:0;z-index:100000}
+wcm-modal{position:fixed;inset:0;z-index:100000;pointer-events:none}
 body[data-view="landing"] #landing{display:block}
 @media (min-width:901px){.top .brand{cursor:pointer}}
 .landing{
@@ -2618,7 +2618,9 @@ dialog[open] > wcm-modal{position:fixed;inset:0;z-index:1000}
 .fund-list button.fund-back{color:var(--muted)}
 .fund-list button.fund-back b{color:var(--text)}
 dialog[open] > wcm-modal{position:fixed;inset:0;z-index:1000}
-.fund-mode{margin:12px 0 4px}
+.fund-credit{margin-top:4px}
+.fund-credit .fund-copy{margin-top:8px}
+#fundCreditMiss{margin:8px 0 0;line-height:1.45}
 .fund-lead{margin:6px 0 10px;line-height:1.45}
 .fund-note{margin:6px 0 0;line-height:1.45}
 .fund-refund-state{min-height:0;margin:4px 0 0;font-size:12px;font-weight:650}

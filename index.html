@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1797709100">
+<link rel="stylesheet" href="style.css?v=1797709300">
 <style>
 #sizeUnit,button.inp-unit{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--text)!important;padding:0 2px 0 8px!important;margin:0!important;height:auto!important;min-height:0!important;line-height:1.2!important;font:700 13px Manrope,system-ui,sans-serif!important}
 #sizeLab{color:var(--muted)}
@@ -881,7 +881,7 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
 <dialog id="fundDialog" class="sheet-dlg" tabindex="-1">
   <div class="dlg-body">
   <h2>Пополнить</h2>
-  <p class="muted small">Все токены, которые пул принимает. На счёт придёт USDC, одна подпись. Комиссия Totum — 0. У каждой сети написаны комиссия пула и срок. Быстрее всего — USDC в Arbitrum с подключённого кошелька, обычно до минуты.</p>
+  <p class="muted small" id="fundIntro">Все токены, которые пул принимает. На счёт придёт USDC, одна подпись. Комиссия Totum — 0. У каждой сети написаны комиссия пула и срок. Быстрее всего — USDC в Arbitrum с подключённого кошелька, обычно до минуты.</p>
   <div id="fundPick">
     <label class="fund-search"><input id="fundSearch" type="search" inputmode="search" placeholder="USDT, BNB, TRX, GRAM" autocomplete="off" enterkeyhint="search"></label>
     <p class="muted small" id="fundCount"></p>
@@ -890,11 +890,19 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
   <div id="fundPay" hidden>
     <button id="fundBack" class="btn ghost" type="button">К сетям</button>
     <p class="arb-one" id="fundChoice">Токен</p>
-    <p class="muted small fund-lead">Из кошелька — одно подтверждение. С биржи — адрес и QR, кошелёк подключать не нужно.</p>
+    <p class="muted small fund-lead" id="fundLead">Из кошелька — одно подтверждение. С биржи — адрес и QR, кошелёк подключать не нужно.</p>
     <label class="inp"><span>Сумма</span><input id="fundAmt" inputmode="decimal" placeholder="0" autocomplete="off" autocorrect="off" spellcheck="false"></label>
     <p class="muted small fund-min" id="fundMin">Пополнение от 15 $. Вывод от 12 $.</p>
     <label class="consent wd-check fund-ack"><input type="checkbox" id="fundAddrOk"><i class="box"></i><span>Адрес проверил, он мой.</span></label>
     <label class="consent wd-check fund-ack"><input type="checkbox" id="fundMinOk"><i class="box"></i><span>Пополняю от 15 $, вывод от 12 $.</span></label>
+    <div id="fundCredit" class="fund-credit" hidden>
+      <label class="consent wd-check fund-ack"><input type="checkbox" id="fundAsToken"><i class="box"></i><span id="fundAsTokenLabel">Зачислить токен</span></label>
+      <label class="consent wd-check fund-ack"><input type="checkbox" id="fundAsUsdc" checked><i class="box"></i><span>Зачислить USDC</span></label>
+      <p class="muted small" id="fundCreditNote"></p>
+      <p class="muted small" id="fundSpotHint" hidden>Системный адрес в HyperEVM. Другая сеть — перевод сгорит.</p>
+      <button id="fundSpotCopy" class="fund-copy" type="button" data-addr="" hidden></button>
+    </div>
+    <p class="muted small" id="fundCreditMiss" hidden></p>
     <p class="muted small" id="fundLive"></p>
     <div class="seg fund-mode" id="fundMode">
       <button type="button" data-mode="wallet" class="on">Из кошелька</button>
@@ -1118,7 +1126,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 <script type="module" src="carry.js?v=1794152000"></script>
 <script src="vendor/qrcode.js?v=1796292000" defer></script>
 <script src="vendor/tonconnect-ui.min.js?v=501" defer></script>
-<script type="module" src="fund.js?v=1797709200"></script>
+<script type="module" src="fund.js?v=1797709300"></script>
 <script type="module" src="gram-spot.js?v=1797694000"></script>
 <script src="scrub.js?v=1795914000" defer></script>
 <script src="liq.js?v=1795032614" defer></script>
