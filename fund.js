@@ -98,7 +98,11 @@ function armClickLock(ms) {
     if (!fundBusy && Date.now() > fundShield) return;
     if (!e.isTrusted) return;
     const path = typeof e.composedPath === "function" ? e.composedPath() : [];
-    const inside = path.some((n) => n && (n.id === "fundDialog" || n.id === "withdrawDialog" || n.id === "walletPick" || n.nodeName === "WCM-MODAL"));
+    const inside = path.some((n) => {
+      if (!n) return false;
+      const name = n.nodeName || "";
+      return n.id === "fundDialog" || n.id === "withdrawDialog" || n.id === "walletPick" || name === "WCM-MODAL" || name.startsWith("W3M-") || name.startsWith("WUI-");
+    });
     if (inside) return;
     e.preventDefault();
     e.stopPropagation();
@@ -592,11 +596,7 @@ function fundCatalog() {
 function fundLinked(leg) {
   if (!leg) return "";
   if (leg.kind === "ton") return tonAddr || "";
-  if (leg.kind === "evm") {
-    const wc = wcSessions[leg.chain]?.address || "";
-    if (/^0x[a-fA-F0-9]{40}$/.test(wc)) return wc.toLowerCase();
-    return fundAddr();
-  }
+  if (leg.kind === "evm") return fundAddr();
   if (leg.kind === "sol") return solAddr || fundExtra.sol || "";
   if (leg.kind === "tron") return tronAddr || "";
   return fundExtra[leg.chain] || "";
@@ -629,8 +629,7 @@ function fundNoInject(leg) {
   return !chainProvider(leg);
 }
 function fundUseWc(leg) {
-  if (!wcSpec(leg)) return false;
-  if (leg.kind === "evm") return !fundLinked(leg);
+  if (!wcSpec(leg) || leg.kind === "evm") return false;
   if (leg.kind === "sol") return !solProvider();
   if (leg.kind === "ton" || leg.kind === "tron") return false;
   return !chainProvider(leg);
@@ -726,9 +725,9 @@ function fundDescribe() {
     other.textContent = "Сменить кошелёк";
   }
   if (otherNote) {
-    const trading = leg.kind === "evm" && src && src === fundAddr() && !wcSessions[leg.chain]?.address;
+    const trading = leg.kind === "evm" && !!src;
     otherNote.hidden = !trading;
-    otherNote.textContent = "Сейчас это торговый счёт. Другой кошелёк откроется списком.";
+    otherNote.textContent = "Смена кошелька тем же окном, что вход.";
   }
   if (src && crediting) {
     if (line) line.textContent = `Одна отправка ${fundSpot.name} с торгового счёта. Обмена в USDC нет, разрешения на всё не просим.`;
@@ -1130,21 +1129,14 @@ async function switchEvm(net) {
 
 async function sendEvm(quoted) {
   const net = EVM_NETS[quoted.chain];
-  const wc = wcSessions[quoted.chain];
-  const from = /^0x[a-fA-F0-9]{40}$/.test(wc?.address || "") ? wc.address : fundAddr();
-  const call = wc?.request
-    ? (method, params) => wc.request(method, params)
-    : (window.totumWallet?.req ? (method, params) => window.totumWallet.req(method, params) : null);
+  const from = fundAddr();
+  const call = window.totumWallet?.req || null;
   if (!call || !from) throw new Error("Подключите кошелёк");
   if (!net) throw new Error("Эта сеть из кошелька не отправляется");
   if (!/^0x[a-fA-F0-9]{40}$/.test(quoted.depositAddress || "")) throw new Error("Пул не дал адрес. Деньги не уходили.");
   const token = String(quoted.tokenAddress || "");
   const native = !/^0x[a-fA-F0-9]{40}$/.test(token);
-  if (!wc?.request) await switchEvm(net);
-  else {
-    try { await call("wallet_switchEthereumChain", [{ chainId: net.id }]); }
-    catch (e) { if (rejected(e)) throw e; }
-  }
+  await switchEvm(net);
   await call("eth_sendTransaction", [native ? {
     from,
     to: quoted.depositAddress,
@@ -1440,9 +1432,46 @@ async function connectExtra(leg) {
   }
 }
 
+async function openTradingWallet(switchWallet) {
+  if (switchWallet && !window.totumWallet && !fundAddr()) switchWallet = false;
+  if (switchWallet && !confirm("Отключить кошелёк?")) return;
+  const snap = viewSnap();
+  viewHold = snap;
+  const fundWas = !!(fundDlg && fundDlg.open);
+  const wdDlg = document.getElementById("withdrawDialog");
+  const wdWas = !!wdDlg?.open;
+  if (fundWas && fundLeg) saveResume(fundLeg, snap);
+  else saveResume(null, snap);
+  fundBusy += 1;
+  try {
+    await pageShield();
+    if (fundWas && fundDlg?.open) fundDlg.close();
+    if (wdWas && wdDlg.open) wdDlg.close();
+    if (switchWallet) {
+      if (typeof window.totumLoginDrop !== "function") throw new Error("Смена кошелька не загрузилась. Обновите приложение.");
+      await window.totumLoginDrop();
+    }
+    if (typeof window.totumLoginConnect !== "function") throw new Error("Подключение кошелька не загрузилось. Обновите приложение.");
+    await window.totumLoginConnect();
+  } finally {
+    armClickLock(700);
+    fundBusy = Math.max(0, fundBusy - 1);
+    clearResume();
+    viewRestore(snap);
+    if (fundWas && fundDlg && !fundDlg.open) {
+      fundDlg.showModal();
+      pinDlg(fundDlg);
+    }
+    if (wdWas && wdDlg && !wdDlg.open) {
+      wdDlg.showModal();
+      pinDlg(wdDlg);
+    }
+  }
+}
+
 async function connectDepositWallet(leg) {
   if (leg.kind === "ton") { openTonWallets(); return tonAddr || "wait"; }
-  if (leg.kind === "evm") { document.getElementById("btnConnect")?.click(); return fundAddr() || "wait"; }
+  if (leg.kind === "evm") { await openTradingWallet(false); return fundAddr() || ""; }
   if (leg.kind === "sol") {
     try { solAddr = await connectSol(); } catch (e) { if (rejected(e)) throw e; solAddr = ""; }
     return solAddr || "";
@@ -1747,6 +1776,16 @@ document.getElementById("fundGo")?.addEventListener("click", async (e) => {
   const leg = fundLeg;
   if (!btn || !leg) { fundCatalog(); return; }
   if (!fundLinked(leg)) {
+    if (leg.kind === "evm") {
+      e.preventDefault();
+      e.stopPropagation();
+      btn.disabled = true;
+      btn.textContent = "Открываем…";
+      try { await openTradingWallet(false); }
+      catch (err) { say(human(err), true); }
+      finally { fundDescribe(); }
+      return;
+    }
     if (fundUseWc(leg)) {
       e.preventDefault();
       e.stopPropagation();
@@ -1770,12 +1809,13 @@ document.getElementById("fundGo")?.addEventListener("click", async (e) => {
     try { got = await connectDepositWallet(leg); } catch (err) { say(human(err), true); return; }
     fundDescribe();
     if (got && got !== "wait") return;
-    if (!fundLinked(leg)) say(`Кошелёк ${leg.chainName} в этом окне не открылся. Во вкладке «С биржи» будет адрес и QR.`, true);
+    if (!fundLinked(leg) && leg.kind !== "evm") say(`Кошелёк ${leg.chainName} в этом окне не открылся. Во вкладке «С биржи» будет адрес и QR.`, true);
     return;
   }
   if (leg.kind === "ton" && !tonAddr) { openTonWallets(); return; }
   if (leg.kind === "evm" && !fundAddr()) {
-    document.getElementById("btnConnect")?.click();
+    try { await openTradingWallet(false); fundDescribe(); }
+    catch (err) { say(human(err), true); }
     return;
   }
   if (leg.kind === "sol" && !solAddr) {
@@ -1983,6 +2023,13 @@ document.getElementById("fundOtherWallet")?.addEventListener("click", async (e) 
     }
     openTonWallets();
     fundDescribe();
+    return;
+  }
+  if (leg.kind === "evm") {
+    e.preventDefault();
+    e.stopPropagation();
+    try { await openTradingWallet(true); fundDescribe(); }
+    catch (err) { say(human(err), true); fundDescribe(); }
     return;
   }
   if (wcSpec(leg)) {
@@ -2977,6 +3024,14 @@ document.getElementById("wdSwitch")?.addEventListener("click", async (e) => {
   wdHide("wdErr");
   const leg = wdLeg;
   if (wdTonLeg()) { await openTonWallets(); return; }
+  if (leg?.kind === "evm") {
+    e.preventDefault();
+    e.stopPropagation();
+    try { await openTradingWallet(true); }
+    catch (err) { wdSay(human(err), true); }
+    finally { wdOwnText(); wdGate(); }
+    return;
+  }
   if (leg && wcSpec(leg)) {
     e.preventDefault();
     e.stopPropagation();
@@ -3507,7 +3562,7 @@ function resumeDeposit() {
       pinDlg(fundDlg);
     }
     const spec = wcSpec(leg);
-    if (!spec || fundLinked(leg)) return;
+    if (!spec || leg.kind === "evm" || fundLinked(leg)) return;
     try {
       const { adoptChain } = await import("./wc-pick.js?v=1797709600");
       const got = await adoptChain(spec);
