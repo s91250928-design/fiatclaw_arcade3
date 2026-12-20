@@ -43,7 +43,9 @@ export function warmup() {
 
 function accountOf(session, ns, chain) {
   const accounts = session?.namespaces?.[ns]?.accounts || [];
-  const hit = accounts.find((a) => String(a).startsWith(`${chain}:`)) || "";
+  const hit = accounts.find((a) => String(a).startsWith(`${chain}:`))
+    || accounts.find((a) => String(a).startsWith(`${ns}:`))
+    || "";
   const parts = String(hit).split(":");
   return parts.length >= 3 ? parts.slice(2).join(":") : "";
 }

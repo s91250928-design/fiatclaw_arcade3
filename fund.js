@@ -225,7 +225,8 @@ function fundDollar(leg) {
 }
 function fundBlock(prefix, amtId, leg) {
   const c = fundAck(prefix);
-  if (!c.addr) return "Отметьте, что адрес ваш.";
+  const fromWallet = prefix === "fund" && fundMode === "wallet";
+  if (!fromWallet && !c.addr) return "Отметьте, что адрес ваш.";
   if (!c.floor) return "Отметьте: пополнение от 15 $, вывод от 12 $.";
   const n = fundNum(amtId);
   if (!(n > 0)) return "Введите сумму.";
@@ -591,7 +592,11 @@ function fundCatalog() {
 function fundLinked(leg) {
   if (!leg) return "";
   if (leg.kind === "ton") return tonAddr || "";
-  if (leg.kind === "evm") return fundAddr();
+  if (leg.kind === "evm") {
+    const wc = wcSessions[leg.chain]?.address || "";
+    if (/^0x[a-fA-F0-9]{40}$/.test(wc)) return wc.toLowerCase();
+    return fundAddr();
+  }
   if (leg.kind === "sol") return solAddr || fundExtra.sol || "";
   if (leg.kind === "tron") return tronAddr || "";
   return fundExtra[leg.chain] || "";
@@ -604,7 +609,20 @@ const WC_NS = {
   near: { ns: "near", chains: ["near:mainnet"], methods: ["near_signTransaction", "near_signTransactions", "near_signMessage"], events: [] },
 };
 const wcSessions = {};
-function wcSpec(leg) { return WC_NS[leg?.chain] || null; }
+function wcSpec(leg) {
+  if (!leg) return null;
+  if (WC_NS[leg.chain]) return WC_NS[leg.chain];
+  if (leg.kind !== "evm") return null;
+  const net = EVM_NETS[leg.chain];
+  const id = Number.parseInt(net?.id || "", 16);
+  if (!net || !Number.isInteger(id)) return null;
+  return {
+    ns: "eip155",
+    chains: [`eip155:${id}`],
+    methods: ["eth_sendTransaction", "personal_sign", "eth_signTypedData_v4", "wallet_switchEthereumChain", "wallet_addEthereumChain"],
+    events: ["chainChanged", "accountsChanged"],
+  };
+}
 function fundNoInject(leg) {
   if (!leg) return false;
   if (leg.kind === "ton" || leg.kind === "evm" || leg.kind === "sol" || leg.kind === "tron") return false;
@@ -612,8 +630,9 @@ function fundNoInject(leg) {
 }
 function fundUseWc(leg) {
   if (!wcSpec(leg)) return false;
+  if (leg.kind === "evm") return !fundLinked(leg);
   if (leg.kind === "sol") return !solProvider();
-  if (leg.kind === "ton" || leg.kind === "evm" || leg.kind === "tron") return false;
+  if (leg.kind === "ton" || leg.kind === "tron") return false;
   return !chainProvider(leg);
 }
 function fundSource() {
@@ -670,6 +689,12 @@ function fundApplyMode() {
   document.querySelectorAll("#fundMode button").forEach((b) => b.classList.toggle("on", b.dataset.mode === fundMode));
   if (wallet) wallet.hidden = fundMode !== "wallet";
   if (ex) ex.hidden = fundMode !== "exchange";
+  const addrAck = document.getElementById("fundAddrAck");
+  if (addrAck) addrAck.hidden = fundMode !== "exchange";
+  if (fundMode !== "exchange") {
+    const box = document.getElementById("fundAddrOk");
+    if (box) box.checked = false;
+  }
   fundDescribe();
 }
 
@@ -701,8 +726,9 @@ function fundDescribe() {
     other.textContent = "Сменить кошелёк";
   }
   if (otherNote) {
-    otherNote.hidden = !(src && leg.kind === "evm");
-    otherNote.textContent = "Этот кошелёк и есть торговый счёт. Другой подключится вместо него.";
+    const trading = leg.kind === "evm" && src && src === fundAddr() && !wcSessions[leg.chain]?.address;
+    otherNote.hidden = !trading;
+    otherNote.textContent = "Сейчас это торговый счёт. Другой кошелёк откроется списком.";
   }
   if (src && crediting) {
     if (line) line.textContent = `Одна отправка ${fundSpot.name} с торгового счёта. Обмена в USDC нет, разрешения на всё не просим.`;
@@ -719,7 +745,7 @@ function fundDescribe() {
   if (fundUseWc(leg)) {
     if (!fundWcWarm) {
       fundWcWarm = 1;
-      import("./wc-pick.js?v=1797709500").then((m) => m.warmup()).catch(() => {});
+      import("./wc-pick.js?v=1797709600").then((m) => m.warmup()).catch(() => {});
     }
     if (line) line.textContent = crediting
       ? `Сначала подключите торговый счёт: ${fundSpot.name} зачисляется только с него.`
@@ -1103,16 +1129,23 @@ async function switchEvm(net) {
 }
 
 async function sendEvm(quoted) {
-  const from = fundAddr();
-  const w = window.totumWallet;
   const net = EVM_NETS[quoted.chain];
-  if (!w?.req || !from) throw new Error("Подключите кошелёк");
+  const wc = wcSessions[quoted.chain];
+  const from = /^0x[a-fA-F0-9]{40}$/.test(wc?.address || "") ? wc.address : fundAddr();
+  const call = wc?.request
+    ? (method, params) => wc.request(method, params)
+    : (window.totumWallet?.req ? (method, params) => window.totumWallet.req(method, params) : null);
+  if (!call || !from) throw new Error("Подключите кошелёк");
   if (!net) throw new Error("Эта сеть из кошелька не отправляется");
   if (!/^0x[a-fA-F0-9]{40}$/.test(quoted.depositAddress || "")) throw new Error("Пул не дал адрес. Деньги не уходили.");
   const token = String(quoted.tokenAddress || "");
   const native = !/^0x[a-fA-F0-9]{40}$/.test(token);
-  await switchEvm(net);
-  await w.req("eth_sendTransaction", [native ? {
+  if (!wc?.request) await switchEvm(net);
+  else {
+    try { await call("wallet_switchEthereumChain", [{ chainId: net.id }]); }
+    catch (e) { if (rejected(e)) throw e; }
+  }
+  await call("eth_sendTransaction", [native ? {
     from,
     to: quoted.depositAddress,
     data: "0x",
@@ -1638,6 +1671,7 @@ async function sendSpotToken() {
 }
 function wcAddr(leg, raw) {
   const addr = String(raw || "").trim();
+  if (leg?.kind === "evm") return /^0x[a-fA-F0-9]{40}$/.test(addr) ? addr.toLowerCase() : "";
   if (leg?.chain === "sol") return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr) ? addr : "";
   if (leg?.chain === "near") return /^[a-z0-9._-]{2,64}$/.test(addr) ? addr : "";
   if (leg?.chain === "aptos" || leg?.chain === "sui") return normHex(addr, 32);
@@ -1656,7 +1690,7 @@ async function fundConnectWc(leg, sheet) {
   else saveResume(null, snap);
   fundBusy += 1;
   try {
-    const { connectChain } = await import("./wc-pick.js?v=1797709500");
+    const { connectChain } = await import("./wc-pick.js?v=1797709600");
     const got = await connectChain(spec);
     const addr = wcAddr(leg, got.address);
     if (!addr) throw new Error("Кошелёк отдал адрес не этой сети.");
@@ -1951,7 +1985,7 @@ document.getElementById("fundOtherWallet")?.addEventListener("click", async (e) 
     fundDescribe();
     return;
   }
-  if (wcSpec(leg) && leg.kind !== "evm") {
+  if (wcSpec(leg)) {
     e.preventDefault();
     e.stopPropagation();
     if (leg.kind === "sol") solAddr = "";
@@ -3475,7 +3509,7 @@ function resumeDeposit() {
     const spec = wcSpec(leg);
     if (!spec || fundLinked(leg)) return;
     try {
-      const { adoptChain } = await import("./wc-pick.js?v=1797709500");
+      const { adoptChain } = await import("./wc-pick.js?v=1797709600");
       const got = await adoptChain(spec);
       if (!got || fundLeg !== leg) return;
       const addr = wcAddr(leg, got.address);
