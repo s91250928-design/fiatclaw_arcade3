@@ -2632,9 +2632,10 @@ dialog[open] > wcm-modal{position:fixed;inset:0;z-index:1000}
 #fundQr svg{display:block;width:100%;height:auto}
 .fund-progress{margin-top:8px}
 .fund-progress .cash-bar{margin:8px 0 6px}
-.fund-wallets{margin-top:8px}
-.fund-wallets button{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;text-align:left}
-.fund-wallets img{width:22px;height:22px;border-radius:6px}
+.fund-wallets{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.fund-wallets[hidden]{display:none}
+.fund-wallets button{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
+.fund-wallets img{width:28px;height:28px;border-radius:8px;object-fit:cover;background:var(--panel2)}
 .fund-assets{margin-top:10px}
 .cash-note,.cash-pill{border:0;cursor:pointer;font-weight:700;text-align:left}
 .cash-note{display:flex;align-items:center;width:100%;margin:-4px 0 12px;padding:11px 12px;border-radius:12px;background:rgba(245,158,11,.16);color:#f59e0b;font-size:14px}
