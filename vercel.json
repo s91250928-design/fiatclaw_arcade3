@@ -115,6 +115,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/founders",
+      "destination": "/api/seen?op=f"
+    },
+    {
       "source": "/trade",
       "destination": "/index.html"
     }
