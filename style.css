@@ -3157,7 +3157,8 @@ button.inp-unit::after{content:"▾";margin-left:3px;font-size:9px;color:var(--m
 .sz-opts b{font:750 15px "Manrope",var(--font)}
 .sz-opts span{color:var(--muted);font:500 13px "Manrope",var(--font);line-height:1.35}
 
-.founder-bar{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--buy) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--buy) 42%,var(--line));font-family:"Manrope",var(--font)}
+.founder-bar{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--buy) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--buy) 42%,var(--line));font-family:"Manrope",var(--font);touch-action:pan-y;transition:transform .2s ease,opacity .2s ease}
+.founder-bar.out{transform:translateX(120%);opacity:0}
 .founder-bar b{display:block;font-size:13px;font-weight:700}
 .founder-bar p{margin:4px 0 0;font-size:12.5px;line-height:1.4;color:var(--text);font-weight:500}
 .founder-bar .btn{margin-top:8px}
