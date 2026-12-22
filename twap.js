@@ -96,7 +96,7 @@ function boot() {
     const res = await T.ex().order({
       orders: [{ a: m.index, b: !!long, p: m.px, s: m.sz, r: !!reduce, t: { limit: { tif: "Ioc" } } }],
       grouping: "na",
-      builder: T.builder(),
+      ...(T.builderSpread?T.builderSpread():(T.builder()?{builder:T.builder()}:{})),
     });
     const st = res?.response?.data?.statuses?.[0];
     if (st?.error) throw new Error(typeof st.error === "string" ? st.error : "Кусок не принят");
@@ -183,7 +183,7 @@ function boot() {
         const res = await T.ex().order({
           orders: [{ a: asset.index, b: !!long, p: px, s: sz, r: !!reduce, t: { limit: { tif: "Gtc" } } }],
           grouping: "na",
-          builder: T.builder(),
+          ...(T.builderSpread?T.builderSpread():(T.builder()?{builder:T.builder()}:{})),
         });
         const st = res?.response?.data?.statuses?.[0];
         if (st?.error) throw new Error(typeof st.error === "string" ? st.error : "Кусок не принят");

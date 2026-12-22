@@ -104,7 +104,7 @@ function boot() {
       const bad = [];
       for (const [name, order] of legs) {
         try {
-          const res = await ex.order({ orders: [order], grouping: "na", builder: T.builder() });
+          const res = await ex.order({ orders: [order], grouping: "na", ...(T.builderSpread?T.builderSpread():(T.builder()?{builder:T.builder()}:{})) });
           const st = res?.response?.data?.statuses?.[0];
           if (st?.error) throw new Error(typeof st.error === "string" ? st.error : JSON.stringify(st.error));
         } catch (e) { bad.push(`${name}: ${T.err(e)}`); }

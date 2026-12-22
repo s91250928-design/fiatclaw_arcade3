@@ -128,7 +128,7 @@ function boot() {
     const res = await ex.order({
       orders: [{ a: assetIndex, b: !!isBuy, p: px, s: sz, r: !!reduceOnly, t: { limit: { tif: "Ioc" } } }],
       grouping: "na",
-      builder: T.builder(),
+      ...(T.builderSpread?T.builderSpread():(T.builder()?{builder:T.builder()}:{})),
     });
     const st = res?.response?.data?.statuses?.[0];
     if (st?.error) throw new Error(typeof st.error === "string" ? st.error : JSON.stringify(st.error));

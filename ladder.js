@@ -112,7 +112,7 @@ function boot() {
   }
 
   async function one(ex, order) {
-    const res = await ex.order({ orders: [order], grouping: "na", builder: T.builder() });
+    const res = await ex.order({ orders: [order], grouping: "na", ...(T.builderSpread?T.builderSpread():(T.builder()?{builder:T.builder()}:{})) });
     const st = res?.response?.data?.statuses?.[0];
     if (st?.error) throw new Error(typeof st.error === "string" ? st.error : JSON.stringify(st.error));
     if (!st || st.error) throw new Error("Totum не принял ордер");
@@ -129,7 +129,7 @@ function boot() {
     const entry = await ex.order({
       orders: [{ a: asset.index, b: !!long, p: limitPx, s: sz, r: false, t: { limit: { tif: "Ioc" } } }],
       grouping: "na",
-      builder: T.builder(),
+      ...(T.builderSpread?T.builderSpread():(T.builder()?{builder:T.builder()}:{})),
     });
     const st = entry?.response?.data?.statuses?.[0];
     if (st?.error) throw new Error(typeof st.error === "string" ? st.error : JSON.stringify(st.error));
