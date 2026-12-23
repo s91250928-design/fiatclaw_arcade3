@@ -537,6 +537,7 @@
     "Копировать":"Copy",
     "Поделиться":"Share",
     "Аватарка на карточке": "Avatar on the PnL card",
+    "Аватарка на карточке PnL": "Avatar on the PnL card",
     "Фото на карточке": "Photo on the PnL card",
     "Фото выбрано": "Photo selected",
     "Фото на карточке":"Photo on the PnL card",
@@ -850,6 +851,7 @@
     "С учётом": "Including",
     "проскальз.": "slip.",
     "Аватарка на карточке": "Avatar on the PnL card",
+    "Аватарка на карточке PnL": "Avatar on the PnL card",
     "Фото выбрано": "Photo selected",
     "Выбрать фото": "Choose photo",
     "Язык":"Language",
@@ -886,7 +888,36 @@
     "Фандинг платится каждый час. Плюс — лонги платят шортам, минус — шорты лонгам. Точка — ставка за конкретный час.":"Funding is paid every hour. Plus means longs pay shorts, minus means shorts pay longs. The dot is that hour’s rate.",
     "7Д":"7D",
     "30Д":"30D",
-    "1Д":"1D"
+    "1Д":"1D",
+    "без учёта комиссии":"before fees",
+    "Начисление":"Payment",
+    "ставка за час":"hourly rate",
+    "Все токены":"All tokens",
+    "Такой сети нет":"No such network",
+    "Такого токена в каталоге нет":"That token is not in the catalog",
+    "Токен сядет на спот. Пул не используется.":"The token goes to spot. The pool is not used.",
+    "Книгу спота не прочитали. Зачислим USDC.":"The spot book did not load. We will credit USDC.",
+    "Сменить кошелёк":"Change wallet",
+    "Смена кошелька тем же окном, что вход.":"The wallet changes in the same window as sign-in.",
+    "Адрес и QR":"Address and QR",
+    "Подключить торговый счёт":"Connect the trading account",
+    "по сумме · с кошелька до 1 мин":"by amount · from the wallet under 1 min",
+    "комиссия по сумме · по замеру около 6 мин":"fee by amount · about 6 min measured",
+    "комиссия по сумме · обычно от 15 мин":"fee by amount · usually from 15 min",
+    "комиссия по сумме · обычно около 2 мин":"fee by amount · usually about 2 min",
+    "комиссия сети в кошельке · обычно 3–5 мин":"network fee in the wallet · usually 3–5 min",
+    "Комиссия пула — по сумме, обычно около 2 мин. С подключённого кошелька Arbitrum обычно до 1 мин. Комиссия Totum — 0.":"The pool fee depends on the amount, usually about 2 min. From a connected Arbitrum wallet it is usually under 1 min. Totum fee is 0.",
+    "Комиссия пула — по сумме. GRAM в TON: по замеру около 6 мин. Быстрее эта сеть на счёт не доходит. Комиссия Totum — 0.":"The pool fee depends on the amount. GRAM on TON: about 6 min measured. This network does not arrive faster. Totum fee is 0.",
+    "Комиссия пула — по сумме. Обычно от 15 мин. Комиссия Totum — 0.":"The pool fee depends on the amount. Usually from 15 min. Totum fee is 0.",
+    "Комиссия пула — по сумме. Обычно около 2 мин. Комиссия Totum — 0.":"The pool fee depends on the amount. Usually about 2 min. Totum fee is 0.",
+    "Комиссия сети: удерживает Hyperliquid, точную сумму покажет кошелёк. Срок: обычно 3–5 мин. Комиссия Totum — 0.":"Network fee: Hyperliquid keeps it, and the wallet shows the exact amount. Time: usually 3–5 min. Totum fee is 0.",
+    "Комиссия пула":"Pool fee",
+    "уже в курсе, отдельно Totum не берёт":"already in the rate, Totum takes nothing extra",
+    "Комиссия Totum 0% навсегда. Ник и фото попадают на карточку PnL. Место не передаётся и не снимается.":"Totum fee is 0% forever. Your name and photo go on the PnL card. The seat cannot be transferred or removed.",
+    "50 мест уже заняты. Ник и фото всё равно можно поставить на карточку PnL.":"All 50 seats are taken. You can still put a name and photo on the PnL card.",
+    "Счётчик мест появится, когда база ответит.":"The seat counter shows once the database answers.",
+    "Подключите TON Connect":"Connect TON Connect",
+    "Сначала подключите кошелёк":"Connect a wallet first"
   };
   const origText=new WeakMap();
   const origAttr=new WeakMap();
@@ -914,7 +945,6 @@
     return next;
   }
   function patterns(key){
-    if(lang()!=="en")return null;
     let m;
     if((m=/^(\d+)м$/.exec(key)))return m[1]+"m";
     if((m=/^(\d+)ч$/.exec(key)))return m[1]+"h";
@@ -933,6 +963,28 @@
     if((m=/^[·•]\s*([\d\s\u00A0\u202F]+)\s*сделок$/.exec(key)))return "· "+m[1].replace(/\s/g,"")+" trades";
     if((m=/^([\d\s\u00A0\u202F]+)\s*сделок$/.exec(key)))return m[1].replace(/\s/g,"")+" trades";
     if((m=/^[·•]\s*комиссия Totum\s+(\$[\d.,]+)\s+[—–-]\s+100 очков за каждый 1 USDC\.$/.exec(key)))return "· Totum fee "+m[1]+" — 100 points per 1 USDC.";
+    if((m=/^Кошелёк (\S+)$/.exec(key)))return "Wallet "+m[1];
+    if((m=/^(Лонг|Шорт) (.+)$/.exec(key)))return (m[1]==="Лонг"?"Long":"Short")+" "+m[2];
+    if((m=/^Амбассадор #(\d+)$/.exec(key)))return "Ambassador #"+m[1];
+    if((m=/^Зачислить (.+)$/.exec(key)))return "Credit "+m[1];
+    if((m=/^Найдено (\d+)$/.exec(key)))return "Found "+m[1];
+    if((m=/^(\d+) (сеть|сети|сетей)$/.exec(key)))return m[1]+(m[1]==="1"?" network":" networks");
+    if((m=/^(\d+) (токен|токена|токенов)$/.exec(key)))return m[1]+(m[1]==="1"?" token":" tokens");
+    if((m=/^(.+) на споте есть\. С сети (.+) зачислим USDC\.$/.exec(key)))return m[1]+" is on the spot book. From "+m[2]+" we credit USDC.";
+    if((m=/^(.+) на споте Hyperliquid нет — зачислим USDC\.$/.exec(key)))return m[1]+" is not on the Hyperliquid spot book — we credit USDC.";
+    if((m=/^(.+) сядет на спот, без обмена\. Только сеть HyperEVM и торговый кошелёк( .+)?\.$/.exec(key)))return m[1]+" goes to spot, no swap. HyperEVM and the trading wallet only"+(m[2]||"")+".";
+    if((m=/^(.+) есть на споте\. Можно зачислить сам токен или USDC\. Вместе нельзя\.$/.exec(key)))return m[1]+" is on the spot book. You can credit the token itself or USDC. Not both.";
+    if((m=/^(.+) на спот, без обмена\. Комиссия Totum — 0\.$/.exec(key)))return m[1]+" to spot, no swap. Totum fee is 0.";
+    if((m=/^Адрес возврата в сети (.+)$/.exec(key)))return "Refund address on "+m[1];
+    if((m=/^Если пул не доведёт обмен, монеты вернутся сюда\. Укажите свой адрес в сети (.+) — тот, с которого отправляете\. На чужой адрес возврат не вернуть\.$/.exec(key)))return "If the pool does not finish the swap, the coins come back here. Enter your own address on "+m[1]+" — the one you send from. A refund cannot be sent to someone else's address.";
+    if((m=/^Одна отправка (.+) с торгового счёта\. Обмена в USDC нет, разрешения на всё не просим\.$/.exec(key)))return "One send of "+m[1]+" from the trading account. No swap into USDC, and we do not ask for a blanket approval.";
+    if((m=/^С кошелька (.+)\. Одно подтверждение — USDC идёт на торговый счёт\. Адрес возврата подставим сами\.$/.exec(key)))return "From wallet "+m[1]+". One confirmation, and USDC goes to the trading account. We fill in the refund address.";
+    if((m=/^Сначала подключите торговый счёт: (.+) зачисляется только с него\.$/.exec(key)))return "Connect the trading account first: "+m[1]+" is credited only from it.";
+    if((m=/^WalletConnect: любой кошелёк, в котором есть сеть (.+)\.$/.exec(key)))return "WalletConnect: any wallet that has the "+m[1]+" network.";
+    if((m=/^Кошельки (.+) WalletConnect не отдают\. Вкладка «С биржи»: сумма от 15 \$, обе галочки, свой адрес\.$/.exec(key)))return "WalletConnect does not offer "+m[1]+" wallets. On the From an exchange tab: amount from $15, both boxes, your address.";
+    if((m=/^Подключите торговый счёт\. (.+) уйдёт с него на спот, без обмена\.$/.exec(key)))return "Connect the trading account. "+m[1]+" leaves it for spot, with no swap.";
+    if((m=/^Подключите кошелёк сети (.+)\. Одно подтверждение, адрес возврата вписывать не нужно\.$/.exec(key)))return "Connect a "+m[1]+" wallet. One confirmation, and you do not type a refund address.";
+    if((m=/^Осталось (\d+) из (\d+)\. Нужна одна сделка от \$15 после подключения, не старые сделки и не просто кошелёк\. Реферал — отдельно, место не даёт\.$/.exec(key)))return m[1]+" of "+m[2]+" left. One trade from $15 after you connect. Old trades and a wallet alone do not count. A referral is separate and does not give a seat.";
     if((m=/^Крупный счёт (\$.+) · (открыл лонг|открыл шорт|покупка|продажа)(?: · (\d+) сделок)?$/.exec(key))){
       const side=/шорт|продажа/.test(m[2])?"opened a short":"opened a long";
       return "Large account "+m[1]+" · "+side+(m[3]?" · "+m[3]+" trades":"");
@@ -950,24 +1002,20 @@
     if((m=/^(.+) \+ проскальз\.$/.exec(key)))return m[1]+" + slip.";
     return null;
   }
-  function out(src){
+  function toEn(src){
     const raw=String(src==null?"":src);
     const trimmed=raw.trim();
     const key=trimmed.replace(/\s+/g," ");
-    let next=raw;
     const hit=Object.prototype.hasOwnProperty.call(dict,key)?dict[key]:patterns(key);
-    if(lang()==="en"&&hit){
+    let next=raw;
+    if(hit){
       const at=raw.indexOf(trimmed);
       next=raw.slice(0,at)+hit+raw.slice(at+trimmed.length);
     }
-    return units(next);
+    return String(next).replace(/(\d)\s*млрд/g,"$1B").replace(/(\d)\s*млн/g,"$1M").replace(/(\d)\s*тыс/g,"$1K");
   }
-  function units(raw){
-    if(lang()!=="en")return raw;
-    return String(raw)
-      .replace(/(\d)\s*млрд/g,"$1B")
-      .replace(/(\d)\s*млн/g,"$1M")
-      .replace(/(\d)\s*тыс/g,"$1K");
+  function out(src){
+    return lang()==="en"?toEn(src):String(src==null?"":src);
   }
   function skip(el){
     return !el||el.closest&&el.closest("[data-i18n-skip],script,style,textarea");
@@ -983,10 +1031,10 @@
     const cur=node.nodeValue;
     if(base==null)origText.set(node,cur),base=cur;
     else{
-      const en=out(base);
+      const en=toEn(base);
       if(cur!==base&&cur!==en)origText.set(node,cur),base=cur;
     }
-    const want=lang()==="en"?out(base):base;
+    const want=lang()==="en"?toEn(base):base;
     if(node.nodeValue!==want)node.nodeValue=want;
   }
   function applyAttrs(el){
@@ -997,8 +1045,8 @@
       let bag=origAttr.get(el);
       if(!bag){bag={};origAttr.set(el,bag)}
       if(!(name in bag))bag[name]=cur;
-      else if(cur!==bag[name]&&cur!==out(bag[name]))bag[name]=cur;
-      const want=lang()==="en"?out(bag[name]):bag[name];
+      else if(cur!==bag[name]&&cur!==toEn(bag[name]))bag[name]=cur;
+      const want=lang()==="en"?toEn(bag[name]):bag[name];
       if(el.getAttribute(name)!==want)el.setAttribute(name,want);
     }
   }
