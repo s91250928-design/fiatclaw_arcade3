@@ -87,7 +87,7 @@
     "Светлая":"Light",
     "Амбассадоры":"Ambassadors",
     "Ник на карточке PnL":"Name on the PnL card",
-    "Фото на карточке":"Photo on the card",
+    "Фото на карточке":"Photo on the PnL card",
     "Сохранить ник":"Save name",
     "База":"Database",
     "Удалить ключ для сделок с устройства":"Remove the trading key from this device",
@@ -535,8 +535,10 @@
     "Забрать":"Claim",
     "Копировать":"Copy",
     "Поделиться":"Share",
-    "Аватарка на карточке":"Avatar on the card",
-    "Фото на карточке":"Photo on the card",
+    "Аватарка на карточке": "Avatar on the PnL card",
+    "Фото на карточке": "Photo on the PnL card",
+    "Фото выбрано": "Photo selected",
+    "Фото на карточке":"Photo on the PnL card",
     "Фото будет на карточке PnL":"The photo will be on the PnL card",
     "Не получилось прочитать фото":"Could not read the photo",
     "Выбрать фото":"Choose photo",
@@ -846,7 +848,7 @@
     "Безубыток": "Breakeven",
     "С учётом": "Including",
     "проскальз.": "slip.",
-    "Аватарка на карточке": "Avatar on the card",
+    "Аватарка на карточке": "Avatar on the PnL card",
     "Фото выбрано": "Photo selected",
     "Выбрать фото": "Choose photo",
     "Язык":"Language",
@@ -855,7 +857,35 @@
     "Фьючерсы, спот и акции в одном приложении. Деньги под вашим контролем: доступ к счёту только у вашего кошелька.":"Futures, spot and stocks in one app. The money stays under your control: only your wallet can access the account.",
     "По объёму":"By volume",
     "Новых пар пока нет.":"No new pairs yet.",
-    "Подключите кошелёк — здесь будет баланс USDC.":"Connect a wallet. The USDC balance will show here."
+    "Подключите кошелёк — здесь будет баланс USDC.":"Connect a wallet. The USDC balance will show here.",
+    "очков":"points",
+    "Сделок":"Trades",
+    "сделок":"trades",
+    "30 дней":"30 days",
+    "7 дн.":"7d",
+    "30 дн.":"30d",
+    "Последние 40":"Last 40",
+    "лонги платят":"longs pay",
+    "шорты платят":"shorts pay",
+    "по нашим фьючерсам":"on our futures",
+    "Покупатели сильнее на":"Buyers lead by",
+    "Продавцы сильнее на":"Sellers lead by",
+    "Покупатели сильнее":"Buyers lead",
+    "Продавцы сильнее":"Sellers lead",
+    "В галерею":"Save to photos",
+    "Сохранить в галерею":"Save to photos",
+    "для лонга":"for a long",
+    "Сделок через Totum:":"Trades via Totum:",
+    "комиссия Totum":"Totum fee",
+    "100 очков за каждый 1 USDC.":"100 points per 1 USDC.",
+    "Очки начнут копиться с первой сделки через Totum.":"Points start with your first trade on Totum.",
+    "Зажмите картинку и выберите «Сохранить изображение» — она попадёт в галерею.":"Hold the image and choose Save Image. It goes to your photos.",
+    "Лонги платят шортам":"Longs pay shorts",
+    "Шорты платят лонгам":"Shorts pay longs",
+    "Фандинг платится каждый час. Плюс — лонги платят шортам, минус — шорты лонгам. Точка — ставка за конкретный час.":"Funding is paid every hour. Plus means longs pay shorts, minus means shorts pay longs. The dot is that hour’s rate.",
+    "7Д":"7D",
+    "30Д":"30D",
+    "1Д":"1D"
   };
   const origText=new WeakMap();
   const origAttr=new WeakMap();
@@ -888,6 +918,20 @@
     if((m=/^(\d+)м$/.exec(key)))return m[1]+"m";
     if((m=/^(\d+)ч$/.exec(key)))return m[1]+"h";
     if((m=/^(\d+)д$/.exec(key)))return m[1]+"d";
+    if((m=/^(\d+)Д$/.exec(key)))return m[1]+"D";
+    if((m=/^(\d+)\s*дн\.?$/.exec(key)))return m[1]+"d";
+    if((m=/^(\d+)\s*дней$/.exec(key)))return m[1]+" days";
+    if((m=/^PnL (.+)$/.exec(key))){
+      const rest=Object.prototype.hasOwnProperty.call(dict,m[1])?dict[m[1]]:m[1];
+      return "PnL "+rest;
+    }
+    if((m=/^Объём (.+)$/.exec(key))){
+      const rest=Object.prototype.hasOwnProperty.call(dict,m[1])?dict[m[1]]:m[1];
+      return "Volume "+rest;
+    }
+    if((m=/^[·•]\s*([\d\s\u00A0\u202F]+)\s*сделок$/.exec(key)))return "· "+m[1].replace(/\s/g,"")+" trades";
+    if((m=/^([\d\s\u00A0\u202F]+)\s*сделок$/.exec(key)))return m[1].replace(/\s/g,"")+" trades";
+    if((m=/^[·•]\s*комиссия Totum\s+(\$[\d.,]+)\s+[—–-]\s+100 очков за каждый 1 USDC\.$/.exec(key)))return "· Totum fee "+m[1]+" — 100 points per 1 USDC.";
     if((m=/^спред (.+)$/.exec(key)))return "spread "+m[1];
     if((m=/^(\d+) рынков$/.exec(key)))return m[1]+" markets";
     if((m=/^(\d+)[–-](\d+) из (\d+)$/.exec(key)))return m[1]+"–"+m[2]+" of "+m[3];

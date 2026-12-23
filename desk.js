@@ -371,6 +371,10 @@
     var x = Number(n.dataset[key]);
     return isFinite(x) ? x : null;
   }
+  function L(ru, en) {
+    try { if (localStorage.getItem("totum.lang") === "en") return en; } catch (e) {}
+    return ru;
+  }
   function paintAcc() {
     var on = document.body.classList.contains("connected");
     var eq = textOf("accValue") || "—";
@@ -401,7 +405,7 @@
       pnlEl.className = pnl == null ? "" : (pnl > 0 ? "pos" : pnl < 0 ? "neg" : "");
     }
     var vlmLab = document.getElementById("dbVlmLab");
-    if (vlmLab) vlmLab.textContent = meta && meta.dataset.pnllab ? "Объём " + meta.dataset.pnllab : "Объём";
+    if (vlmLab) vlmLab.textContent = meta && meta.dataset.pnllab ? L("Объём", "Volume") + " " + meta.dataset.pnllab : L("Объём", "Volume");
     put("dbVlm", vlm == null ? "—" : money(vlm));
     var note = document.getElementById("dbNote");
     if (note) note.textContent = on
@@ -791,5 +795,6 @@
     fill();
     if (!board.hidden && document.body.dataset.app !== "assets") paintTable();
   }, 4000);
+  addEventListener("totum-lang", function () { paintAcc(); });
   addEventListener("resize", function () { syncBoard(); });
 })();
