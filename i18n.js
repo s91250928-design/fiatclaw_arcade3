@@ -279,6 +279,7 @@
     "Фандинг: начислено / след.":"Funding: paid / next",
     "Картинка PnL":"PnL card",
     "Открытых позиций нет":"No open positions",
+    "Открытых позиций нет.":"No open positions.",
     "Открытых ордеров нет":"No open orders",
     "Сделок пока нет":"No trades yet",
     "Закрытых позиций пока нет":"No closed positions yet",
@@ -932,6 +933,14 @@
     if((m=/^[·•]\s*([\d\s\u00A0\u202F]+)\s*сделок$/.exec(key)))return "· "+m[1].replace(/\s/g,"")+" trades";
     if((m=/^([\d\s\u00A0\u202F]+)\s*сделок$/.exec(key)))return m[1].replace(/\s/g,"")+" trades";
     if((m=/^[·•]\s*комиссия Totum\s+(\$[\d.,]+)\s+[—–-]\s+100 очков за каждый 1 USDC\.$/.exec(key)))return "· Totum fee "+m[1]+" — 100 points per 1 USDC.";
+    if((m=/^Крупный счёт (\$.+) · (открыл лонг|открыл шорт|покупка|продажа)(?: · (\d+) сделок)?$/.exec(key))){
+      const side=/шорт|продажа/.test(m[2])?"opened a short":"opened a long";
+      return "Large account "+m[1]+" · "+side+(m[3]?" · "+m[3]+" trades":"");
+    }
+    if((m=/^Крупный игрок (открыл лонг|закрыл шорт|открыл шорт|закрыл лонг)(?: по (.+))?$/.exec(key))){
+      const map={"открыл лонг":"opened a long","закрыл шорт":"closed a short","открыл шорт":"opened a short","закрыл лонг":"closed a long"};
+      return "Large account "+map[m[1]]+(m[2]?" at "+m[2]:"");
+    }
     if((m=/^спред (.+)$/.exec(key)))return "spread "+m[1];
     if((m=/^(\d+) рынков$/.exec(key)))return m[1]+" markets";
     if((m=/^(\d+)[–-](\d+) из (\d+)$/.exec(key)))return m[1]+"–"+m[2]+" of "+m[3];

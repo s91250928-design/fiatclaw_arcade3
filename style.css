@@ -3164,6 +3164,22 @@ button.inp-unit::after{content:"▾";margin-left:3px;font-size:9px;color:var(--m
 .founder-bar p{margin:4px 0 0;font-size:12.5px;line-height:1.4;color:var(--text);font-weight:500}
 .founder-bar .btn{margin-top:8px}
 .founder-badge{border:0;border-radius:999px;padding:5px 9px;font:700 11px "Manrope",var(--font);background:#14352c;color:#b6f3d8;cursor:pointer;white-space:nowrap}
+.founder-badge.amb-pulse{animation:amb-badge 2s ease}
+@keyframes amb-badge{0%{transform:scale(1)}14%{transform:scale(1.08)}100%{transform:scale(1)}}
+.amb-pop{position:fixed;z-index:80;width:0;height:0;pointer-events:none}
+.amb-pop i{position:absolute;left:0;top:0;opacity:0;transform-origin:center;animation:amb-burst 2s ease-out forwards}
+.amb-pop i.spk{width:4px;height:4px;border-radius:50%;box-shadow:0 0 7px currentColor}
+.amb-pop i.rib{width:8px;height:3px;border-radius:1px}
+.amb-pop i.fuse{width:2px;height:10px;border-radius:2px}
+@keyframes amb-burst{
+  0%{transform:translate(0,0) scale(.25) rotate(0);opacity:0}
+  10%{opacity:1}
+  100%{transform:translate(var(--x),calc(var(--y) + 16px)) scale(.2) rotate(var(--r));opacity:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .amb-pop{display:none}
+  .founder-badge.amb-pulse{animation:none}
+}
 .ln-founder{display:block;margin-top:6px;font:600 12.5px "Manrope",var(--font);color:var(--text)}
 .set-founder{display:flex;flex-direction:column;gap:8px;padding:14px 2px;border-bottom:1px solid var(--line)}
 .set-founder>b{font-size:15px}

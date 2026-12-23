@@ -450,7 +450,7 @@
     var box = document.getElementById("asPos");
     if (!box) return;
     var rows = [].slice.call(document.querySelectorAll("#posBody tr[data-pos-coin]"));
-    if (!rows.length) { box.innerHTML = '<p class="as-empty">Открытых позиций нет.</p>'; return; }
+    if (!rows.length) { box.innerHTML = '<p class="as-empty">' + L("Открытых позиций нет.", "No open positions.") + "</p>"; return; }
     box.innerHTML = '<table class="as-table"><thead><tr><th>Пара</th><th>Размер</th><th>PnL</th><th>Маржа</th><th></th></tr></thead><tbody>' +
       rows.map(function (tr) {
         var td = tr.children;
@@ -795,6 +795,6 @@
     fill();
     if (!board.hidden && document.body.dataset.app !== "assets") paintTable();
   }, 4000);
-  addEventListener("totum-lang", function () { paintAcc(); });
+  addEventListener("totum-lang", function () { paintAcc(); paintAssets(); });
   addEventListener("resize", function () { syncBoard(); });
 })();
