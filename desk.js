@@ -147,18 +147,22 @@
       return "&#" + c.charCodeAt(0) + ";";
     });
   }
+  function enLang(){
+    try { return localStorage.getItem("totum.lang") === "en"; } catch (e) { return false; }
+  }
   function vol(n) {
     n = Number(n) || 0;
-    if (n >= 1e9) return (n / 1e9).toFixed(1).replace(".", ",") + " млрд";
-    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(".", ",") + " млн";
-    if (n >= 1e3) return Math.round(n / 1e3) + " тыс";
+    var en = enLang();
+    if (n >= 1e9) return (n / 1e9).toFixed(1).replace(".", en ? "." : ",") + (en ? "B" : " млрд");
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(".", en ? "." : ",") + (en ? "M" : " млн");
+    if (n >= 1e3) return Math.round(n / 1e3) + (en ? "K" : " тыс");
     return n ? String(Math.round(n)) : "";
   }
   function px(n) {
     n = Number(n) || 0;
     if (!n) return "—";
     var d = n >= 1000 ? 1 : n >= 1 ? 2 : n >= 0.01 ? 4 : 6;
-    return n.toLocaleString("ru-RU", { maximumFractionDigits: d });
+    return n.toLocaleString(enLang() ? "en-US" : "ru-RU", { maximumFractionDigits: d });
   }
   function hue(s) {
     var h = 0;

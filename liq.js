@@ -30,9 +30,11 @@
 
   function money(n) {
     const a = Math.abs(n);
-    return a >= 1e9 ? (a / 1e9).toFixed(2).replace(".", ",") + " млрд"
-      : a >= 1e6 ? (a / 1e6).toFixed(1).replace(".", ",") + " млн"
-      : a >= 1e3 ? Math.round(a / 1e3) + " тыс"
+    let en = false;
+    try { en = localStorage.getItem("totum.lang") === "en"; } catch (e) {}
+    return a >= 1e9 ? (a / 1e9).toFixed(2).replace(".", en ? "." : ",") + (en ? "B" : " млрд")
+      : a >= 1e6 ? (a / 1e6).toFixed(1).replace(".", en ? "." : ",") + (en ? "M" : " млн")
+      : a >= 1e3 ? Math.round(a / 1e3) + (en ? "K" : " тыс")
       : String(Math.round(a));
   }
 
