@@ -2046,6 +2046,7 @@ body.is-scrolling .rw-glow,body.is-scrolling .rw-coin img,body.is-scrolling .net
 .set-list #setForget{margin-top:16px;width:100%}
 .set-theme{border-bottom:0}
 .set-theme .seg{min-width:168px;flex:none}
+.set-lang .seg{min-width:220px}
 
 /* аватарка монеты без иконки: тёмный диск, тонкое кольцо, читаемые буквы */
 .coin-ic{--h:220;
